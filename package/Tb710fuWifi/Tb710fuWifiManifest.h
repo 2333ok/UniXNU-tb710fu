@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: BSD-2-Clause-Patent */
 /* The WCN7850 firmware manifest: the three files the TB710FU stock firmware tree ships, checked before any byte reaches
- * the device. Sizes and magic are measured from .local/input-sources/firmware/tb710fu-firmware-20261005.tar.gz
- * (MD5SUMS lists lib/firmware/ath12k/WCN7850/hw2.0/{amss.bin,board-2.bin,m3.bin}). The files are ELF32 little-endian
- * ARM images (amss, m3) and the ath12k board container ("QCA-ATH12K-BOARD\0"). No image content is interpreted here. */
+ * the device. The ath12k container ("QCA-ATH12K-BOARD\0") and the TB520FU vendor board ELF are both accepted.
+ * The boot images are ELF32 little-endian ARM; m3 may carry EM_386 as the stock PHY microcode does. */
 #ifndef TB710FU_WIFI_MANIFEST_H
 #define TB710FU_WIFI_MANIFEST_H
 

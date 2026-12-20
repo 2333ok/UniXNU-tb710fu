@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: BSD-2-Clause-Patent */
-/* Stage 1: SM8650 PCIe0 host controller + TB710FU board power for the WCN7850.
- * Sequence provenance: UniXNU-sheng package/WifiProbe.cpp chipPowerUp()/bringUp() (hardware-verified on SM8550, the same
- * PCIe IP the SM8650 DTS lists as "qcom,pcie-sm8550"), with every register offset below re-derived from SM8650's own
- * DTS nodes and upstream gcc-sm8650.c/pcie-qcom.c. GPIOs 16/17/94/96 are this board's (sm8650-lenovo-tb710fu.dts). */
+/* Stage 1: SM8650 PCIe0 host controller + TB520FU board power for the WCN7850.
+ * The PCIe0 windows, ranges, and GPIO 16/17/94/95/96 match TB520FU's exported DT; register fields follow
+ * SM8650 gcc-sm8650.c/pcie-qcom.c and the SM8550-derived QMP PCIe PHY table. */
 
 #include "Tb710fuWifiPcie.h"
 #include "Tb710fuWifiRegs.h"
@@ -168,6 +167,9 @@ int tb710fu_wifi_pcie_power(struct Tb710fuWifiPcie *pci)
     if (&tb710fu_wcn_pmu_power_on) {
         const int pmuRc = tb710fu_wcn_pmu_power_on();
         IOLog("TB710FU Wifi: wcn pmu rc=%d\n", pmuRc);
+        if (pmuRc) {
+            return TB710FU_WIFI_PCIE_ERR_PMU;
+        }
     }
     /* pcie-qcom.c qcom_pcie_perst_deassert(): "Ensure that PERST# has been asserted for at least 100 ms"
      * before it is released (PCIE_T_PVPERL_MS). The previous sequence held PERST# for only 5 ms, which is

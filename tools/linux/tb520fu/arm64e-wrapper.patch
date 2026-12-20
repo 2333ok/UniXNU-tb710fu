@@ -1,0 +1,16 @@
+--- a/clang
++++ b/clang
+@@ -29,6 +29,13 @@
+     for d in "${drop[@]}"; do [ "$a" = "$d" ] && skip=1 && break; done
+     [ "$skip" = 1 ] || args+=("$a")
+ done
++if [[ " $* " == *" -arch arm64e "* || " $* " == *" -target arm64e-"* ]]; then
++    DARWIN_TRIPLE="arm64e-apple-ios${UNIXNU_IOS_VERSION:-27.0}"
++    if [[ -n "${XNU_SOURCE_PREFIX:-}" ]]; then
++        args+=("-fmacro-prefix-map=${XNU_SOURCE_PREFIX}=xnu")
++    fi
++    CROSS_EXTRA_FLAGS="-march=armv8.5-a+crypto -fptrauth-function-pointer-type-discrimination -mllvm -disable-atexit-based-global-dtor-lowering -D__ARM_ARCH_8_2__=1 -D__ARM_ARCH_8_3__=1 -D__ARM_ARCH_8_4__=1 -D__ARM_ARCH_8_5__=1"
++fi
+ exec "${real}" -target "${DARWIN_TRIPLE:-arm64e-apple-macos26.0}" \
+     ${CROSS_EXTRA_FLAGS--fptrauth-function-pointer-type-discrimination -mllvm -disable-atexit-based-global-dtor-lowering -D__ARM_ARCH_8_2__=1 -D__ARM_ARCH_8_3__=1 -D__ARM_ARCH_8_4__=1 -D__ARM_ARCH_8_5__=1} \
+     "${args[@]}"

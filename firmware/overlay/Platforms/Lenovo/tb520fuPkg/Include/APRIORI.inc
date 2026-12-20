@@ -84,12 +84,23 @@ APRIORI DXE {
   # AcpiTableDxe satisfies UsbConfigDxe's gEfiAcpiSdtProtocolGuid DEPEX.
   INF MdeModulePkg/Universal/Acpi/AcpiTableDxe/AcpiTableDxe.inf
   INF Binaries/tb520fu/QcomPkg/Drivers/TLMMDxe/TLMMDxe.inf
-  INF Binaries/tb520fu/QcomPkg/Drivers/I2CDxe/I2CDxe.inf
   INF Binaries/tb520fu/QcomPkg/Drivers/SPMIDxe/SPMIDxe.inf
+  INF Binaries/tb520fu/QcomPkg/Drivers/PmicDxe/PmicDxeLa.inf
+!if $(TB520FU_ENABLE_GLINK) == 1
+  INF Binaries/tb520fu/QcomPkg/Drivers/IPCCDxe/IPCCDxe.inf
+!if $(TB520FU_ENABLE_PIL) == 1
+!if $(TB520FU_ENABLE_PIL_PROXY) == 1
+  INF Binaries/tb520fu/QcomPkg/Drivers/PILProxyDxe/PILProxyDxe.inf
+!endif
+  INF Binaries/tb520fu/QcomPkg/Drivers/PILDxe/PILDxe.inf
+!endif
+  INF Binaries/tb520fu/QcomPkg/Drivers/GLinkDxe/GLinkDxe.inf
+  INF Binaries/tb520fu/QcomPkg/Drivers/PmicGlinkDxe/PmicGlinkDxe.inf
+!endif
+  INF Binaries/tb520fu/QcomPkg/Drivers/UsbPwrCtrlDxe/UsbPwrCtrlDxe.inf
   INF Binaries/tb520fu/QcomPkg/Drivers/XhciPciEmulationDxe/XhciPciEmulationDxe.inf
   INF Binaries/tb520fu/QcomPkg/Drivers/XhciDxe/XhciDxe.inf
   INF Binaries/tb520fu/QcomPkg/Drivers/UsbConfigDxe/UsbConfigDxe.inf
-  INF Binaries/tb520fu/QcomPkg/Drivers/UsbInitDxe/UsbInitDxe.inf
   INF Binaries/tb520fu/QcomPkg/Drivers/RNGDxe/RngDxe.inf
 !endif
 

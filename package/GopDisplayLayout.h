@@ -20,6 +20,12 @@ static inline int tb710fu_gop_plane_span(uint64_t base_offset, uint64_t stride,
     return 1;
 }
 
+/* NativeUfs returns 0x80000000 | bank on success and 0xdead000n on failure. */
+static inline int tb710fu_gop_dpu_ready(uint32_t state)
+{
+    return (state & 0xffffff00u) == 0x80000000u;
+}
+
 /* The direct mapper accepts at most 8192 4 KiB pages per slot.
  * The SSPP stride occupies only the low 16 bits of its register. */
 static inline int tb710fu_gop_direct_layout(uint64_t stride, uint64_t descriptor_bytes)

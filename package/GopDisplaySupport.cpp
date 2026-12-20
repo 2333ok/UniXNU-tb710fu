@@ -769,8 +769,15 @@ void applyBlankBacklight(thread_call_param_t, thread_call_param_t)
 }
 } // namespace
 
+static unsigned lapisBlank;
+extern "C" bool lapis_display_blank(void)
+{
+    return __atomic_load_n(&lapisBlank, __ATOMIC_ACQUIRE) != 0;
+}
+
 extern "C" void native_legacy_blank_power(bool off)
 {
+    __atomic_store_n(&lapisBlank, off ? 1u : 0u, __ATOMIC_RELEASE);
     if (gBlankPowerMode < 0) {
         unsigned mode = 1;
         PE_parse_boot_argn("tb710fu-backlight", &mode, sizeof(mode));
@@ -975,11 +982,8 @@ extern "C" void native_legacy_surface_rejected(uint64_t width, uint64_t height, 
  * fetches a surface that is part written, which is what the occasional flat-green tile in the
  * corner of the lock screen is: the composer's pixels never reached that region.
  *
- * Hardware direct scanout would remove the copy entirely, but on this board it is gated behind
- * native_ufs_dpu_state bit 31, and the driver that sets that bit (ShengUfs) refuses to start at
- * all when the Sheng-only SMMU boot arguments are present. Measured: sheng-dpu or
- * sheng-dpu-scanout makes NativeUfs::start() return false, which takes the root volume with it
- * and kills the kernel before the console exists. So the copy has to be scheduled instead.
+ * Without a mapped DPU bank and matching scanout pipes, the compositor
+ * copies into the firmware framebuffer at the next frame boundary.
  *
  * caihong's padLatch() solves the same problem the same way and is the reference here: read the
  * two INTF frame counters, and only commit when they have moved since the previous look. An
@@ -1146,8 +1150,24 @@ static uint32_t gScanoutNominalHz;
 static bool gPanelBoot144Tried = false;
 extern "C" int tb710fu_panel_switch_hz(unsigned targetHz);
 
+/* Lapis inherits the firmware mode. The NT36532 DSI commands and horizontal
+ * timing tables are specific to the 3200x2000 panel. */
+extern "C" bool native_legacy_fixed_gop(void);
+extern "C" bool native_legacy_fixed_gop(void)
+{
+    PE_Video video = {};
+    return PE_current_console(&video) == 0 && video.v_width == 2944 && video.v_height == 1840;
+}
+
 extern "C" unsigned native_legacy_scanout_hz(void)
 {
+    if (native_legacy_fixed_gop()) {
+        /* Lapis already scans the 2944x1840 panel at 120 Hz. Keep 60 Hz as the default and
+         * let tb710fu-lapis-hz=120 opt the display pipeline into 120 Hz logical pacing. */
+        uint32_t lapisHz = 0;
+        PE_parse_boot_argn("tb710fu-lapis-hz", &lapisHz, sizeof lapisHz);
+        return lapisHz == 120u ? 120u : 60u;
+    }
     if (!gPanelBoot144Tried) {
         gPanelBoot144Tried = true;
         unsigned want144 = 0u;
@@ -1493,6 +1513,7 @@ static int tb710fu_panel_switch_hz_impl(unsigned targetHz, bool allowFallback)
 
 extern "C" int tb710fu_panel_switch_hz(unsigned targetHz)
 {
+    if (native_legacy_fixed_gop()) return targetHz == 60u ? 0 : -1;
     /* Both DSI hosts and the command buffer are shared by boot and CDC. */
     static bool switching;
     if (__atomic_test_and_set(&switching, __ATOMIC_ACQUIRE)) return -6;

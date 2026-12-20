@@ -320,8 +320,32 @@ int smmuPreflight(uint32_t *bankOut)
         const unsigned banks = idr1 & 0xffu;
         printf("TB710FU Wifi: smmu idr0=%08x idr1=%08x groups=%u banks=%u\n", idr0, idr1, groups, banks);
         IOSleep(30);
+        uint32_t existingSMR = 0, existingS2CR = 0, existingBank = 0;
+        unsigned existingGroup = 0, existingMask = 0, existingMatches = 0;
+        for (unsigned g = 0; g < groups && g < 128u; ++g) {
+            const uint32_t smr = smmuRead((void *)base, 0x800u + 4u * g);
+            if (!(smr & (1u << 31))) continue;
+            const uint32_t mask = (smr >> 16) & 0x7fffu;
+            if (((smr ^ TB710FU_WIFI_ENDPOINT_SID) & 0xffffu & ~mask) != 0) continue;
+            ++existingMatches;
+            existingGroup = g;
+            existingMask = mask;
+            existingSMR = smr;
+            existingS2CR = smmuRead((void *)base, 0xc00u + 4u * g);
+            existingBank = existingS2CR & 0xffu;
+        }
+        if (existingMatches) {
+            printf("TB710FU Wifi: smmu existing sid matches=%u group=%u smr=%08x s2cr=%08x\n",
+                   existingMatches, existingGroup, existingSMR, existingS2CR);
+        }
         bool picked = false;
-        for (unsigned cand = (banks > 1u ? banks - 1u : 0u); cand >= 1u; --cand) {
+        if (existingMatches == 1u && existingMask == 0u &&
+            ((existingS2CR >> 16) & 3u) == 0u && existingBank && existingBank < banks &&
+            tb710fu_wifi_smmu_plan(&io, TB710FU_WIFI_ENDPOINT_SID, existingBank, &plan) == TB710FU_WIFI_SMMU_OK) {
+            bank = existingBank;
+            picked = true;
+        }
+        for (unsigned cand = (banks > 1u ? banks - 1u : 0u); !picked && cand >= 1u; --cand) {
             bool inUse = false;
             for (unsigned g = 0; g < groups && g < 128u; ++g) {
                 const uint32_t smr = smmuRead((void *)base, 0x800u + 4u * g);
@@ -347,7 +371,8 @@ int smmuPreflight(uint32_t *bankOut)
             return -1;
         }
     }
-    printf("TB710FU Wifi: smmu apply group=%u bank=%u reuse=%u\n", plan.group, plan.bank, plan.reuse);
+    printf("TB710FU Wifi: smmu apply group=%u bank=%u reuse=%u old_smr=%08x old_s2cr=%08x\n",
+           plan.group, plan.bank, plan.reuse, plan.smr, plan.s2cr);
     IOSleep(30);
     if (!tb710fu_wifi_smmu_apply(&io, TB710FU_WIFI_ENDPOINT_SID, &plan)) {
         logText("apps-SMMU bypass write did not read back");
@@ -367,24 +392,24 @@ int stage1(bool doChipPowerUp)
     const uint64_t start = mach_absolute_time();
     printf("TB710FU Wifi: stage1 step %s\n", "pcie-power");
     int rc = tb710fu_wifi_pcie_power(&gWifi.pci);
-    if (rc) {
-        return WIFI_ERR_STAGE1 + rc;
-    }
     native_tb710fu_wifi_stats[2] = (int32_t)gWifi.pci.ltssm;
     native_tb710fu_wifi_stats[13] = (int32_t)gWifi.pci.port_debug0;
     native_tb710fu_wifi_stats[14] = (int32_t)gWifi.pci.port_debug1;
+    if (rc) {
+        return WIFI_ERR_STAGE1 + rc;
+    }
     printf("TB710FU Wifi: stage1 step %s\n", "config-window");
     rc = tb710fu_wifi_pcie_config_window(&gWifi.pci);
+    native_tb710fu_wifi_stats[3] = (int32_t)gWifi.pci.endpoint_id;
     if (rc) {
         return WIFI_ERR_STAGE1 + rc;
     }
-    native_tb710fu_wifi_stats[3] = (int32_t)gWifi.pci.endpoint_id;
     printf("TB710FU Wifi: stage1 step %s\n", "claim-bar");
     rc = tb710fu_wifi_pcie_claim_bar(&gWifi.pci);
+    native_tb710fu_wifi_stats[4] = (int32_t)gWifi.pci.bar0_size;
     if (rc) {
         return WIFI_ERR_STAGE1 + rc;
     }
-    native_tb710fu_wifi_stats[4] = (int32_t)gWifi.pci.bar0_size;
     printf("TB710FU Wifi: stage1 step %s\n", "map-bar");
     rc = tb710fu_wifi_pcie_map_bar(&gWifi.pci);
     if (rc) {
@@ -440,15 +465,19 @@ int stage2(void)
     /* board-2.bin is not booted through MHI; it is the container QMI hands to the firmware later. Load and validate it
      * here so a wrong board file is refused before any protocol stage could use it. */
     struct tb710fu_wifi_fw board;
-    error = tb710fu_wifi_fw_load(nullptr, TB710FU_WIFI_FW_BOARD_NAME, TB710FU_WIFI_FW_BOARD_NAME,
-                                 64u << 10, TB710FU_WIFI_FW_BOARD_MAX, &board);
+    const char *boardName = TB710FU_WIFI_FW_BOARD_NAME;
+    error = tb710fu_wifi_fw_load(nullptr, boardName, boardName, 64u << 10, TB710FU_WIFI_FW_BOARD_MAX, &board);
+    if (error) {
+        boardName = TB710FU_WIFI_FW_BOARD_VENDOR_NAME;
+        error = tb710fu_wifi_fw_load(nullptr, boardName, boardName, 64u << 10, TB710FU_WIFI_FW_BOARD_MAX, &board);
+    }
     tb710fu_wifi_fw_info boardInfo;
-    if (error || tb710fu_wifi_fw_check(TB710FU_WIFI_FW_BOARD_NAME, board.bytes, board.size, &boardInfo) !=
+    if (error || tb710fu_wifi_fw_check(boardName, board.bytes, board.size, &boardInfo) !=
                      TB710FU_WIFI_FW_OK) {
         tb710fu_wifi_fw_release(&amss);
         tb710fu_wifi_fw_release(&m3);
         tb710fu_wifi_fw_release(&board);
-        logText("board-2.bin not found or not an ath12k board container");
+        logText("board file not found or invalid");
         return WIFI_ERR_FW;
     }
     tb710fu_wifi_fw_release(&board);
@@ -644,7 +673,7 @@ int stage2(void)
     /* Mission mode means the device owns the MHI rings; freeing those DMA pages while it could still post an event
      * would leave the MHI channel pointing at released memory, so the buffers stay allocated for this boot. Only the
      * host-side firmware copies (already copied into DMA) are released above. */
-    logText("stage 2: m3.bin via BHI and amss.bin via BHIe loaded, MHI mission mode");
+    logText("stage 2: amss.bin via BHI/BHIe loaded, MHI mission mode");
     return 0;
 }
 

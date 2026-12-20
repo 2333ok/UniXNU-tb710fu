@@ -192,10 +192,9 @@ enum tb710fu_wifi_smmu_result tb710fu_wifi_smmu_plan(struct tb710fu_wifi_smmu_io
         const unsigned cb = s2cr & 0xffu;
         if (type == 0 && cb == bank) {
             plan->reuse = 1;
-        } else {
-            plan->error = "stream id already routes elsewhere or faults";
-            return TB710FU_WIFI_SMMU_CONFLICT;
         }
+        /* An exact unmasked entry belongs to this stream. apply() invalidates its SMR before
+         * redirecting S2CR to the selected identity bank. */
     }
     if (plan->reuse) {
         if (!plan->bank_ready) {
@@ -205,11 +204,13 @@ enum tb710fu_wifi_smmu_result tb710fu_wifi_smmu_plan(struct tb710fu_wifi_smmu_io
         plan->error = 0;
         return TB710FU_WIFI_SMMU_OK;
     }
-    if (free_group == groups) {
-        plan->error = "no free stream-match group";
-        return TB710FU_WIFI_SMMU_NO_GROUP;
+    if (!matches) {
+        if (free_group == groups) {
+            plan->error = "no free stream-match group";
+            return TB710FU_WIFI_SMMU_NO_GROUP;
+        }
+        plan->group = free_group;
     }
-    plan->group = free_group;
     plan->error = 0;
     return TB710FU_WIFI_SMMU_OK;
 }
@@ -239,6 +240,10 @@ int tb710fu_wifi_smmu_apply(struct tb710fu_wifi_smmu_io *io, uint16_t sid,
     if (!plan->reuse) {
         const unsigned s2cr_off = 0xc00u + 4u * plan->group;
         const unsigned smr_off = 0x800u + 4u * plan->group;
+        /* Invalidate the exact SMR before changing its S2CR; this is also safe for a free group. */
+        io->write(io->ctx, smr_off, 0);
+        if (io->barrier) io->barrier(io->ctx);
+        if (io->read(io->ctx, smr_off) != 0) return 0;
         io->write(io->ctx, s2cr_off, cbndx); /* type 0: stage-1 identity context, stage-2 bypass */
         if (io->barrier) io->barrier(io->ctx);
         if (io->read(io->ctx, s2cr_off) != cbndx) return 0;

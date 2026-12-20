@@ -1,0 +1,14 @@
+--- a/clang
++++ b/clang
+@@ -31,6 +31,11 @@
+ done
+ if [[ " $* " == *" -arch arm64e "* || " $* " == *" -target arm64e-"* ]]; then
+     DARWIN_TRIPLE="arm64e-apple-ios${UNIXNU_IOS_VERSION:-27.0}"
++    if [[ " $* " == *" -mkernel "* || " $* " == *" -fapple-kext "* ||
++          " $* " == *"/build/adreno740-accelerator/original-bindings.S "* ||
++          " $* " == *"/build/adreno740-accelerator/original-addresses.S "* ]]; then
++        args+=(-mllvm -arm64e-kernel-abi)
++    fi
+     if [[ -n "${XNU_SOURCE_PREFIX:-}" ]]; then
+         args+=("-fmacro-prefix-map=${XNU_SOURCE_PREFIX}=xnu")
+     fi

@@ -65,8 +65,8 @@ int tb710fu_wifi_bar_place(uint64_t size, uint64_t *address, uint64_t window_bas
  *
  * The SM8650 firmware SMMU rejects S2CR.TYPE=BYPASS (it reads back as FAULT; Tb710fuUsbCdc/CdcHardware.h measured the
  * same on this SoC). A translation to a disabled VA64 stage-1 context bank is the identity route this board uses for
- * USB: SCTLR=0, CBA2R=1, CBAR=0x10000. Banks are shared with the other drivers, so the caller names the bank it may
- * use (boot argument wifi-smmu-bank, default none) and every write is verified by read-back. */
+ * USB: SCTLR=0, CBA2R=1, CBAR=0x10000. An existing exclusive stream-match entry for this endpoint is redirected after
+ * invalidating its SMR; masked or multiply matched groups are refused. Every write is verified by read-back. */
 struct tb710fu_wifi_smmu_io {
     void *ctx;
     uint32_t (*read)(void *ctx, uint32_t offset);

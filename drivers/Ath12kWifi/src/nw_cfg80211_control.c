@@ -15,6 +15,7 @@ static uint64_t owner, generation = 1;
 static struct work_struct ready_work;
 static bool sa_query_registered;
 static bool radio_enabled = true;
+static unsigned assoc_mhz, last_port_mhz, scan_seq;
 struct bss_snapshot { struct bss_snapshot *next; size_t length; u8 bytes[]; };
 static struct bss_snapshot *snapshot;
 
@@ -85,7 +86,9 @@ static int scan(struct cfg80211_registered_device *rdev, const struct nw_control
     if (!(channel->flags & (IEEE80211_CHAN_DISABLED | IEEE80211_CHAN_NO_20MHZ)))
       request->req.channels[request->req.n_channels++] = channel;
   }
-  for (unsigned band = 0; band < NUM_NL80211_BANDS; band++) {
+  for (unsigned index = 0; index < NUM_NL80211_BANDS; index++) {
+    unsigned band = index == NL80211_BAND_2GHZ ? NL80211_BAND_5GHZ :
+                    index == NL80211_BAND_5GHZ ? NL80211_BAND_2GHZ : index;
     struct ieee80211_supported_band *supported = wiphy->bands[band];
     if (!supported) continue;
     request->req.rates[band] = (1U << supported->n_bitrates) - 1;
@@ -94,6 +97,25 @@ static int scan(struct cfg80211_registered_device *rdev, const struct nw_control
       if (!(supported->channels[i].flags & (IEEE80211_CHAN_DISABLED | IEEE80211_CHAN_NO_20MHZ)))
         request->req.channels[request->req.n_channels++] = &supported->channels[i];
   }
+  /* Keep every eligible channel. Do not reorder a caller's explicit list. */
+  unsigned low = 0, high = 0, six = 0;
+  for (unsigned i = 0; i < request->req.n_channels; ++i) {
+    struct ieee80211_channel *c = request->req.channels[i];
+    if (c->band == NL80211_BAND_2GHZ) ++low;
+    if (c->band == NL80211_BAND_5GHZ) ++high;
+    if (c->band == NL80211_BAND_6GHZ) ++six;
+    if (!freq_bytes && i && c->center_freq == last_port_mhz) {
+      memmove(request->req.channels + 1, request->req.channels,
+              i * sizeof(request->req.channels[0]));
+      request->req.channels[0] = c;
+    }
+  }
+  struct ieee80211_channel *ch36 = ieee80211_get_channel(wiphy, 5180);
+  lx_log(6, "lapis scan %u ch36 flags=%x", scan_seq + 1, ch36 ? (unsigned)ch36->flags : ~0U);
+  lx_log(6, "lapis scan %u explicit=%u bands=%u/%u/%u first=%u last=%u ssids=%u",
+         ++scan_seq, (unsigned)freq_bytes / 4, low, high, six,
+         request->req.n_channels ? request->req.channels[0]->center_freq : 0,
+         last_port_mhz, request->req.n_ssids);
   if (!request->req.n_channels) { kfree(request); return -EINVAL; }
   request->req.ie = (u8 *)request + ie_offset; request->req.ie_len = ie_bytes;
   if (ie_bytes) memcpy((u8 *)request->req.ie, ies, ie_bytes);
@@ -111,6 +133,7 @@ static int snapshot_build(struct cfg80211_registered_device *rdev) {
   size_t memory = 0; unsigned count = 0;
   int result = 0;
   rcu_read_lock(); spin_lock_bh(&rdev->bss_lock);
+  cfg80211_bss_expire(rdev);
   struct cfg80211_internal_bss *entry;
   list_for_each_entry(entry, &rdev->bss_list, list) {
     const struct cfg80211_bss_ies *ies = rcu_dereference(entry->pub.ies);
@@ -170,9 +193,13 @@ static int authenticate(struct cfg80211_registered_device *rdev, const struct nw
   if (local) return 0; /* cfg80211 no longer tracks local authentication state. */
   struct cfg80211_auth_request auth_request = { .auth_type = auth, .link_id = -1 };
   auth_request.bss = find_bss(rdev, request);
-  if (!auth_request.bss) return -ENOENT;
+  if (!auth_request.bss) {
+    lx_log(6, "lapis wifi auth: BSS lookup failed");
+    return -ENOENT;
+  }
   auth_request.ie = nw_control_get(request, NW_CONTROL_ATTR_IE, &auth_request.ie_len);
   int result = cfg80211_mlme_auth(rdev, primary, &auth_request);
+  lx_log(6, "lapis wifi mlme_auth freq=%d rc=%d", auth_request.bss->channel->center_freq, result);
   cfg80211_put_bss(&rdev->wiphy, auth_request.bss);
   return result;
 }
@@ -189,6 +216,8 @@ static int associate(struct cfg80211_registered_device *rdev, const struct nw_co
   struct cfg80211_assoc_request assoc_request = { .link_id = -1, .use_mfp = mfp };
   assoc_request.bss = find_bss(rdev, request);
   if (!assoc_request.bss) return -ENOENT;
+  if (assoc_request.bss->channel->band == NL80211_BAND_5GHZ)
+    assoc_request.flags |= ASSOC_REQ_DISABLE_EHT;
   assoc_request.ie = nw_control_get(request, NW_CONTROL_ATTR_IE, &assoc_request.ie_len);
   assoc_request.prev_bssid = span(request, NW_CONTROL_ATTR_PREVIOUS_BSSID, ETH_ALEN);
   assoc_request.crypto.wpa_versions = pairwise ? NL80211_WPA_VERSION_2 : 0;
@@ -278,14 +307,23 @@ static int request_locked(struct cfg80211_registered_device *rdev, const struct 
     int result = nw_control_put(reply, NW_CONTROL_ATTR_CHANNELS, records, at * 16);
     kfree(records); return result ? NW_CONTROL_NO_MEMORY : NW_CONTROL_OK;
   }
-  case NW_CONTROL_SCAN: return common_error(scan(rdev, request));
+  case NW_CONTROL_SCAN: {
+    int rc = scan(rdev, request);
+    lx_log(6, "lapis wifi scan rc=%d", rc);
+    return common_error(rc);
+  }
   case NW_CONTROL_GET_BSS: return get_bss(rdev, request, reply);
   case NW_CONTROL_AUTHENTICATE: {
     int result = authenticate(rdev, request);
+    lx_log(6, "lapis wifi authenticate rc=%d", result);
     if (!result && observer.event) observer.event(NW_CONTROL_AUTHENTICATE, 0, request);
     return common_error(result);
   }
-  case NW_CONTROL_ASSOCIATE: return common_error(associate(rdev, request));
+  case NW_CONTROL_ASSOCIATE: {
+    int rc = associate(rdev, request);
+    lx_log(6, "lapis wifi associate rc=%d", rc);
+    return common_error(rc);
+  }
   case NW_CONTROL_SET_KEY: return common_error(set_key(rdev, request));
   case NW_CONTROL_DEAUTHENTICATE: {
     const u8 *address = span(request, NW_CONTROL_ATTR_BSSID, ETH_ALEN);
@@ -299,6 +337,7 @@ static int request_locked(struct cfg80211_registered_device *rdev, const struct 
     struct station_parameters parameters = { .listen_interval = -1, .support_p2p_ps = -1,
       .sta_flags_mask = BIT(NL80211_STA_FLAG_AUTHORIZED), .sta_flags_set = value ? BIT(NL80211_STA_FLAG_AUTHORIZED) : 0 };
     int result = rdev_change_station(rdev, primary, primary->ieee80211_ptr->u.client.connected_addr, &parameters);
+    if (!result && value && assoc_mhz) last_port_mhz = assoc_mhz;
     if (!result && observer.event) observer.event(NW_CONTROL_SET_PORT, value, request);
     return common_error(result);
   }
@@ -370,6 +409,7 @@ static int native_request(void *unused, uint64_t session, const struct nw_contro
     wiphy_unlock(&rdev->wiphy);
   } else result = common_error(result);
   rtnl_unlock();
+  if (result) lx_log(6, "lapis wifi op=%u status=%d", (unsigned)request->header.operation, result);
   return result;
 }
 static void opened(void *unused, uint64_t session) { (void)unused; owner = session; generation++; snapshot_free(); }
@@ -458,6 +498,7 @@ void nl80211_send_scan_start(struct cfg80211_registered_device *rdev, struct wir
 struct sk_buff *nl80211_build_scan_msg(struct cfg80211_registered_device *rdev, struct wireless_dev *wdev, bool aborted) {
   (void)rdev;
   if (!primary || wdev != primary->ieee80211_ptr) return NULL;
+  lx_log(6, "lapis scan %u done aborted=%d", scan_seq, aborted);
   struct sk_buff *message = alloc_skb(NW_CONTROL_HEADER_SIZE, GFP_KERNEL);
   if (!message) return NULL;
   struct nw_control_builder b;
@@ -491,6 +532,8 @@ void nl80211_send_rx_assoc(struct cfg80211_registered_device *rdev, struct net_d
   u8 *bytes = kmalloc(capacity, GFP_KERNEL); struct nw_control_builder b;
   if (!bytes) return;
   struct cfg80211_bss *bss = data->links[0].bss;
+  assoc_mhz = bss && bss->channel && !get_unaligned_le16(data->buf + 26) ?
+              bss->channel->center_freq : 0;
   if (!nw_cfg80211_event_begin(&b, bytes, capacity, NW_CONTROL_ASSOC_RESULT, 0) &&
       !nw_control_put(&b, NW_CONTROL_ATTR_BSSID, data->buf + 16, ETH_ALEN) &&
       !nw_control_put_u32(&b, NW_CONTROL_ATTR_STATUS_CODE, get_unaligned_le16(data->buf + 26)) &&

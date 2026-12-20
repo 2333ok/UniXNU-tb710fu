@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: BSD-2-Clause-Patent
-// Lenovo TB710FU signed SM8650 IRIS33 VPU firmware VFS reader.
+// TB520FU SM8650 IRIS33 firmware from the boot addon.
 #include <sys/param.h>
 #include <sys/systm.h>
 #include <sys/proc.h>
@@ -23,31 +23,15 @@ static int read_image(void *ctx, uint64_t offset, void *dest, size_t size)
 int tb710fu_iris_read_vfs_firmware(struct Tb710fuIrisVfsFirmware *fw)
 {
     static const uint8_t expected[] = TB710FU_IRIS_SHA256;
-    vnode_t root = vfs_rootvnode();
-    if (!root) return EAGAIN;
-    vnode_put(root);
-    vnode_t vnode = NULLVP;
-    vfs_context_t ctx = vfs_context_kernel();
-    int error = vnode_open(TB710FU_IRIS_VFS_PATH, FREAD, 0, 0, &vnode, ctx);
-    if (error) return error;
-    struct vnode_attr attr;
-    VATTR_INIT(&attr);
-    VATTR_WANTED(&attr, va_data_size);
-    error = vnode_getattr(vnode, &attr, ctx);
-    if (!error && (vnode_vtype(vnode) != VREG || !VATTR_IS_SUPPORTED(&attr, va_data_size) ||
-                   attr.va_data_size != TB710FU_IRIS_FILE_BYTES)) error = EFTYPE;
-    if (!error) {
-        fw->file = IOMallocData(TB710FU_IRIS_FILE_BYTES);
-        if (!fw->file) error = ENOMEM;
+    extern int lapis_read_video(void *, size_t);
+    fw->file = IOMallocData(TB710FU_IRIS_FILE_BYTES);
+    if (!fw->file) return ENOMEM;
+    int error = lapis_read_video(fw->file, TB710FU_IRIS_FILE_BYTES);
+    if (error) {
+        IOFreeData(fw->file, TB710FU_IRIS_FILE_BYTES);
+        fw->file = NULL;
+        return error;
     }
-    if (!error) {
-        int resid = (int)TB710FU_IRIS_FILE_BYTES;
-        error = vn_rdwr(UIO_READ, vnode, (caddr_t)fw->file, (int)TB710FU_IRIS_FILE_BYTES, 0, UIO_SYSSPACE,
-                        IO_NOAUTH, vfs_context_ucred(ctx), &resid, vfs_context_proc(ctx));
-        if (!error && resid) error = EIO;
-    }
-    vnode_close(vnode, FREAD, ctx);
-    if (error) return error;
     SHA256_CTX hash;
     uint8_t digest[32];
     SHA256_Init(&hash);

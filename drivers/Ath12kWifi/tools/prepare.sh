@@ -148,3 +148,120 @@ python3 tools/prepare-mac80211.py --subsystem cfg80211
 python3 tools/prepare-crypto.py
 python3 tools/prepare-cfg80211-native.py
 python3 tools/prepare-cfg80211-events.py
+python3 - "$O/wmi.c" <<'PY'
+from pathlib import Path
+import sys
+p = Path(sys.argv[1])
+s = p.read_text()
+def before(marker, text):
+    global s
+    assert s.count(marker) == 1, marker
+    s = s.replace(marker, text + marker)
+before('int ath12k_wmi_send_scan_start_cmd(', '''
+static struct {
+    unsigned seq, active, low, high, visits36, rx36, rx5, rx2;
+} lapis_scan;
+''')
+before('	cmd->notify_scan_events = cpu_to_le32(arg->notify_scan_events);', '''
+    cmd->scan_priority = cpu_to_le32(arg->scan_priority);
+    unsigned n5 = 0, ch36 = 0;
+    for (unsigned k = 0; k < arg->num_chan; ++k) {
+        unsigned f = arg->chan_list[k];
+        if (f >= 4900 && f < 5925) n5++;
+        if (f == 5180) ch36++;
+    }
+    lapis_scan.seq++;
+    lapis_scan.low = lapis_scan.high = lapis_scan.visits36 = 0;
+    lapis_scan.rx36 = lapis_scan.rx5 = lapis_scan.rx2 = 0;
+    lx_log(6, "lapis WMI %u start v=%u n=%u n5=%u ch36=%u first=%u prio=%u passive=%u",
+           lapis_scan.seq, arg->vdev_id, arg->num_chan, n5, ch36,
+           arg->num_chan ? arg->chan_list[0] : 0, le32_to_cpu(cmd->scan_priority),
+           arg->scan_f_passive);
+''')
+before('	if ((test_bit(ATH12K_FLAG_CAC_RUNNING, &ar->dev_flags)) ||', '''
+    if (lapis_scan.active) {
+        if (rx_ev.channel == 36) lapis_scan.rx36++;
+        if (rx_ev.channel >= 36 && rx_ev.channel <= ATH12K_MAX_5GHZ_CHAN)
+            lapis_scan.rx5++;
+        if (rx_ev.channel >= 1 && rx_ev.channel <= 14) lapis_scan.rx2++;
+    }
+''')
+before('	spin_lock_bh(&ar->data_lock);\n\n	ath12k_dbg(ab, ATH12K_DBG_WMI,\n		   "scan event', '''
+    unsigned kind = le32_to_cpu(scan_ev.event_type);
+    if (kind == WMI_SCAN_EVENT_STARTED) lapis_scan.active = 1;
+    if (kind == WMI_SCAN_EVENT_FOREIGN_CHAN) {
+        unsigned f = le32_to_cpu(scan_ev.channel_freq);
+        if (f == 5180) lapis_scan.visits36++;
+        if (f >= 4900 && f < 5925) lapis_scan.high++;
+        if (f >= 2400 && f < 2500) lapis_scan.low++;
+    }
+    if (kind == WMI_SCAN_EVENT_COMPLETED || kind == WMI_SCAN_EVENT_DEQUEUED ||
+        kind == WMI_SCAN_EVENT_START_FAILED) {
+        lapis_scan.active = 0;
+        lx_log(6, "lapis WMI %u end event=%u reason=%u visits2/5/36=%u/%u/%u mgmt2/5/36=%u/%u/%u",
+               lapis_scan.seq, kind, le32_to_cpu(scan_ev.reason),
+               lapis_scan.low, lapis_scan.high, lapis_scan.visits36,
+               lapis_scan.rx2, lapis_scan.rx5, lapis_scan.rx36);
+    }
+''')
+before('\t\tath12k_wmi_event_scan_completed(ar);', '''
+		if (ar->scan.state == ATH12K_SCAN_RUNNING && !ar->scan.is_roc &&
+		    le32_to_cpu(scan_ev.reason) != WMI_SCAN_REASON_COMPLETED)
+			ar->scan.state = ATH12K_SCAN_ABORTING;
+''')
+p.write_text(s)
+for name, marker, addition in [
+    ('mhi.c', '\t\t\tset_bit(ATH12K_FLAG_CRASH_FLUSH, &ab->dev_flags);',
+     '\t\t\tath12k_warn(ab, "lapis MHI_CB_EE_RDDM prev=%u\\n", ab_pci->mhi_pre_cb);\n'),
+    ('mac.c', '\targ->peer_phymode = phymode;',
+     '\tath12k_warn(ar->ab, "lapis peer mode=%u\\n", phymode);\n')]:
+    dst = p.with_name(name)
+    s = dst.read_text()
+    before(marker, addition)
+    if name == 'mac.c':
+        before('\treturn vht_cap;', """
+	vht_cap.cap &= ~(IEEE80211_VHT_CAP_SUPP_CHAN_WIDTH_MASK |
+			 IEEE80211_VHT_CAP_EXT_NSS_BW_MASK |
+			 IEEE80211_VHT_CAP_SHORT_GI_160);
+""")
+    if dst.is_symlink():
+        dst.unlink()
+    dst.write_text(s)
+PY
+python3 - "$O/core.c" <<'PY'
+from pathlib import Path
+import sys
+dst = Path(sys.argv[1])
+s = dst.read_text()
+marker = 'static void ath12k_core_reset(struct work_struct *work)'
+hook = '\tath12k_coredump_collect(ab);'
+assert s.count(marker) == s.count(hook) == 1
+code = '#include <linux/unaligned.h>\n' + Path('tools/lapis_sfr.h').read_text() + r'''
+static void lapis_report_sfr(struct ath12k_base *ab)
+{
+	struct mhi_controller *mhi = ath12k_pci_priv(ab)->mhi_ctrl;
+	char reason[144];
+	int rc;
+
+	if (!mhi->rddm_image) {
+		ath12k_warn(ab, "lapis SFR no RDDM image\n");
+		return;
+	}
+	rc = mhi_download_rddm_image(mhi, false);
+	if (rc) {
+		ath12k_warn(ab, "lapis SFR transfer rc=%d\n", rc);
+		return;
+	}
+	rc = lapis_sfr(mhi->rddm_image, reason, sizeof(reason));
+	if (rc)
+		ath12k_warn(ab, "lapis SFR parse rc=%d\n", rc);
+	else
+		ath12k_warn(ab, "lapis SFR %s\n", reason);
+}
+
+'''
+s = s.replace(marker, code + marker).replace(hook, '\tlapis_report_sfr(ab);\n' + hook)
+if dst.is_symlink():
+    dst.unlink()
+dst.write_text(s)
+PY

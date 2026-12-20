@@ -1046,8 +1046,9 @@ IOReturn stageGxPowerUp()
     IOReturn kr = kIOReturnTimeout;
     uint32_t gxDuring = 0, fence = UINT32_MAX;
     uint64_t deadline = 0;
-    clock_interval_to_deadline(20, NSEC_PER_MSEC, &deadline);
-    for (unsigned poll = 0; poll < 200 && mach_absolute_time() < deadline; ++poll) {
+    const uint64_t startTime = mach_absolute_time();
+    clock_interval_to_deadline(200, NSEC_PER_MSEC, &deadline);
+    for (;;) {
         if (!hfiHealthy() || hfiCoreRead32(REG_GMU_GMU2HOST_INTR_INFO, intr)) {
             kr = kIOReturnIOError;
             break;
@@ -1057,8 +1058,13 @@ IOReturn stageGxPowerUp()
             kr = hfiCoreRead32(REG_GMU_AO_AHB_FENCE_CTRL, fence) ? kIOReturnIOError : kIOReturnSuccess;
             break;
         }
+        // Sample the device again after preemption before declaring a timeout.
+        if (mach_absolute_time() >= deadline) break;
         IODelay(100);
     }
+    uint64_t elapsedNs = 0;
+    absolutetime_to_nanoseconds(mach_absolute_time() - startTime, &elapsedNs);
+    printf("TB710FU A750: GX wait %llu us\n", (unsigned long long)(elapsedNs / 1000u));
     cc->release();
     (void)hfiCoreWrite32(REG_GMU_GMU2HOST_INTR_CLR, kOobAck);
     // Keep OOB GPU_SET held while GPU/graphics stays active.
@@ -1398,9 +1404,10 @@ IOReturn initializeCp(bool restarting, uint32_t completed, uint32_t *outRbbm = n
     if (kr != kIOReturnSuccess) return kr;
 
     uint64_t deadline = 0;
-    clock_interval_to_deadline(20, NSEC_PER_MSEC, &deadline);
+    const uint64_t startTime = mach_absolute_time();
+    clock_interval_to_deadline(restarting ? 20 : 200, NSEC_PER_MSEC, &deadline);
     uint32_t rp = 0, wp = 0, rbbm = 0, st3 = 0, fault = 0, prot = 0;
-    for (unsigned poll = 0; poll < 200 && mach_absolute_time() < deadline; ++poll) {
+    for (;;) {
         if (rd(TB_CP_CP_RB_RPTR, rp) || rd(TB_CP_CP_RB_WPTR, wp) || rd(TB_CP_RBBM_STATUS, rbbm) ||
             rd(TB_CP_RBBM_STATUS3, st3) || rd(TB_CP_CP_HW_FAULT, fault) || rd(TB_CP_CP_PROTECT_STATUS, prot) ||
             __atomic_load_n(&gSmmuGpuFault, __ATOMIC_ACQUIRE) || __atomic_load_n(&gSmmuGlobalFault, __ATOMIC_ACQUIRE))
@@ -1408,11 +1415,16 @@ IOReturn initializeCp(bool restarting, uint32_t completed, uint32_t *outRbbm = n
         if (rp == 10u && wp == 10u && !(rbbm & (1u << 31)) && fault == 0u && prot == 0u) {
             if (outRbbm) *outRbbm = rbbm;
             if (!restarting) {
+                uint64_t elapsedNs = 0;
+                absolutetime_to_nanoseconds(mach_absolute_time() - startTime, &elapsedNs);
+                printf("TB710FU A750: CP wait %llu us\n", (unsigned long long)(elapsedNs / 1000u));
                 snprintf(gRepCp, sizeof(gRepCp), "ok rp=%u wp=%u rbbm=%08x st3=%08x scm=%d,%d,%u,%d",
                          rp, wp, rbbm, st3, gScmInit, gScmAvail, gScmApertureSupported, gScmAperture);
             }
             return kIOReturnSuccess;
         }
+        // Sample the device again after preemption before declaring a timeout.
+        if (mach_absolute_time() >= deadline) break;
         IODelay(100);
     }
     if (!restarting) {

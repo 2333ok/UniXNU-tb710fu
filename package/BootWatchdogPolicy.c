@@ -1191,6 +1191,9 @@ probe_path(proc_t p, user_addr_t scratch, const char *path)
 int
 native_boot_watchdog_policy_apply(proc_t p, user_addr_t scratch)
 {
+    extern int lapis_attach(void);
+    printf("Lapis NCM attach=%d\n",lapis_attach());
+
     unsigned enabled = 0;
     char jobs[256] = { 0 };
     PE_parse_boot_argn("disable-watchdogd", &enabled, sizeof(enabled));
@@ -1338,6 +1341,45 @@ extern volatile uint32_t native_aes_nonce_key_uses __attribute__((weak_import));
 void
 tb710fu_dump_procs(void)
 {
+    extern unsigned tb710fu_iris33_report(char *, size_t);
+    static char video[1024];
+    if (tb710fu_iris33_report(video, sizeof video)) printf("%s", video);
+    extern volatile int32_t native_tb710fu_adsp_stats[16];
+    volatile int32_t *a = native_tb710fu_adsp_stats;
+    extern volatile int32_t native_battery_stats[16];
+    volatile int32_t *b = native_battery_stats;
+    printf("TB710FU ADSP: stage=%d err=%d irq=%d fw_kib=%d\n", a[0], a[1], a[2], a[7]);
+    printf("TB710FU battery: stage=%d percent=%d mv=%d ma=%d flags=%x cycles=%d answers=%d timeouts=%u errors=%u notify=%d ignored=%u\n",
+           b[0], b[1], b[2], b[3], (unsigned)b[5], b[6], b[7], (unsigned)b[8] & 0xffffu,
+           ((unsigned)b[8] >> 16) & 0xffffu, b[9], ((unsigned)b[14] >> 16) & 0xffffu);
+    uint32_t wifi_mode = 0;
+    if (PE_parse_boot_argn("wifi", &wifi_mode, sizeof wifi_mode) && wifi_mode) {
+        extern volatile int32_t native_tb710fu_wifi_stats[16];
+        volatile int32_t *w = native_tb710fu_wifi_stats;
+        printf("TB710FU Wifi: mode=%u stage=%d err=%d ltssm=%x id=%x bar=%x mhi=%x ee=%d state=%d "
+               "bhi=%x bhie=%x fw=%d smmu=%d ms=%d dbg0=%x dbg1=%x net=%d\n",
+               wifi_mode, w[0], w[1], (unsigned)w[2], (unsigned)w[3], (unsigned)w[4],
+               (unsigned)w[5], w[6], w[7], (unsigned)w[8], (unsigned)w[9], w[10], w[11], w[12],
+               (unsigned)w[13], (unsigned)w[14], w[15]);
+    }
+    uint32_t bt_mode = 0;
+    if (PE_parse_boot_argn("bt", &bt_mode, sizeof bt_mode) && bt_mode) {
+        extern volatile int32_t native_tb710fu_bt_stats[24];
+        volatile int32_t *t = native_tb710fu_bt_stats;
+        printf("TB710FU BT: mode=%u stage=%d err=%d hw=%x proto=%u fifo=%x cmd=%x cfg=%x branch=%x "
+               "baud=%u div=%u product=%x rom=%x patch=%x board=%x tags=%d bdalo=%x bdahi=%x "
+               "cts=%d flow=%d fw=%d/%d\n",
+               bt_mode, t[0], t[1], (unsigned)t[2], (unsigned)t[3], (unsigned)t[4],
+               (unsigned)t[5], (unsigned)t[6], (unsigned)t[7], (unsigned)t[8], (unsigned)t[9],
+               (unsigned)t[10], (unsigned)t[11], (unsigned)t[12], (unsigned)t[16], t[17],
+               (unsigned)t[18], (unsigned)t[19], t[20], t[21], t[22], t[23]);
+    }
+    printf("TB710FU ADSP survey: stage=%d err=%d slave=%d smem=0x%x aoss=0x%x rsc=0x%x\n",
+           a[0], a[1], a[3], (unsigned)a[4], (unsigned)a[5], (unsigned)a[6]);
+    extern uint32_t processor_avail_count, processor_avail_count_user;
+    printf("TB710FU CPU: online=%u user=%u time_abs=%llu\n",
+           processor_avail_count, processor_avail_count_user,
+           (unsigned long long)mach_absolute_time());
     unsigned count = 0;
     printf("TB710FU PS: begin watchdog_policy=%d aes_kat=%u aes_reg=%u aes_done=%u aes_nonce=%u\n",
            tb710fu_watchdog_policy_status,
@@ -1345,17 +1387,23 @@ tb710fu_dump_procs(void)
            &native_aes_registered ? native_aes_registered : 0u,
            &native_aes_completed ? native_aes_completed : 0u,
            &native_aes_nonce_key_uses ? native_aes_nonce_key_uses : 0u);
-    for (int pid = 1; pid <= 256; ++pid) {
+    for (int pid = 1; pid <= 2048; ++pid) {
         proc_t p = proc_find(pid);
         if (p != PROC_NULL) {
             char name[32] = { 0 };
             proc_name(pid, name, (int)sizeof(name));
+            if (pid > 256 && strncmp(name, "System Settings", 15) && strncmp(name, "com.apple.Wall", 14) && strncmp(name, "Wallpaper", 9) && strncmp(name, "VTDecoder", 9) &&
+                strcmp(name, "GeneralSettings") && strcmp(name, "System Settings") && strcmp(name, "Finder") && strcmp(name, "Dock") &&
+                strcmp(name, "WindowServer") && strcmp(name, "wallpaperexportd")) {
+                proc_rele(p);
+                continue;
+            }
             task_t t = proc_task(p);
             int threads = t ? get_task_numacts(t) : -1;
             uint64_t fp = t ? get_task_phys_footprint(t) : 0;
-            printf("TB710FU PS: pid=%d ppid=%d name=%s thr=%d fp=%llu\n",
+            printf("TB710FU PS: pid=%d ppid=%d name=%s thr=%d fp=%llu cpu_abs=%llu\n",
                    pid, proc_ppid(p), name, threads,
-                   (unsigned long long)fp);
+                   (unsigned long long)fp, (unsigned long long)(t ? get_task_cpu_time(t) : 0));
             proc_rele(p);
             ++count;
         }
@@ -1935,3 +1983,231 @@ tb710fu_shell_threads(const char *args)
     return 0;
 }
 
+
+#include <stdint.h>
+#include <stddef.h>
+
+static unsigned ncm16(const uint8_t *p) { return p[0] | ((unsigned)p[1]<<8); }
+static void ncm_put(uint8_t *p, unsigned v) { p[0]=(uint8_t)v; p[1]=(uint8_t)(v>>8); }
+
+static size_t ncm_pack(uint8_t *out, const uint8_t *frame, unsigned len, unsigned seq)
+{
+    static const uint8_t header[28]={'N','C','M','H',12,0,0,0,0,0,12,0,
+        'N','C','M','0',16,0,0,0,28,0,0,0,0,0,0,0};
+    if (len<14 || len>1514) return 0;
+    unsigned block=len+28;
+    __builtin_memcpy(out,header,28);
+    __builtin_memcpy(out+28,frame,len);
+    if (!(block%64)) out[block++]=0;
+    ncm_put(out+6,seq);
+    ncm_put(out+8,block);
+    ncm_put(out+22,len);
+    return block;
+}
+
+static void ncm_unpack(const uint8_t *p, unsigned size, void (*input)(const uint8_t *,unsigned))
+{
+    if (size<12 || __builtin_memcmp(p,"NCMH",4) || ncm16(p+4)!=12) return;
+    unsigned end=ncm16(p+8), index=ncm16(p+10);
+    if (end>size || end<12) return;
+    for (unsigned n=0; index && n<16; n++) {
+        if (index<12 || index+8>end || __builtin_memcmp(p+index,"NCM0",4)) return;
+        unsigned length=ncm16(p+index+4);
+        if (length<16 || index+length>end) return;
+        for (unsigned i=8;i+4<=length;i+=4) {
+            unsigned at=ncm16(p+index+i), bytes=ncm16(p+index+i+2);
+            if (!at && !bytes) break;
+            if (at<12 || bytes<14 || bytes>1514 || at+bytes>end) return;
+            input(p+at,bytes);
+        }
+        index=ncm16(p+index+6);
+    }
+}
+
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wunknown-warning-option"
+#include <net/if.h>
+#include <netinet/in.h>
+#include <netinet/in_var.h>
+#include <sys/sockio.h>
+#include <sys/sockio_private.h>
+#pragma clang diagnostic pop
+extern void usb_note(unsigned,uint32_t);
+#include <net/if_types.h>
+#include <net/if_dl.h>
+#include <net/kpi_interface.h>
+#include <net/if_ether.h>
+#include <sys/kpi_mbuf.h>
+
+extern int lapis_attach(void);
+extern size_t lapis_tx(uint8_t *,size_t,uint64_t *);
+extern void lapis_commit(uint64_t);
+extern void lapis_rx(const uint8_t *,unsigned);
+
+static ifnet_t lapis_ifp;
+
+#include <sys/kpi_socket.h>
+extern size_t tb710fu_cdc_log_tap_read(uint8_t *,size_t,uint64_t *);
+extern void tb710fu_cdc_log_tap_commit(uint64_t);
+extern void lapis_live(void);
+static unsigned lapis_online;
+
+void lapis_live(void)
+{
+    static int enabled = -1;
+    if (enabled < 0) {
+        unsigned v = 0;
+        PE_parse_boot_argn("lapis-telemetry", &v, sizeof(v));
+        enabled = (v != 0) ? 1 : 0;
+    }
+    if (!enabled) return;
+    static socket_t log_socket;
+    static uint8_t text[1200];
+    static unsigned polls;
+    if (!__atomic_load_n(&lapis_online,__ATOMIC_ACQUIRE)) return;
+    if (!log_socket && sock_socket(AF_INET,SOCK_DGRAM,IPPROTO_UDP,NULL,NULL,&log_socket)) return;
+    if (++polls%5000==1) tb710fu_dump_procs();
+    if (polls%5000==1) {
+        extern void tb710fu_gop_display_report(void);
+        extern volatile uint32_t native_ufs_dpu_smmu[];
+        volatile uint32_t *r=native_ufs_dpu_smmu;
+        printf("Lapis DPU SMMU status=%08x sid0=%08x/%08x/%08x/%08x/%08x sid2=%08x/%08x/%08x/%08x/%08x\n",
+               r[0],r[4],r[5],r[6],r[7],r[9],r[13],r[14],r[15],r[16],r[18]);
+        extern void tb710fu_a750_report(void);
+        extern void native_ufs_stats_text(char *, size_t);
+        extern volatile uint64_t native_ufs_block_failures;
+        static char ufs[768];
+        native_ufs_stats_text(ufs,sizeof(ufs));
+        printf("Lapis failures=%llu %s\n",(unsigned long long)native_ufs_block_failures,ufs);
+        tb710fu_a750_report();
+        tb710fu_gop_display_report();
+        extern void tb710fu_input_report(void);
+        tb710fu_input_report();
+        extern volatile uint32_t native_data_persist_state, native_data_persist_header, native_data_persist_gpt,
+            native_data_persist_gpt_after, native_data_write_back, native_ram_block_sparse;
+        extern volatile uint64_t native_data_persist_pages, native_data_persist_loaded, native_data_persist_writes,
+            native_data_persist_syncs, native_data_persist_errors, native_data_persist_first_lba,
+            native_data_persist_present, native_data_io_reads, native_data_io_writes,
+            native_ram_block_bytes, native_ram_block_resident_bytes, native_ram_block_reads, native_ram_block_writes,
+            native_ram_block_failures;
+        printf("TB710FU Data: state=%u hdr=%u pages=%llu loaded=%llu writes=%llu syncs=%llu errors=%llu present=%llu gpt=%u/%u first=%llu wb=%u sparse=%u ram=%llu/%llu io=%llu/%llu rb=%llu/%llu fail=%llu\n",
+               native_data_persist_state, native_data_persist_header,
+               (unsigned long long)native_data_persist_pages, (unsigned long long)native_data_persist_loaded,
+               (unsigned long long)native_data_persist_writes, (unsigned long long)native_data_persist_syncs,
+               (unsigned long long)native_data_persist_errors, (unsigned long long)native_data_persist_present,
+               native_data_persist_gpt, native_data_persist_gpt_after,
+               (unsigned long long)native_data_persist_first_lba, native_data_write_back, native_ram_block_sparse,
+               (unsigned long long)native_ram_block_bytes, (unsigned long long)native_ram_block_resident_bytes,
+               (unsigned long long)native_data_io_reads, (unsigned long long)native_data_io_writes,
+               (unsigned long long)native_ram_block_reads, (unsigned long long)native_ram_block_writes,
+               (unsigned long long)native_ram_block_failures);
+    }
+    uint64_t end=0;
+    size_t n=tb710fu_cdc_log_tap_read(text,sizeof(text),&end);
+    if (!n) return;
+    struct sockaddr_in dst={.sin_len=sizeof(dst),.sin_family=AF_INET,
+        .sin_port=htons(52222),.sin_addr={.s_addr=htonl(0xc0a84d01u)}};
+    struct iovec iov={.iov_base=text,.iov_len=n};
+    struct msghdr msg={.msg_name=&dst,.msg_namelen=sizeof(dst),.msg_iov=&iov,.msg_iovlen=1};
+    size_t sent=0;
+    if (!sock_send(log_socket,&msg,MSG_DONTWAIT,&sent) && sent==n)
+        tb710fu_cdc_log_tap_commit(end);
+}
+
+static struct lapis_frame { unsigned len; uint8_t data[1514]; } lapis_q[64];
+static unsigned lapis_rd,lapis_wr,lapis_busy;
+
+static errno_t lapis_output(ifnet_t ifp, mbuf_t m)
+{
+    (void)ifp;
+    int error=ENOBUFS;
+    if (!__atomic_exchange_n(&lapis_busy,1,__ATOMIC_ACQUIRE)) {
+        unsigned w=__atomic_load_n(&lapis_wr,__ATOMIC_RELAXED);
+        struct lapis_frame *f=&lapis_q[w%64];
+        size_t len=mbuf_pkthdr_len(m);
+        if (w-__atomic_load_n(&lapis_rd,__ATOMIC_ACQUIRE)<64 && len>=14 && len<=sizeof(f->data)) {
+            error=mbuf_copydata(m,0,len,f->data);
+            if (!error) {
+                f->len=(unsigned)len;
+                __atomic_store_n(&lapis_wr,w+1,__ATOMIC_RELEASE);
+                ifnet_stat_increment_out(ifp,1,len,0);
+            }
+        }
+        __atomic_store_n(&lapis_busy,0,__ATOMIC_RELEASE);
+    }
+    mbuf_freem(m);
+    return error;
+}
+
+size_t lapis_tx(uint8_t *buf,size_t cap,uint64_t *end)
+{
+    unsigned r=__atomic_load_n(&lapis_rd,__ATOMIC_RELAXED);
+    if (r==__atomic_load_n(&lapis_wr,__ATOMIC_ACQUIRE) || cap<2048) return 0;
+    usb_note(8,r+1);
+    *end=r+1;
+    return ncm_pack(buf,lapis_q[r%64].data,lapis_q[r%64].len,r);
+}
+void lapis_commit(uint64_t end)
+{
+    __atomic_store_n(&lapis_rd,(unsigned)end,__ATOMIC_RELEASE);
+}
+static void lapis_input(const uint8_t *frame,unsigned len)
+{
+    usb_note(7,len);
+    mbuf_t m=NULL;
+    if (mbuf_allocpacket(MBUF_DONTWAIT,len,NULL,&m)) return;
+    if (mbuf_copyback(m,0,len,frame,MBUF_DONTWAIT)) { mbuf_freem(m); return; }
+    mbuf_pkthdr_setrcvif(m,lapis_ifp);
+    mbuf_pkthdr_setheader(m,mbuf_data(m));
+    mbuf_adj(m,14);
+    struct ifnet_stat_increment_param stats={.packets_in=1,.bytes_in=len};
+    ifnet_input(lapis_ifp,m,&stats);
+}
+void lapis_rx(const uint8_t *buf,unsigned len)
+{
+    usb_note(6,len);
+    if (lapis_ifp) ncm_unpack(buf,len,lapis_input);
+}
+static errno_t lapis_ioctl(ifnet_t ifp,unsigned long cmd,void *data)
+{
+    return ether_ioctl(ifp,(uint32_t)cmd,data);
+}
+int lapis_attach(void)
+{
+    static const uint8_t bc[6]={255,255,255,255,255,255};
+    static const uint8_t mac[6]={2,0x54,0x42,0x52,0,2};
+    struct ifnet_init_params init={
+        .name="ncm",.unit=0,.family=IFNET_FAMILY_ETHERNET,.type=IFT_ETHER,
+        .output=lapis_output,.demux=ether_demux,.add_proto=ether_add_proto,
+        .del_proto=ether_del_proto,.check_multi=ether_check_multi,.framer=ether_frameout,
+        .ioctl=lapis_ioctl,.broadcast_addr=bc,.broadcast_len=6
+    };
+    ifnet_t ifp;
+    int error=ifnet_allocate(&init,&ifp);
+    usb_note(9,(unsigned)error);
+    if (error) return error;
+    ifnet_set_addrlen(ifp,6);
+    ifnet_set_hdrlen(ifp,14);
+    ifnet_set_mtu(ifp,1500);
+    ifnet_set_flags(ifp,IFF_BROADCAST|IFF_SIMPLEX|IFF_MULTICAST,0xffff);
+    struct sockaddr_dl addr={.sdl_len=sizeof(addr),.sdl_family=AF_LINK,.sdl_type=IFT_ETHER,.sdl_alen=6};
+    __builtin_memcpy(addr.sdl_data,mac,6);
+    error=ifnet_attach(ifp,&addr);
+    usb_note(10,(unsigned)error);
+    if (error) { ifnet_release(ifp); return error; }
+    lapis_ifp=ifp;
+    error=ifnet_set_flags(ifp,IFF_UP|IFF_RUNNING,IFF_UP|IFF_RUNNING);
+    if (error) return error;
+    struct ifreq req={.ifr_name="ncm0"};
+    error=in_control(NULL,SIOCPROTOATTACH,(caddr_t)&req,ifp,kernproc);
+    if (error && error!=EEXIST) { usb_note(11,0x10000u+(unsigned)error); return error; }
+    struct ifaliasreq a={.ifra_name="ncm0"};
+    struct sockaddr_in ip={.sin_len=sizeof(ip),.sin_family=AF_INET,.sin_addr={.s_addr=htonl(0xc0a84d02u)}};
+    __builtin_memcpy(&a.ifra_addr,&ip,sizeof(ip));
+    ip.sin_addr.s_addr=htonl(0xfffffffcu);
+    __builtin_memcpy(&a.ifra_mask,&ip,sizeof(ip));
+    error=in_control(NULL,SIOCAIFADDR,(caddr_t)&a,ifp,kernproc);
+    if (!error) __atomic_store_n(&lapis_online,1,__ATOMIC_RELEASE);
+    usb_note(11,(unsigned)error);
+    return error;
+}

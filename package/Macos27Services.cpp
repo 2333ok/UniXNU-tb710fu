@@ -415,6 +415,12 @@ extern "C" void native_tb710fu_services_start(void)
         tb710fu_adsp_probe();
     }
 
+    /* Battery: reads battery=1 boot-arg and registers Tb710fuBattery (IOPMPowerSource)
+     * over the ADSP PMIC GLINK transport for lock-screen / menu-bar charge state. */
+    if (tb710fu_battery_start) {
+        tb710fu_battery_start();
+    }
+
     /* Audio loads the AW88461 profiles before the boot addon is released.
      * Streaming starts on a separate thread after the CDC SMMU takeover. */
     if (tb710fu_audio_start) {
@@ -424,12 +430,6 @@ extern "C" void native_tb710fu_services_start(void)
     /* SM8650 IRIS33 hardware video decoder/encoder + VideoToolbox paravirtualization. */
     if (tb710fu_iris33_start) {
         tb710fu_iris33_start();
-    }
-
-    /* Battery: reads battery=1 boot-arg and registers Tb710fuBattery (IOPMPowerSource)
-     * over the ADSP PMIC GLINK transport for lock-screen / menu-bar charge state. */
-    if (tb710fu_battery_start) {
-        tb710fu_battery_start();
     }
 
     /* Sensors / ALS (tb710fu-als=1): pre-inflates sensors.pack from NGPUADD2 BEFORE

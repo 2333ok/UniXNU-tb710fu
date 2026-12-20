@@ -108,7 +108,17 @@ const uint8_t tb710fu_hid_keys_descriptor[] = {
     HID_REPORT_SIZE, 1,
     HID_REPORT_COUNT, 3,
     HID_INPUT, INPUT_DATA_VAR_ABS,
-    HID_REPORT_SIZE, 5,
+    HID_USAGE_PAGE, HID_PAGE_DESKTOP,
+    HID_USAGE, 0x83,                            /* System Wake Up */
+    HID_REPORT_COUNT, 1,
+    HID_INPUT, INPUT_DATA_VAR_ABS,
+    HID_USAGE_PAGE, HID_PAGE_CONSUMER,
+    HID_USAGE, 0xE2,                            /* Mute */
+    HID_USAGE, 0x6F,                            /* Display Brightness Increment */
+    HID_USAGE, 0x70,                            /* Display Brightness Decrement */
+    HID_REPORT_COUNT, 3,
+    HID_INPUT, INPUT_DATA_VAR_ABS,
+    HID_REPORT_SIZE, 1,
     HID_REPORT_COUNT, 1,
     HID_INPUT, INPUT_CONST_VAR_ABS,
     HID_END_COLLECTION,                          /* Logical, consumer */
@@ -330,7 +340,7 @@ unsigned tb710fu_hid_touch_report(const struct tb710fu_hid_contact *contacts, un
 unsigned tb710fu_hid_key_report(unsigned keys, uint8_t *report, size_t bytes)
 {
     if (!report || bytes < TB710FU_HID_KEY_BYTES) return 0;
-    report[0] = (uint8_t)(keys & 0x7u);
+    report[0] = (uint8_t)(keys & 0x7fu);
     return TB710FU_HID_KEY_BYTES;
 }
 

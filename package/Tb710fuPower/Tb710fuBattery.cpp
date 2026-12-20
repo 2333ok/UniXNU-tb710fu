@@ -268,6 +268,12 @@ class Tb710fuBattery : public IOPMPowerSource {
         setProperty("Tb710fuUsbSourceWatts", static_cast<uint32_t>(s.source_watts), 32);
         setProperty("Tb710fuUsbPdVerified", static_cast<uint32_t>(s.pd_verified), 32);
         setProperty("Tb710fuUsbInputSuspended", static_cast<uint32_t>(s.input_suspended), 32);
+        setProperty("Tb710fuChargeStatusRaw", static_cast<uint32_t>(s.raw_status), 32);
+        setProperty("Tb710fuChargeTypeRaw", static_cast<uint32_t>(s.raw_charge_type), 32);
+        setProperty("Tb710fuUsbTypeRaw", static_cast<uint32_t>(s.raw_usb_type), 32);
+        setProperty("Tb710fuUsbLimitSetCount", static_cast<uint32_t>(bm.limit_sets), 32);
+        setProperty("Tb710fuUsbLimitLastResult", static_cast<uint32_t>(bm.limit_result), 32);
+        setProperty("Tb710fuUsbLimitTries", static_cast<uint32_t>(bm.limit_tries), 32);
         if (s.temperature_valid) number("Temperature", s.temperature);
         if (s.raw_mah > 0) number("AppleRawCurrentCapacity", s.raw_mah);
         if (s.full_mah > 0) {number("AppleRawMaxCapacity", s.full_mah); number("NominalChargeCapacity", s.full_mah);}
@@ -496,6 +502,8 @@ extern "C" void tb710fu_battery_report(void)
            hasSampleFields(sample.valid, (1u << BmUsbOnline) | (1u << BmStatus)) ? s.charging : -1);
     printf("TB710FU power: adapter_type=%d source_w=%d usb_max_ua=%d usb_limit_ua=%d pd_verified=%d input_suspended=%d\n",
            s.adapter_type, s.source_watts, s.usb_max_ua, s.usb_limit_ua, s.pd_verified, s.input_suspended);
+    printf("TB710FU power: raw status=%d charge_type=%d usb_type=%d ctrl_limit=%d\n",
+           s.raw_status, s.raw_charge_type, s.raw_usb_type, s.ctrl_limit_ua);
     if (hasSampleFields(sample.valid, (1u << BmPresent) | (1u << BmVoltage) | (1u << BmCurrent)) &&
         s.present && s.voltage_mv > 0) {
         printf("TB710FU power: battery_mv=%d battery_ma=%d battery_mw=%lld (negative=discharge)\n",

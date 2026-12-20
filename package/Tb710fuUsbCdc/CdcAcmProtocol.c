@@ -1,7 +1,7 @@
 #include "CdcAcmProtocol.h"
 
 #define CDC_DEVICE_DESCRIPTOR_SIZE 18u
-#define CDC_CONFIGURATION_DESCRIPTOR_SIZE 67u
+#define CDC_CONFIGURATION_DESCRIPTOR_SIZE 94u
 #define CDC_DEVICE_QUALIFIER_DESCRIPTOR_SIZE 10u
 #define CDC_LANGUAGE_ID 0x0409u
 
@@ -21,7 +21,7 @@ size_t tb710fu_cdc_build_device_descriptor(uint8_t *out, size_t capacity,
     }
 
     const uint8_t descriptor[CDC_DEVICE_DESCRIPTOR_SIZE] = {
-        18, 1, 0x00, 0x02, 0x02, 0x02, 0x01, 64,
+        18, 1, 0x00, 0x02, 0xef, 2, 1, 64,
         0, 0, 0, 0, 0, 0, 1, 2, 3, 1
     };
     for (size_t i = 0; i < sizeof(descriptor); ++i) {
@@ -47,14 +47,16 @@ size_t tb710fu_cdc_build_configuration_descriptor(uint8_t *out, size_t capacity,
 
     const uint16_t bulk_packet = speed == TB710FU_CDC_HIGH_SPEED ? 512u : 64u;
     const uint8_t descriptor[CDC_CONFIGURATION_DESCRIPTOR_SIZE] = {
-        9, 2, 67, 0, 2, 1, 0, 0x80, 0,
-        9, 4, 0, 0, 1, 0x02, 0x02, 0x01, 0,
-        5, 0x24, 0x00, 0x10, 0x01,
-        5, 0x24, 0x01, 0x00, 0x01,
-        4, 0x24, 0x02, 0x02,
-        5, 0x24, 0x06, 0x00, 0x01,
-        7, 5, 0x82, 0x03, 16, 0, 9,
-        9, 4, 1, 0, 2, 0x0a, 0, 0, 0,
+        9, 2, 94, 0, 2, 1, 0, 0x80, 0,
+        8, 11, 0, 2, 2, 13, 0, 0,
+        9, 4, 0, 0, 1, 2, 13, 0, 0,
+        5, 0x24, 0, 0x20, 1,
+        5, 0x24, 6, 0, 1,
+        13, 0x24, 15, 4, 0, 0, 0, 0, 0xea, 5, 0, 0, 0,
+        6, 0x24, 0x1a, 0, 1, 1,
+        7, 5, 0x82, 3, 16, 0, 9,
+        9, 4, 1, 0, 0, 10, 0, 1, 0,
+        9, 4, 1, 1, 2, 10, 0, 1, 0,
         7, 5, 0x01, 0x02, 0, 0, 0,
         7, 5, 0x81, 0x02, 0, 0, 0
     };
@@ -63,8 +65,8 @@ size_t tb710fu_cdc_build_configuration_descriptor(uint8_t *out, size_t capacity,
     }
     out[7] = attributes;
     out[8] = max_power_2ma;
-    put_u16le(&out[57], bulk_packet);
-    put_u16le(&out[64], bulk_packet);
+    put_u16le(&out[84], bulk_packet);
+    put_u16le(&out[91], bulk_packet);
     return CDC_CONFIGURATION_DESCRIPTOR_SIZE;
 }
 
@@ -75,7 +77,7 @@ size_t tb710fu_cdc_build_device_qualifier_descriptor(uint8_t *out, size_t capaci
     }
     /* USB 2.0 section 9.6.2: same device class and EP0 packet size at FS/HS. */
     const uint8_t descriptor[CDC_DEVICE_QUALIFIER_DESCRIPTOR_SIZE] = {
-        10, 6, 0x00, 0x02, 0x02, 0x02, 0x01, 64, 1, 0
+        10, 6, 0x00, 0x02, 0xef, 2, 1, 64, 1, 0
     };
     for (size_t i = 0; i < sizeof(descriptor); ++i) {
         out[i] = descriptor[i];
@@ -119,7 +121,7 @@ size_t tb710fu_cdc_build_string_descriptor(uint8_t *out, size_t capacity,
         put_u16le(&out[2], CDC_LANGUAGE_ID);
         return 4;
     }
-    if (string_index > 3 || ascii == NULL || length == 0 || length > 126 ||
+    if (string_index > 4 || ascii == NULL || length == 0 || length > 126 ||
         capacity < 2 + length * 2) {
         return 0;
     }
@@ -171,7 +173,7 @@ enum tb710fu_cdc_request tb710fu_cdc_classify_setup(uint8_t request_type,
                 return TB710FU_CDC_REQ_BAD;
             }
             if (descriptor_type == 3 &&
-                (descriptor_index > 3 ||
+                (descriptor_index > 4 ||
                  (descriptor_index == 0 ? index != 0 : index != CDC_LANGUAGE_ID))) {
                 return TB710FU_CDC_REQ_BAD;
             }
@@ -206,7 +208,7 @@ enum tb710fu_cdc_request tb710fu_cdc_classify_setup(uint8_t request_type,
         }
         break;
     case 0x01:
-        if (request == 11 && value == 0 && index <= 1 && length == 0) {
+        if (request == 11 && value <= index && index <= 1 && length == 0) {
             return TB710FU_CDC_REQ_SET_INTERFACE;
         }
         break;

@@ -100,12 +100,18 @@ int main(void)
     assert(!tb710fu_gop_plane_iova(0x100000000u, 0, 8192, &iova));
 
     puts("PASS plane bounds and IOVA cases=11");
+    assert(tb710fu_gop_dpu_ready(0x80000003u));
+    assert(!tb710fu_gop_dpu_ready(0));
+    assert(!tb710fu_gop_dpu_ready(0xdead0001u));
+    assert(!tb710fu_gop_dpu_ready(0xdead0002u));
+    assert(!tb710fu_gop_dpu_ready(0xdead0003u));
+    assert(tb710fu_gop_direct_layout(11776, 21667840));
     assert(tb710fu_gop_direct_layout(12800, 25600000));
     assert(tb710fu_gop_direct_layout(UINT16_MAX, 8192ull * 4096u));
     assert(!tb710fu_gop_direct_layout(0, 25600000));
     assert(!tb710fu_gop_direct_layout(65536, 25600000));
     assert(!tb710fu_gop_direct_layout(12800, 0));
     assert(!tb710fu_gop_direct_layout(12800, 8192ull * 4096u + 1u));
-    puts("PASS direct scanout bounds cases=6");
+    puts("PASS direct scanout bounds cases=7");
     return 0;
 }

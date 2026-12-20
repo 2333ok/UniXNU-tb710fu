@@ -47,10 +47,19 @@ int tb710fu_wifi_fw_check(const char *name, const uint8_t *bytes, uint64_t size,
         }
         return TB710FU_WIFI_FW_OK;
     }
-    if (same(name, TB710FU_WIFI_FW_BOARD_NAME)) {
+    if (same(name, TB710FU_WIFI_FW_BOARD_NAME) || same(name, TB710FU_WIFI_FW_BOARD_VENDOR_NAME)) {
         info->bits = TB710FU_WIFI_FW_BIT_BOARD;
         if (size < (64u << 10)) return TB710FU_WIFI_FW_TOO_SMALL;
         if (size > TB710FU_WIFI_FW_BOARD_MAX) return TB710FU_WIFI_FW_TOO_LARGE;
+        if (size >= 20 && bytes[0] == 0x7fu && bytes[1] == 'E' && bytes[2] == 'L' && bytes[3] == 'F') {
+            info->elf_class = bytes[4];
+            info->elf_data = bytes[5];
+            info->elf_machine = (uint32_t)bytes[18] | ((uint32_t)bytes[19] << 8);
+            if (bytes[4] != 1u || bytes[5] != 1u || info->elf_machine != 0x28u) {
+                return TB710FU_WIFI_FW_BAD_MAGIC;
+            }
+            return TB710FU_WIFI_FW_OK;
+        }
         static const char magic[] = "QCA-ATH12K-BOARD";
         if (size < sizeof magic || bytes[sizeof magic - 1] != 0) return TB710FU_WIFI_FW_BAD_MAGIC;
         for (unsigned i = 0; i < sizeof magic - 1; ++i) {

@@ -416,9 +416,14 @@ int tb710fu_nvt_download_firmware(struct tb710fu_nvt_chip *chip, const uint8_t *
     int casc2 = 0;
     unsigned attempt;
     int rc;
-    const uint32_t primary_buf = chip ? chip->event_buf : TB710FU_NVT_EVENT_BUF_E;
-    const uint32_t alt_buf = (primary_buf == TB710FU_NVT_EVENT_BUF_E) ? TB710FU_NVT_EVENT_BUF
-                                                                      : TB710FU_NVT_EVENT_BUF_E;
+    /* TB520FU firmware publishes its point report and control mailbox at
+     * 0x125800.  The NT36532E identify path initially reports the cascade
+     * window 0x11c400, but that RAM holds live sensor data; writing the boot
+     * mailbox there corrupts it and the firmware enters watchdog after a few
+     * frames.  Arm only the verified primary window and keep 0x11c400
+     * read-only as a fallback probe. */
+    const uint32_t primary_buf = TB710FU_NVT_EVENT_BUF;
+    const uint32_t alt_buf = TB710FU_NVT_EVENT_BUF_E;
 
     if (!chip || !chip->bus || !image) return TB710FU_NVT_ERR_PARAM;
     memset(&local_diag, 0, sizeof(local_diag));
@@ -436,7 +441,8 @@ int tb710fu_nvt_download_firmware(struct tb710fu_nvt_chip *chip, const uint8_t *
 
     for (attempt = 0u; attempt < 3u; ++attempt) {
         unsigned i;
-        uint8_t zeros[7] = {0};
+        uint8_t zeros[6] = {0};
+        uint8_t fw_crc[2] = {TB710FU_NVT_HOST_CMD_FW_CRC, 0u};
         diag->attempt = attempt + 1u;
 
         /* Stage 1: Bootloader reset */
@@ -489,17 +495,12 @@ int tb710fu_nvt_download_firmware(struct tb710fu_nvt_chip *chip, const uint8_t *
             if (rc != TB710FU_NVT_OK) { diag->rc = rc; continue; }
         }
 
-        /* Stage 6: Arm firmware CRC enable on both candidate event buffers (neither overlaps SRAM code) */
+        /* Stage 6: Clear the six reset status bytes before enabling firmware CRC */
         diag->stage = 6u;
         rc = tb710fu_nvt_write(chip, primary_buf + TB710FU_NVT_EVENT_RESET_COMP, zeros, sizeof(zeros));
         if (rc == TB710FU_NVT_OK)
-            rc = tb710fu_nvt_write_byte(chip, primary_buf + TB710FU_NVT_EVENT_HOST_CMD,
-                                        TB710FU_NVT_HOST_CMD_FW_CRC);
-        if (rc == TB710FU_NVT_OK)
-            rc = tb710fu_nvt_write(chip, alt_buf + TB710FU_NVT_EVENT_RESET_COMP, zeros, sizeof(zeros));
-        if (rc == TB710FU_NVT_OK)
-            rc = tb710fu_nvt_write_byte(chip, alt_buf + TB710FU_NVT_EVENT_HOST_CMD,
-                                        TB710FU_NVT_HOST_CMD_FW_CRC);
+            rc = tb710fu_nvt_write(chip, primary_buf + TB710FU_NVT_EVENT_HOST_CMD,
+                                   fw_crc, sizeof(fw_crc));
         if (rc != TB710FU_NVT_OK) { diag->rc = rc; continue; }
 
         /* Stage 7: Release MCU from bootloader */
@@ -871,22 +872,20 @@ int tb710fu_nvt_core_process(struct tb710fu_nvt_core *core, const uint8_t *frame
 
 int tb710fu_nvt_set_pen_support(struct tb710fu_nvt_chip *chip, int enable)
 {
-    uint8_t cmd[2];
-    uint8_t ack = 0xFFu;
-    int retry;
+    const uint8_t cmd[2] = {TB710FU_NVT_HOST_CMD_PEN, enable ? 1u : 0u};
+    uint32_t mailbox;
     int rc;
 
-    if (!chip || !chip->bus) return TB710FU_NVT_ERR_PARAM;
-    cmd[0] = TB710FU_NVT_HOST_CMD_PEN;
-    cmd[1] = enable ? 0x01u : 0x00u;
-    rc = tb710fu_nvt_write(chip, chip->event_buf + TB710FU_NVT_EVENT_HOST_CMD, cmd, sizeof(cmd));
+    if (!chip || !chip->bus || !chip->bus->delay_ms) return TB710FU_NVT_ERR_PARAM;
+    mailbox = chip->event_buf + TB710FU_NVT_EVENT_HOST_CMD;
+    rc = tb710fu_nvt_write(chip, mailbox, cmd, sizeof(cmd));
     if (rc != TB710FU_NVT_OK) return rc;
-
-    for (retry = 0; retry < 5; ++retry) {
-        if (chip->bus->delay_ms) chip->bus->delay_ms(chip->bus->ctx, 20u);
-        rc = tb710fu_nvt_read(chip, chip->event_buf + TB710FU_NVT_EVENT_HOST_CMD, &ack, 1u);
+    for (int retry = 0; retry < 5; ++retry) {
+        uint8_t ack;
+        chip->bus->delay_ms(chip->bus->ctx, 20u);
+        rc = tb710fu_nvt_read(chip, mailbox, &ack, 1u);
         if (rc != TB710FU_NVT_OK) return rc;
-        if (ack == 0x00u) return TB710FU_NVT_OK;
+        if (ack == 0u) return TB710FU_NVT_OK;
     }
     return TB710FU_NVT_ERR_TIMEOUT;
 }

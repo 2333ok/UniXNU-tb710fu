@@ -56,13 +56,24 @@ UFS_REQUIRED = [
 # requires TB520FU_ENABLE_UFS=1).
 USB_REQUIRED = [
     'QcomPkg/Drivers/TLMMDxe/TLMMDxe.inf',
-    'QcomPkg/Drivers/I2CDxe/I2CDxe.inf',
     'QcomPkg/Drivers/SPMIDxe/SPMIDxe.inf',
+    'QcomPkg/Drivers/PmicDxe/PmicDxeLa.inf',
+    'QcomPkg/Drivers/UsbPwrCtrlDxe/UsbPwrCtrlDxe.inf',
     'QcomPkg/Drivers/XhciPciEmulationDxe/XhciPciEmulationDxe.inf',
     'QcomPkg/Drivers/XhciDxe/XhciDxe.inf',
     'QcomPkg/Drivers/UsbConfigDxe/UsbConfigDxe.inf',
-    'QcomPkg/Drivers/UsbInitDxe/UsbInitDxe.inf',
     'QcomPkg/Drivers/RNGDxe/RngDxe.inf',
+]
+
+
+PIL_DRIVER = 'QcomPkg/Drivers/PILDxe/PILDxe.inf'
+PIL_CFG_GUID = '21e9bdd9-6c3f-4f10-84a5-bbec322741f1'
+# Exact native configuration with no AUTO load section.
+PIL_CFG_SHA256 = '544ed64385deca9050e50f81a6bbfc29e392db9abc099a688ae958585c58543e'
+
+GLINK_REQUIRED = [
+    f'QcomPkg/Drivers/{driver}/{driver}.inf'
+    for driver in ('IPCCDxe', 'GLinkDxe', 'PmicGlinkDxe')
 ]
 
 
@@ -128,6 +139,8 @@ def _extract_stock_uefi_modules(stock_img: Path) -> dict[str, dict[str, bytes]]:
                     sbody = body[spos + shdr:spos + ssz]
                     if stype == 0x10:
                         entry['pe32'] = sbody
+                    elif stype == 0x19 and guid_str == PIL_CFG_GUID:
+                        entry['raw'] = sbody
                     elif stype == 0x13:
                         entry['depex'] = sbody
                     elif stype == 0x02 and len(sbody) >= 20:
@@ -149,12 +162,18 @@ def _extract_stock_uefi_modules(stock_img: Path) -> dict[str, dict[str, bytes]]:
 def _overlay_stock_tb520fu_modules(board_view: Path, stock_img: Path, required: list[str]) -> str:
     """Replace staged giulia PE32/DEPEX files with native TB520FU binaries from stock uefi_b.img."""
     stock_mods = _extract_stock_uefi_modules(stock_img)
+    if PIL_DRIVER in required:
+        cfg = stock_mods.get(PIL_CFG_GUID, {}).get('raw', b'')
+        if hashlib.sha256(cfg).hexdigest() != PIL_CFG_SHA256:
+            raise SystemExit('Unexpected or missing native TB520FU uefipil.cfg')
+        (board_view / 'RawFiles').mkdir(exist_ok=True)
+        (board_view / 'RawFiles/uefipil.cfg').write_bytes(cfg)
     # Verified SM8650/TB520FU patches:
     # - ClockDxe     @ 0xa810 : skip power-domain teardown (prevents black screen on live display)
     # - UFSDxe       @ 0xa468 : issue START_STOP_UNIT(Active) before WLUN 0xD0 ready check
     # - SPMI         @ 0x154c : return EFI_SUCCESS from ReadModifyWriteLongByte (prevents SPMI write lockup)
     # - PmicDxe      @ 0x1b8b8: return EFI_SUCCESS from SPMI WriteLong wrapper (prevents rail teardown/black screen)
-    # - PmicDxe      @ 0x17600: return error cleanly from pm_app_chg.c +355 BATT_THERM_OHMS ADC failure instead of ASSERT
+    # - PmicDxe      @ 0x11d14: skip offline charging post-init, which requires I2C
     # - UsbConfigDxe @ 0x561c : skip ACPI DSDT USB0 table patch when no ACPI DSDT is loaded
     patches = {
         '4db5dea6-5302-4d1a-8a82-677a683b0d29': [(0xa810, bytes.fromhex('96ffff97'), bytes.fromhex('e0031f2a'))],
@@ -162,7 +181,7 @@ def _overlay_stock_tb520fu_modules(board_view: Path, stock_img: Path, required: 
         '2a7b4bef-80cd-49e1-b473-374ba4d673fc': [(0x154c, bytes.fromhex('400500b4fd7bbaa9'), bytes.fromhex('e0031f2ac0035fd6'))],
         '5776232e-082d-4b75-9a0e-fe1d13f7a5d9': [
             (0x1b8b8, bytes.fromhex('fd7bbfa9fd030091'), bytes.fromhex('e0031f2ac0035fd6')),
-            (0x17600, bytes.fromhex('81000090'), bytes.fromhex('12000014')),
+            (0x11d14, bytes.fromhex('fd7bbea9f30b00f9'), bytes.fromhex('e0031f2ac0035fd6')),
         ],
         'cd823a4d-7dec-4531-ae5d-4134fa4127b8': [(0x561c, bytes.fromhex('a8010034'), bytes.fromhex('0d000014'))],
     }
@@ -201,13 +220,102 @@ def main():
                         help='build with the opt-in UFS publication chain (TB520FU_ENABLE_UFS=1)')
     parser.add_argument('--usb', action='store_true',
                         help='build with the opt-in USB Host (XHCI) + RNG chain (implies --ufs)')
+    parser.add_argument('--manual-menu', action='store_true',
+                        help='wait for a menu selection without auto-booting an EFI entry')
+    parser.add_argument('--pil-proxy', action='store_true',
+                        help='register native PIL resource proxies (implies --pil)')
+    parser.add_argument('--pil', action='store_true',
+                        help='register the native PIL driver with pinned configuration (implies --glink)')
+    parser.add_argument('--glink', action='store_true',
+                        help='include native IPCC and GLINK protocols without loading ADSP (implies --usb)')
     parser.add_argument('--lzma', action='store_true',
                         help='apply the DarwinBoot LZMA kernel patch and build that loader variant')
     parser.add_argument('--stock-uefi', type=Path, default=None,
                         help='optional local TB520FU stock uefi_a/uefi_b ELF image to source native DXEs from')
+    parser.add_argument('--lapis-early', action='store_true',
+                        help='read-only FAT inside ABL initrd, no UFS, manual LZMA boot')
+    parser.add_argument('--lapis-shim-fat', action='store_true',
+                        help='consume EARLY-03 FAT copied by the paired BootShim')
+    parser.add_argument('--lapis-bands', action='store_true', help='EARLY-04 handoff diagnostics')
+    parser.add_argument('--lapis-retention', action='store_true', help='EARLY-05 previous boot RAM comparison')
+    parser.add_argument('--lapis-stages', action='store_true', help='EARLY-06 KVA and arm_init retention')
+    parser.add_argument('--lapis-frame', action='store_true', help='EARLY-07 arm_init frame retention')
+    parser.add_argument('--lapis-kc', action='store_true', help='EARLY-08 KC retention')
+    parser.add_argument('--lapis-compact', action='store_true', help='EARLY-09 KC first, three lines')
+    parser.add_argument('--lapis-fixups', action='store_true', help='EARLY-10 KC relocation counts')
+    parser.add_argument('--lapis-marker', action='store_true', help='EARLY-11 paired kernel and reader')
+    parser.add_argument('--lapis-cpu', action='store_true', help='EARLY-12 stage 13 diagnostics')
+    parser.add_argument('--lapis-split', action='store_true', help='EARLY-13 timer and CPU returns')
+    parser.add_argument('--lapis-cluster', action='store_true', help='EARLY-14 AMP CPU types')
+    parser.add_argument('--lapis-kdebug', action='store_true', help='EARLY-15 retained startup labels')
+    parser.add_argument('--lapis-vmtrace', action='store_true', help='EARLY-16 VM startup labels')
+    parser.add_argument('--lapis-pages', action='store_true', help='EARLY-17 VM page counters')
+    parser.add_argument('--lapis-trace', action='store_true', help='EARLY-23 policy and tracing return checkpoints')
+    parser.add_argument('--lapis-commpage', action='store_true', help='EARLY-22 commpage return checkpoints')
+    parser.add_argument('--lapis-screen', action='store_true', help='EARLY-21 IRQ and screen return checkpoints')
+    parser.add_argument('--lapis-bootstrap', action='store_true', help='EARLY-20 kernel bootstrap checkpoints')
+    parser.add_argument('--lapis-vmpages', action='store_true', help='EARLY-19 VM checkpoints')
+    parser.add_argument('--lapis-memlimit', action='store_true', help='EARLY-18 2 GiB comparison')
     args = parser.parse_args()
+    if args.lapis_trace:
+        args.lapis_commpage = True
+    if args.lapis_commpage:
+        args.lapis_screen = True
+    if args.lapis_screen:
+        args.lapis_bootstrap = True
+    if args.lapis_bootstrap:
+        args.lapis_vmpages = True
+    if args.lapis_vmpages:
+        args.lapis_memlimit = True
+    if args.lapis_memlimit:
+        args.lapis_pages = True
+    if args.lapis_pages:
+        args.lapis_vmtrace = True
+    if args.lapis_vmtrace:
+        args.lapis_kdebug = True
+    if args.lapis_kdebug:
+        args.lapis_cluster = True
+    if args.lapis_cluster:
+        args.lapis_split = True
+    if args.lapis_split:
+        args.lapis_cpu = True
+    if args.lapis_cpu:
+        args.lapis_marker = True
+    if args.lapis_marker:
+        args.lapis_fixups = True
+    if args.lapis_fixups:
+        args.lapis_compact = True
+    if args.lapis_compact:
+        args.lapis_kc = True
+    if args.lapis_kc:
+        args.lapis_frame = True
+    if args.lapis_frame:
+        args.lapis_stages = True
+    if args.lapis_stages:
+        args.lapis_retention = True
+    if args.lapis_retention:
+        args.lapis_bands = True
+    if args.lapis_bands:
+        args.lapis_shim_fat = True
+    if args.lapis_shim_fat:
+        args.lapis_early = True
+    if args.lapis_early:
+        args.lzma = args.manual_menu = True
+    if args.pil_proxy:
+        args.pil = True
+    if args.pil:
+        args.glink = True
+    if args.glink:
+        args.usb = True
     if args.usb:
         args.ufs = True
+    if args.lapis_early and args.ufs:
+        raise SystemExit('lapis-early excludes the UFS chain')
+    usb_required = USB_REQUIRED + (GLINK_REQUIRED if args.glink else [])
+    if args.pil:
+        if args.pil_proxy:
+            usb_required.append('QcomPkg/Drivers/PILProxyDxe/PILProxyDxe.inf')
+        usb_required.append(PIL_DRIVER)
     source, uefi = ROOT / '.work/UniXNU', ROOT / '.work/uefi-sheng'
     output = ROOT / '.work/firmware-artifacts'
     output.mkdir(parents=True, exist_ok=True)
@@ -249,6 +357,54 @@ def main():
     framework_patches = []
     for patch in sorted((ROOT / 'firmware/patches').glob('*.patch')):
         name = patch.name
+        if name in ('0037-unixnu-lapis-trace-volume.patch','0038-darwinboot-lapis-trace.patch') and not args.lapis_trace:
+            continue
+        if name in ('0035-unixnu-lapis-commpage-volume.patch','0036-darwinboot-lapis-commpage.patch') and not args.lapis_commpage:
+            continue
+        if name in ('0033-unixnu-lapis-screen-volume.patch','0034-darwinboot-lapis-screen.patch') and not args.lapis_screen:
+            continue
+        if name in ('0031-unixnu-lapis-bootstrap-volume.patch','0032-darwinboot-lapis-bootstrap-reader.patch') and not args.lapis_bootstrap:
+            continue
+        if name in ('0029-unixnu-lapis-vm-volume.patch','0030-darwinboot-lapis-vm-reader.patch') and not args.lapis_vmpages:
+            continue
+        if name in ('0027-unixnu-lapis-memlimit.patch','0028-darwinboot-lapis-memlimit.patch') and not args.lapis_memlimit:
+            continue
+        if name == '0026-darwinboot-lapis-pages.patch' and not args.lapis_pages:
+            continue
+        if name == '0025-darwinboot-lapis-vmtrace.patch' and not args.lapis_vmtrace:
+            continue
+        if name == '0024-darwinboot-lapis-kdebug.patch' and not args.lapis_kdebug:
+            continue
+        if name.startswith(('0022-unixnu-lapis-cluster-', '0023-darwinboot-lapis-cluster')) and not args.lapis_cluster:
+            continue
+        if name.startswith(('0020-unixnu-lapis-split-', '0021-darwinboot-lapis-split')) and not args.lapis_split:
+            continue
+        if name.startswith('0019-') and not args.lapis_cpu:
+            continue
+        if name in ('0017-unixnu-lapis-stage-volume.patch', '0018-darwinboot-lapis-stage-reader.patch') and not args.lapis_marker:
+            continue
+        if name == '0016-darwinboot-lapis-fixups.patch' and not args.lapis_fixups:
+            continue
+        if name == '0015-darwinboot-lapis-compact.patch' and not args.lapis_compact:
+            continue
+        if name == '0014-darwinboot-lapis-kc.patch' and not args.lapis_kc:
+            continue
+        if name == '0013-darwinboot-lapis-frame.patch' and not args.lapis_frame:
+            continue
+        if name == '0012-darwinboot-lapis-stages.patch' and not args.lapis_stages:
+            continue
+        if name == '0011-darwinboot-lapis-retention.patch' and not args.lapis_retention:
+            continue
+        if name == '0010-darwinboot-lapis-bands.patch' and not args.lapis_bands:
+            continue
+        if name == '0009-unixnu-lapis-shim-fat.patch' and not args.lapis_shim_fat:
+            continue
+        if name in ('0007-unixnu-lapis-initrd.patch', '0008-unixnu-lapis-report.patch') and not args.lapis_early:
+            continue
+        if name == '0005-unixnu-skip-second-menu.patch' and args.manual_menu:
+            continue
+        if name == '0006-unixnu-manual-menu.patch' and not args.manual_menu:
+            continue
         if 'simplefb' in name:
             simplefb_patches.append(patch)
         elif 'unixnu-' in name:
@@ -281,8 +437,14 @@ def main():
         replaced, count = re.subn(r'^(\s*TB520FU_ENABLE_USB\s*=\s*)0(\s*)$', r'\g<1>1\2', text, flags=re.M)
         if count != 1:
             raise SystemExit('Could not enable TB520FU_ENABLE_USB exactly once in the deployed DSC')
-        dsc.write_text(replaced, encoding='utf-8')
         os.environ['UNIXNU_ENABLE_USB'] = '1'
+        for gate, enabled in (('GLINK', args.glink), ('PIL', args.pil), ('PIL_PROXY', args.pil_proxy)):
+            if enabled:
+                replaced, count = re.subn(rf'^(\s*TB520FU_ENABLE_{gate}\s*=\s*)0(\s*)$',
+                                          r'\g<1>1\2', replaced, flags=re.M)
+                if count != 1:
+                    raise SystemExit(f'Expected exactly one {gate} gate in deployed DSC')
+        dsc.write_text(replaced, encoding='utf-8')
     driver = [sys.executable, str(source / 'unixnu')]
     common = ['-D', str(ROOT), '--os', PROFILE]
     command(driver + ['defconfig', 'tb710fu_macos_defconfig'] + common, source, output / 'defconfig.log')
@@ -355,8 +517,10 @@ def main():
             candidate = ROOT.parent.parent / 'device-dump/boot-chain/uefi_b.img'
             if candidate.is_file():
                 stock_uefi = candidate
+        if args.glink and stock_uefi is None:
+            raise SystemExit('--glink requires the native TB520FU UEFI image')
         ufs_binary_source = 'giulia-fallback'
-        vendor_required = list(UFS_REQUIRED) + (list(USB_REQUIRED) if args.usb else [])
+        vendor_required = list(UFS_REQUIRED) + (usb_required if args.usb else [])
         if stock_uefi is not None:
             ufs_binary_source = _overlay_stock_tb520fu_modules(board_view, stock_uefi, vendor_required)
         for name in vendor_required:
@@ -385,6 +549,12 @@ def main():
     fields = {'uefi': str(uefi), 'tree': str(ctx.tree), 'edk2': str(edk2)}
     packages = [Path(item.format(**fields)) for item in ctx.board['firmware']['packages']]
     parsed = inspect(data)
+    if args.lapis_early and '0d35cd8e-97ea-4f9a-96af-0f0d89f76567' in parsed['file_guids']:
+        raise SystemExit('Unexpected UFSDxe in RAM-only build')
+    if '8bd3b475-401a-4b0b-9315-edee61a1eae5' in parsed['file_guids']:
+        raise SystemExit('VcsDxe excluded after NPA-03 white screen')
+    if (PIL_CFG_GUID in parsed['file_guids']) != args.pil:
+        raise SystemExit('PIL configuration in FD does not match --pil')
     modules = []
     for name in REQUIRED:
         inf = next((root / name for root in packages if (root / name).is_file()), None)
@@ -408,7 +578,7 @@ def main():
                 raise SystemExit('UFS chain module not found in actual nested FFS volumes: ' + name)
             ufs_modules.append({'inf': 'Binaries/tb520fu/' + name, 'file_guid': match.group(1).lower()})
         if args.usb:
-            for name in USB_REQUIRED:
+            for name in usb_required:
                 inf = uefi / 'Binaries/tb520fu' / name
                 if not inf.is_file():
                     raise SystemExit('USB chain INF missing from the pinned UEFI checkout: ' + name)
@@ -418,7 +588,7 @@ def main():
                 usb_modules.append({'inf': 'Binaries/tb520fu/' + name, 'file_guid': match.group(1).lower()})
         for name in modules + ufs_modules + usb_modules:
             if name['inf'].endswith(('DisplayDxe.inf', 'VcsDxe.inf')):
-                raise SystemExit('Black-screen vendor module present in the UFS/USB volume: ' + name['inf'])
+                raise SystemExit('Excluded vendor module present in the UFS/USB volume: ' + name['inf'])
     overlay = [{'path': str(path.relative_to(ROOT / 'firmware/overlay')), 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
                for path in sorted((ROOT / 'firmware/overlay').rglob('*')) if path.is_file() and '__pycache__' not in path.parts]
     # Also verify the patched DarwinBoot made it into the FD. Its FILE_GUID is
@@ -443,7 +613,10 @@ def main():
               'vendor_binary_inputs': bool(args.ufs), 'uefi_secure_boot': 'development-disabled',
               'abl_changed': False, 'hardware_boot_verified': False,
               'ufs_chain': {'enabled': bool(args.ufs), 'source': ufs_binary_source if args.ufs else None, 'modules': ufs_modules},
-              'usb_chain': {'enabled': bool(args.usb), 'modules': usb_modules},
+              'manual_menu': args.manual_menu, 'lapis_early': args.lapis_early,
+              'lapis_shim_fat': args.lapis_shim_fat,
+              'usb_chain': {'enabled': bool(args.usb), 'glink': args.glink, 'pil': args.pil,
+                            'pil_proxy': args.pil_proxy, 'modules': usb_modules},
               'lzma_kernel': {'enabled': bool(args.lzma), 'darwinboot_patched': lzma_verified}}
     report['input'] = {'driver': REQUIRED[9], 'host_model_test': 'PASS',
                        'physical_keys_verified': False, 'pmic_configuration_writes': False}
@@ -452,11 +625,11 @@ def main():
                                'ecc_layouts': [0, 16], 'ecc_repair': False,
                                'raw_zone_writes': False, 'hardware_verified': False,
                                'framework_tools_patch': True}
-    handoff = {'enabled': bool(args.lzma), 'hardware_verified': False}
+    handoff = {'enabled': args.lapis_bands, 'retention': args.lapis_retention, 'stages': args.lapis_stages, 'frame': args.lapis_frame, 'kc': args.lapis_kc, 'compact': args.lapis_compact, 'fixups': args.lapis_fixups, 'marker': args.lapis_marker, 'cpu': args.lapis_cpu, 'split': args.lapis_split, 'cluster': args.lapis_cluster, 'kdebug': args.lapis_kdebug, 'vmtrace': args.lapis_vmtrace, 'pages': args.lapis_pages, 'memlimit': args.lapis_memlimit, 'vmpages': args.lapis_vmpages, 'bootstrap': args.lapis_bootstrap, 'screen': args.lapis_screen, 'commpage': args.lapis_commpage, 'trace': args.lapis_trace, 'hardware_verified': False}
     if args.lzma:
         entry_source = source / 'drivers/DarwinBoot/DarwinBootPkg/Driver/Entry.S'
         entry_text = entry_source.read_text()
-        if entry_text.count('TB_HANDOFF_COLOR') != 5:
+        if entry_text.count('TB_HANDOFF_COLOR') != (6 if args.lapis_bands else 5):
             raise SystemExit('DarwinBoot post-green stage patch missing from built source')
         handoff.update({'entry_source_sha256': hashlib.sha256(entry_source.read_bytes()).hexdigest(),
                         'bands': {'green': 'DarwinEnter started',
@@ -465,6 +638,10 @@ def main():
                                   'cyan': 'MMU disable and ISB completed',
                                   'white': 'TLB maintenance finished; next instruction branches to kernel'},
                         'boot_args_and_entry_registers_preserved': True})
+    if args.lapis_bands:
+        handoff['bands'].update(blue='ExitBootServices call', purple='ExitBootServices success', red='ExitBootServices error')
+    elif args.lzma:
+        handoff['bands'] = {}
     report['handoff_stages'] = handoff
     (output / 'firmware-result.json').write_text(json.dumps(report, indent=2) + '\n')
     shutil.copy2(fd, output / 'SILICIUM_UEFI.fd')

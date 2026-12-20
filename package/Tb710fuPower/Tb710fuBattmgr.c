@@ -77,7 +77,10 @@ uint32_t tb710fu_battmgr_enable_request(uint8_t out[TB710FU_BATTMGR_ENABLE_BYTES
 
 static void skip_to_wanted(Tb710fuBattmgr *b)
 {
-    while (b->cursor < BmFields && kFields[b->cursor].slow && !b->slow_due) b->cursor++;
+    /* Lapis uses the standard battery and USB property families. */
+    while (b->cursor < BmFields &&
+           (kFields[b->cursor].opcode == TB710FU_BATTMGR_OP_BOARD_GET ||
+            (kFields[b->cursor].slow && !b->slow_due))) b->cursor++;
 }
 
 static void advance(Tb710fuBattmgr *b)
@@ -216,6 +219,9 @@ void tb710fu_battmgr_snapshot(const Tb710fuBattmgr *b, Tb710fuBatterySnapshot *s
 #define HAS(f) (((b->valid | b->charge_known) >> (f)) & 1u)
 #define V(f) (b->value[(f)])
     const int status = HAS(BmStatus) ? V(BmStatus) : 0;  /* POWER_SUPPLY_STATUS: 1 charging, 2 discharging, 3 not charging, 4 full */
+    s->raw_status = HAS(BmStatus) ? status : -1;
+    s->raw_charge_type = HAS(BmChargeType) ? V(BmChargeType) : -1;
+    s->raw_usb_type = HAS(BmUsbType) ? V(BmUsbType) : -1;
     s->present = HAS(BmPresent) ? V(BmPresent) != 0 : HAS(BmCapacity);
     s->external_known = HAS(BmUsbOnline);
     s->status_known = HAS(BmStatus);

@@ -43,6 +43,7 @@ enum {
     TB710FU_WIFI_PCIE_ERR_ENDPOINT = -12,
     TB710FU_WIFI_PCIE_ERR_BAR = -13,
     TB710FU_WIFI_PCIE_ERR_MSI = -14,
+    TB710FU_WIFI_PCIE_ERR_PMU = -15,
 };
 
 int tb710fu_wifi_pcie_power(struct Tb710fuWifiPcie *pci);

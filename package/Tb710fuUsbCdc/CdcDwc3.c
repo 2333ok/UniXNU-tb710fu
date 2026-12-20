@@ -447,6 +447,39 @@ static int setup_request(struct tb710fu_dwc3 *d)
     size_t n = 0;
     ++d->setup_requests;
     d->data_in = (s[0] >> 7) & 1u;
+    if (s[0] == 0xa1 || s[0] == 0x21) {
+        if (!d->configured || index) return stall_setup(d);
+        if (s[0] == 0xa1) {
+            static const uint8_t params[28] = {
+                28,0,1,0, 0,8,0,0, 4,0,0,0,4,0,0,0,
+                0,8,0,0, 4,0,0,0,4,0,16,0
+            };
+            if (s[1] == 0x80) {
+                for (unsigned i=0;i<28;i++) reply[i]=params[i];
+                return data_in(d,28,length);
+            }
+            if (s[1] == 0x85) {
+                reply[0]=reply[2]=reply[3]=0;
+                reply[1]=8;
+                return data_in(d,4,length);
+            }
+            if (s[1] == 0x83 || s[1] == 0x89) {
+                reply[0]=reply[1]=0;
+                return data_in(d,2,length);
+            }
+            return stall_setup(d);
+        }
+        if (s[1] == 0x86 && length == 4) {
+            d->set_line=1;
+            d->control_bytes=4;
+            d->phase=TB710FU_DWC3_DATA_PHASE;
+            return transfer(d,0,TRB_DATA,TB710FU_DWC3_CONTROL,64);
+        }
+        if (length || !(s[1]==0x43 || (!value && (s[1]==0x84 || s[1]==0x8a))))
+            return stall_setup(d);
+        d->phase=TB710FU_DWC3_WAIT_STATUS2;
+        return 1;
+    }
     switch (request) {
     case TB710FU_CDC_REQ_GET_DESCRIPTOR:
         switch (value >> 8) {
@@ -454,17 +487,17 @@ static int setup_request(struct tb710fu_dwc3 *d)
             n = tb710fu_cdc_build_device_descriptor(reply, 256, d->vendor_id, d->product_id, 0x0100);
             break;
         case 2:
-            n = tb710fu_cdc_build_configuration_descriptor(reply, 256, speed, 0x80, 50);
+            n = tb710fu_cdc_build_configuration_descriptor(reply, 256, speed, 0x80, 250);
             break;
         case 6:
             n = tb710fu_cdc_build_device_qualifier_descriptor(reply, 256);
             break;
         case 7:
-            n = tb710fu_cdc_build_other_speed_configuration_descriptor(reply, 256, speed, 0x80, 50);
+            n = tb710fu_cdc_build_other_speed_configuration_descriptor(reply, 256, speed, 0x80, 250);
             break;
         case 3: {
-            const char *text = (value & 255u) == 1 ? "TB710FU" :
-                               (value & 255u) == 2 ? "TB710FU XNU logs" : d->serial;
+            const char *text = (value & 255u) == 1 ? "TB520FU" :
+                               (value & 255u) == 2 ? "Lapis NCM" : (value & 255u) == 4 ? "025442520003" : d->serial;
             size_t chars = 0;
             if ((value & 255u) != 0) while (text[chars] != 0 && chars < 31) ++chars;
             n = tb710fu_cdc_build_string_descriptor(reply, 256, (uint8_t)value,
@@ -501,30 +534,15 @@ static int setup_request(struct tb710fu_dwc3 *d)
         break;
     case TB710FU_CDC_REQ_GET_INTERFACE:
         if (!d->configured) return stall_setup(d);
-        reply[0] = 0;
+        reply[0] = index ? d->dtr : 0;
         return data_in(d, 1, length);
     case TB710FU_CDC_REQ_SET_INTERFACE:
         if (!d->configured) return stall_setup(d);
-        break; // Only the already active alternate setting zero is exposed.
-    case TB710FU_CDC_REQ_GET_LINE_CODING:
-        if (!d->configured) return stall_setup(d);
-        for (unsigned i = 0; i < 7; ++i) reply[i] = d->coding[i];
-        return data_in(d, 7, length);
-    case TB710FU_CDC_REQ_SET_LINE_CODING:
-        if (!d->configured) return stall_setup(d);
-        d->data_in = 0;
-        d->set_line = 1;
-        d->control_bytes = 7;
-        d->phase = TB710FU_DWC3_DATA_PHASE;
-        return transfer(d, 0, TRB_DATA, TB710FU_DWC3_CONTROL, 64);
-    case TB710FU_CDC_REQ_SET_CONTROL_LINE_STATE:
-        if (!d->configured) return stall_setup(d);
-        d->pending_dtr_valid = 1;
-        d->pending_dtr = (uint8_t)(value & 1u);
+        if (index) {
+            d->pending_dtr_valid=1;
+            d->pending_dtr=(uint8_t)value;
+        }
         break;
-    case TB710FU_CDC_REQ_SEND_BREAK:
-        if (!d->configured) return stall_setup(d);
-        break; // A log-only endpoint has no external serial break line.
     case TB710FU_CDC_REQ_CLEAR_ENDPOINT_HALT: {
         if (!d->configured) return stall_setup(d);
         const unsigned ep = ((index & 15u) << 1) | ((index >> 7) & 1u);
@@ -595,11 +613,7 @@ static int control_complete(struct tb710fu_dwc3 *d, unsigned ep, unsigned bytes,
         if (d->set_line) {
             d->ops.sync_for_cpu(d->ops.context, TB710FU_DWC3_CONTROL, 64);
             const uint8_t *coding = d->dma + TB710FU_DWC3_CONTROL;
-            const uint8_t bits = coding[6];
-            if (get32(coding) == 0 || coding[4] > 2 || coding[5] > 4 ||
-                (bits != 5 && bits != 6 && bits != 7 && bits != 8 && bits != 16))
-                return stall_setup(d);
-            for (unsigned i = 0; i < 7; ++i) d->coding[i] = coding[i];
+            if (get32(coding) < 2048) return stall_setup(d);
             d->set_line = 0;
         }
         d->phase = TB710FU_DWC3_WAIT_STATUS3;
@@ -831,14 +845,13 @@ static int pump(struct tb710fu_dwc3 *d)
         if (!setup_phase(d)) return 0;
     }
     if (!d->configured) return 1;
-    if (!d->busy[EP_RX] && endpoint_usable(d, EP_RX) &&
-        !transfer(d, EP_RX, TRB_NORMAL, TB710FU_DWC3_RX, d->packet_size)) return 0;
+    if (d->dtr && !d->busy[EP_RX] && endpoint_usable(d, EP_RX) &&
+        !transfer(d, EP_RX, TRB_NORMAL, TB710FU_DWC3_RX, 2048)) return 0;
     if (d->notification_pending && !d->busy[EP_NOTIFY] && endpoint_usable(d, EP_NOTIFY)) {
         uint8_t *p = d->dma + TB710FU_DWC3_NOTIFY;
-        const uint8_t notification[10] = {0xa1, 0x20, 0, 0, 0, 0, 2, 0, 0, 0};
-        for (unsigned i = 0; i < 10; ++i) p[i] = notification[i];
-        p[8] = d->dtr ? 3u : 0u; // RX/TX carrier state for this log channel.
-        (void)transfer(d, EP_NOTIFY, TRB_NORMAL, TB710FU_DWC3_NOTIFY, 10);
+        const uint8_t notification[8] = {0xa1, 0, d->dtr, 0, 0, 0, 0, 0};
+        for (unsigned i=0; i<8; i++) p[i]=notification[i];
+        (void)transfer(d, EP_NOTIFY, TRB_NORMAL, TB710FU_DWC3_NOTIFY, 8);
         // Only a state the core accepted is reported; a deferred start retries.
         if (d->busy[EP_NOTIFY]) d->notification_pending = 0;
     }

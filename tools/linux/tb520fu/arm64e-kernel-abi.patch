@@ -1,0 +1,34 @@
+--- a/llvm/lib/MC/MachObjectWriter.cpp
++++ b/llvm/lib/MC/MachObjectWriter.cpp
+@@ -13,6 +13,7 @@
+ #include "llvm/MC/MCAsmInfoDarwin.h"
+ #include "llvm/MC/MCAssembler.h"
+ #include "llvm/MC/MCContext.h"
++#include "llvm/Support/CommandLine.h"
+ #include "llvm/MC/MCDirectives.h"
+ #include "llvm/MC/MCExpr.h"
+ #include "llvm/MC/MCMachObjectWriter.h"
+@@ -167,6 +168,10 @@
+   return S.getFragment()->getAtom();
+ }
+ 
++static cl::opt<bool> Arm64eKernelABI(
++    "arm64e-kernel-abi", cl::Hidden,
++    cl::desc("Emit arm64e kernel pointer authentication ABI for Mach-O objects"));
++
+ void MachObjectWriter::writeHeader(MachO::HeaderFileType Type,
+                                    unsigned NumLoadCommands,
+                                    unsigned LoadCommandsSize,
+@@ -190,11 +195,10 @@
+ 
+   // Promote arm64e subtypes to always be ptrauth-ABI-versioned, at version 0.
+   // We never need to emit unversioned binaries.
+-  // And we don't support arbitrary ABI versions (or the kernel flag) yet.
+   if (TargetObjectWriter->getCPUType() == MachO::CPU_TYPE_ARM64 &&
+       Cpusubtype == MachO::CPU_SUBTYPE_ARM64E)
+     Cpusubtype = MachO::CPU_SUBTYPE_ARM64E_WITH_PTRAUTH_VERSION(
+-        /*PtrAuthABIVersion=*/0, /*PtrAuthKernelABIVersion=*/false);
++        /*PtrAuthABIVersion=*/0, /*PtrAuthKernelABIVersion=*/Arm64eKernelABI);
+ 
+   W.write<uint32_t>(Cpusubtype);
+ 

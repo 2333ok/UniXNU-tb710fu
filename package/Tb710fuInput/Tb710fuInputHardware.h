@@ -81,6 +81,17 @@
 #define TB710FU_PANEL_WIDTH         3200u
 #define TB710FU_PANEL_HEIGHT        2000u
 
+/* TB520FU lapis: the NT36532 firmware advertises a portrait sensor extent of
+ * 18400 x 29440 in 0.1-pixel units, while macOS presents the panel as
+ * 2944 x 1840 landscape.  Rotate right for HID: desktop_x = sensor_y and
+ * desktop_y = sensor_width - 1 - sensor_x. */
+#define TB520FU_TOUCH_NATIVE_WIDTH  1840u
+#define TB520FU_TOUCH_NATIVE_HEIGHT 2944u
+#define TB520FU_TOUCH_DESKTOP_WIDTH 2944u
+#define TB520FU_TOUCH_DESKTOP_HEIGHT 1840u
+#define TB520FU_TOUCH_LOGICAL_X     (TB520FU_TOUCH_DESKTOP_WIDTH - 1u)
+#define TB520FU_TOUCH_LOGICAL_Y     (TB520FU_TOUCH_DESKTOP_HEIGHT - 1u)
+
 /* ---- Clocks and power: sm8650.dtsi ----
  *
  *   clock-controller@100000 { compatible = "qcom,gcc-sm8650"; reg = <0 0x00100000 0 0x1f4200>; }

@@ -1,38 +1,27 @@
 /* SPDX-License-Identifier: BSD-2-Clause-Patent */
-/* WCN7850 PMU rail provider for TB710FU (SM8650Q-AB).
+/* WCN7850 PMU rail provider for TB520FU (lapis, SM8650).
  *
- * The WCN7850 module is powered by seven board rails, all RPMH voltage levels on the
- * PMIC set described by sm8650-lenovo-tb710fu.dts (node wcn7850-pmu):
+ * The WCN7850 module is powered by seven RPMH rails. The operating points below come from
+ * TB520FU's exported cnss-kiwi node:
  *
- *   vdd       = <&vreg_s4i_0p3>    300 mV   PMIC i SMPS4
- *   vddio     = <&vreg_l15b_1p8>  1800 mV   PMIC b LDO15
- *   vddio1p2  = <&vreg_l3c_1p2>   1200 mV   PMIC c LDO3
- *   vddaon    = <&vreg_s2c_0p5>    500 mV   PMIC c SMPS2
- *   vdddig    = <&vreg_s3c_0p9>    904 mV   PMIC c SMPS3
- *   vddrfa1p2 = <&vreg_s1c_1p2>   1224 mV   PMIC c SMPS1
- *   vddrfa1p8 = <&vreg_s6c_1p8>   1856 mV   PMIC c SMPS6
+ *   vdd-wlan       = smpi4   940 mV   qcom,vdd-wlan-config       = 0xe57e0
+ *   vdd-wlan-io    = ldob15 1800 mV   qcom,vdd-wlan-io-config    = 0x1b7740
+ *   vdd-wlan-io12  = ldoc3  1200 mV   qcom,vdd-wlan-io12-config  = 0x124f80
+ *   vdd-wlan-aon   = smpc2   976 mV   qcom,vdd-wlan-aon-config   = 0xee480
+ *   vdd-wlan-dig   = smpc3   916 mV   qcom,vdd-wlan-dig-config   = 0xdfa20
+ *   vdd-wlan-rfa2  = smpc1  1316 mV   qcom,vdd-wlan-rfa2-config  = 0x1414a0
+ *   vdd-wlan-rfa1  = smpc6  1856 mV   qcom,vdd-wlan-rfa1-config  = 0x1c5200
  *
- * cmd-db names them <type><pmic-id><number>: smpi4, ldob15, ldoc3, smpc2, smpc3, smpc1, smpc6.
- * The rule is the one CdcBoardPower.h already uses for the USB PHY rails (ldoi1, ldoi3,
- * ldob15, ldob5) - PMIC letter before the number for every type - and ldob15 is the same PMIC b
- * LDO15 the USB path has already driven on hardware, so that half of the mapping is not a guess.
- *
- * This list was first written with the SMPS entries reversed (smp4i, smp2c, ...), transcribed
- * from the DTS *node* names smps4/smps2 under qcom,pmic-id "i"/"c". Those spellings do not exist
- * in the device's command database: the authoritative qcom,resource-name values are in the
- * device-exported DT (.local/adt/adt-input.dts) and are smpi4/smpc2/smpc3/smpc1/smpc6. The
- * corrected names are also what the phandle consumers confirm (smpi4 -> vdd-wlan, smpc2 ->
- * vdd-wlan-aon, smpc3 -> bt-vdd-aon/dig, smpc1 -> bt-vdd-rfa1, smpc6 -> bt-vdd-rfa2), matching
- * the vdd/vddaon/vdddig/vddrfa1p2/vddrfa1p8 supplies in this node. check-tb710fu-wcn-pmu.py
- * now pins the list so a respelling cannot pass silently.
+ * TB520FU maps those supplies to phandles 0x3a8 (smpi4), 0x126 (ldob15), 0x3a1
+ * (ldoc3), 0x39a (smpc2), 0x39b (smpc3), 0x399 (smpc1), and 0x39e (smpc6). Their
+ * qcom,resource-name values are the cmd-db ids in tb_wcn_rails[].
  *
  * The RPMH transaction itself is CdcQcomRpmh.h, the same helper the CDC transport uses to
  * raise those USB rails. Nothing here re-implements an RPMH command: this file only supplies
  * the resource list and the read-modify-write policy.
  *
- * Every lookup is resolved against the live cmd-db first. A rail that the command database
- * does not describe is reported and skipped; no address is invented and no write is issued
- * for it. That keeps a wrong name from turning into an arbitrary PMIC write.
+ * Every lookup is resolved against the live cmd-db first. A rail that the command database does
+ * not describe is reported and skipped; no address is invented and no write is issued for it.
  */
 #ifndef TB710FU_WCN_PMU_H
 #define TB710FU_WCN_PMU_H
@@ -72,44 +61,14 @@ struct tb_wcn_rail {
     uint32_t millivolts;
 };
 
-/* The SMPS resource names are <smp><pmic-id><number> - smpi4, smpc2, smpc3, smpc1, smpc6 -
- * NOT <smp><number><pmic-id>. The board DTS names the nodes smps4/smps2/smps3/smps1/smps6 under
- * qcom,pmic-id "i" and "c", which reads as "smp4i", but that is the DTS node name, not the
- * cmd-db resource name: every cmd-db id puts the PMIC letter before the number (ldob15, ldoc3,
- * ldoi1, ldob5 - the names the USB path has already driven on this board with power_flags=1f).
- *
- * The authoritative list is the device-exported DT (.local/adt/adt-input.dts), which carries
- * qcom,resource-name for every rpmh-vrm-regulator. It contains smpi4/smpc1/smpc2/smpc3/smpc6
- * and does NOT contain smp4i/smp1c/smp2c/smp3c/smp6c, so the previous spellings could only ever
- * have resolved MISSING. The phandle consumers independently confirm the wiring: 0x3ab (smpi4)
- * feeds vdd-wlan, 0x39d (smpc2) vdd-wlan-aon, 0x39e (smpc3) bt-vdd-aon/dig/rfaOp8, 0x39c
- * (smpc1) bt-vdd-rfa1, 0x3a1 (smpc6) bt-vdd-rfa2/wlan-rfa1 - exactly the wcn7850-pmu supplies
- * vdd/vddaon/vdddig/vddrfa1p2/vddrfa1p8 in the board DTS.
- *
- * Voltages: the two RF rails follow the board's own Android BT node, not the Linux DTS.
- * The Linux vreg_* nodes declare conservative whole-board minimums (s1c 1224000, s3c 904000 uV),
- * but the device firmware configures Bluetooth from a different node - /soc/bt_kiwi,
- * compatible "qcom,kiwi" - which states the operating point directly:
- *
- *   qcom,bt-vdd-rfa1-config   = <0x1414a0 ...>   1316 mV   (-> smpc1)
- *   qcom,bt-vdd-dig/aon/rfaOp8 = <0xdfa20 ...>    916 mV   (-> smpc3)
- *   qcom,bt-vdd-rfa2-config   = <0x1c5200 ...>   1856 mV   (-> smpc6, already matched)
- *   qcom,bt-vdd12-io-config   = <0x124f80 ...>   1200 mV   (-> ldoc3, already matched)
- *   qcom,bt-vdd18-aon-config  = <0x1b7740 ...>   1800 mV   (-> ldob15, already matched)
- *
- * and qcom,pdc_init_table confirms those are the values actually sent at runtime
- * ("s1c.v, upval: 1316", "s3c.v, upval: 916", "s6c.v, upval: 1864"). Writing the Linux minimums
- * instead left smpc1 92 mV low and smpc3 12 mV low, which is enough for the RF blocks not to come
- * up: with all seven rails resolving 7/7 and the UART fully configured, the ROM still never
- * answered HCI Reset. Both values stay inside the Linux nodes' own min/max
- * (s1c 1224000..1348000), so this is a legal operating point, not an overvolt.
- *
- * mV, not uV: the USB path writes ldob5 as 3104 for a 3104000 uV rail. */
+/* The resource names put the PMIC letter before the number (smpi4, ldob15, ldoc3, smpc2,
+ * smpc3, smpc1, smpc6), matching qcom,resource-name in TB520FU's rpmh-vrm-regulator nodes.
+ * The RPMH level registers take millivolts, as the existing USB rail path does. */
 static const struct tb_wcn_rail tb_wcn_rails[] = {
-    {"smpi4",  "vreg_s4i_0p3",   300},
+    {"smpi4",  "vreg_s4i_0p3",   940},
     {"ldob15", "vreg_l15b_1p8", 1800},
     {"ldoc3",  "vreg_l3c_1p2",  1200},
-    {"smpc2",  "vreg_s2c_0p5",   500},
+    {"smpc2",  "vreg_s2c_0p5",   976},
     {"smpc3",  "vreg_s3c_0p9",   916},
     {"smpc1",  "vreg_s1c_1p2",  1316},
     {"smpc6",  "vreg_s6c_1p8",  1856},

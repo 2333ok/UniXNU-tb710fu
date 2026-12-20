@@ -87,6 +87,23 @@ def main():
     gh.download(token, f'{base}/actions/artifacts/{artifact["id"]}/zip', archive)
     output = ROOT / '.work/verified-prelink'
     output.mkdir(parents=True, exist_ok=True)
+    verified, official = verify_archive(archive, output)
+    verified.update({'source_run_id': args.run_id, 'source_run_revision': run['head_sha'],
+                     'source_artifact_id': artifact['id'], 'retained_kexts': len(official['closure']),
+                     'native_input_sha256': official['inputs']['native_sha256'],
+                     'candidate_sha256': official['candidate_sha256'],
+                     'missing': {}, 'stubbed': {}, 'allow_missing': False,
+                     'native_recompiled': False})
+    (output / 'verification.json').write_text(json.dumps(verified, indent=2) + '\n')
+    print(json.dumps(verified, indent=2))
+    summary = os.environ.get('GITHUB_STEP_SUMMARY')
+    if summary:
+        with open(summary, 'a') as stream:
+            stream.write(f'### Strict macOS fileset verification passed\n\nSHA-256: `{verified["sha256"]}`\n\nMissing: 0; stubbed: 0; runtime/hardware qualification pending. No native recompilation.\n')
+
+
+def verify_archive(archive, output):
+    """Verify a downloaded fileset and extract its validated members."""
     with zipfile.ZipFile(archive) as bundle:
         official = json.loads(bundle.read('kernel/kernel.json'))
         source = json.loads(bundle.read('build-result.json'))
@@ -116,18 +133,7 @@ def main():
         (output / 'source-status.json').write_bytes(bundle.read('status.json'))
         if 'unixnu.lock' in bundle.namelist():
             (output / 'unixnu.lock').write_bytes(bundle.read('unixnu.lock'))
-    verified.update({'source_run_id': args.run_id, 'source_run_revision': run['head_sha'],
-                     'source_artifact_id': artifact['id'], 'retained_kexts': len(official['closure']),
-                     'native_input_sha256': official['inputs']['native_sha256'],
-                     'candidate_sha256': official['candidate_sha256'],
-                     'missing': {}, 'stubbed': {}, 'allow_missing': False,
-                     'native_recompiled': False})
-    (output / 'verification.json').write_text(json.dumps(verified, indent=2) + '\n')
-    print(json.dumps(verified, indent=2))
-    summary = os.environ.get('GITHUB_STEP_SUMMARY')
-    if summary:
-        with open(summary, 'a') as stream:
-            stream.write(f'### Strict macOS fileset verification passed\n\nSHA-256: `{verified["sha256"]}`\n\nMissing: 0; stubbed: 0; runtime/hardware qualification pending. No native recompilation.\n')
+    return verified, official
 
 
 if __name__ == '__main__':

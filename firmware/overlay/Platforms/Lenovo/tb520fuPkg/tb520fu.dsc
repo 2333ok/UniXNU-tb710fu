@@ -30,6 +30,9 @@
   TB520FU_ENABLE_UFS             = 0
   # Opt-in USB Host (XHCI) + Hardware RNG peripheral chain (requires TB520FU_ENABLE_UFS=1).
   TB520FU_ENABLE_USB             = 0
+  TB520FU_ENABLE_GLINK           = 0
+  TB520FU_ENABLE_PIL             = 0
+  TB520FU_ENABLE_PIL_PROXY       = 0
   SOC_TYPE                       = 2
   DEVICE_MODEL                   = 0
   ENABLE_SECUREBOOT              = 0
@@ -118,11 +121,22 @@
 
 !if $(TB520FU_ENABLE_USB) == 1
   Binaries/tb520fu/QcomPkg/Drivers/TLMMDxe/TLMMDxe.inf
-  Binaries/tb520fu/QcomPkg/Drivers/I2CDxe/I2CDxe.inf
   Binaries/tb520fu/QcomPkg/Drivers/SPMIDxe/SPMIDxe.inf
+  Binaries/tb520fu/QcomPkg/Drivers/PmicDxe/PmicDxeLa.inf
+!if $(TB520FU_ENABLE_GLINK) == 1
+  Binaries/tb520fu/QcomPkg/Drivers/IPCCDxe/IPCCDxe.inf
+!if $(TB520FU_ENABLE_PIL) == 1
+!if $(TB520FU_ENABLE_PIL_PROXY) == 1
+  Binaries/tb520fu/QcomPkg/Drivers/PILProxyDxe/PILProxyDxe.inf
+!endif
+  Binaries/tb520fu/QcomPkg/Drivers/PILDxe/PILDxe.inf
+!endif
+  Binaries/tb520fu/QcomPkg/Drivers/GLinkDxe/GLinkDxe.inf
+  Binaries/tb520fu/QcomPkg/Drivers/PmicGlinkDxe/PmicGlinkDxe.inf
+!endif
+  Binaries/tb520fu/QcomPkg/Drivers/UsbPwrCtrlDxe/UsbPwrCtrlDxe.inf
   Binaries/tb520fu/QcomPkg/Drivers/XhciPciEmulationDxe/XhciPciEmulationDxe.inf
   Binaries/tb520fu/QcomPkg/Drivers/XhciDxe/XhciDxe.inf
   Binaries/tb520fu/QcomPkg/Drivers/UsbConfigDxe/UsbConfigDxe.inf
-  Binaries/tb520fu/QcomPkg/Drivers/UsbInitDxe/UsbInitDxe.inf
   Binaries/tb520fu/QcomPkg/Drivers/RNGDxe/RngDxe.inf
 !endif

@@ -1,0 +1,14 @@
+diff --git a/iokit/DriverKit/Makefile b/iokit/DriverKit/Makefile
+--- a/iokit/DriverKit/Makefile
++++ b/iokit/DriverKit/Makefile
+@@ -60,6 +60,10 @@
+ 	%.h : %.iig
+ 	@$(LOG_IIG) "$@"
+ 	$(_v)$(IIG) --def $< --header $@ --impl $(patsubst %.h,%.iig.cpp,$@) --framework-name DriverKit ${OTHER_IIG_FLAGS} -- ${OTHER_IIG_CFLAGS} $(_vstdout)
++	# Portable IIG's union fallback preserves the member-pointer signature.
++	# Let Clang emit the handler ABI and a typed member call instead.
++	$(_v)sed -e '/^#define SimpleMemberFunctionCast.*union /s|.*|#define SimpleMemberFunctionCast(cfnty, self, func) static_cast<cfnty>([](auto *obj, auto... args) { return (static_cast<__typeof__(self) *>(obj)->*func)(args...); })|' $(patsubst %.h,%.iig.cpp,$@) > $(patsubst %.h,%.iig.cpp.tmp,$@)
++	$(_v)mv $(patsubst %.h,%.iig.cpp.tmp,$@) $(patsubst %.h,%.iig.cpp,$@)
+ 
+ $(GENERATED_IMPL) : $(GENERATED_HEADERS)
+ 

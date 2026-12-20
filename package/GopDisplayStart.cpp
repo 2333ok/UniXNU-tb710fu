@@ -87,9 +87,28 @@ static OSData *tb710fu_display_edid(void)
     /* monitor name descriptor */
     e[72] = 0x00; e[73] = 0x00; e[74] = 0x00; e[75] = 0xFC; e[76] = 0x00;
     const char *name = "TB710FU";
+    PE_Video video = {};
+    const bool lapis = PE_current_console(&video) == 0 && video.v_width == 2944 && video.v_height == 1840;
+    if (lapis) {
+        const uint32_t hactive = 2944, hblank = 324, vactive = 1840, vblank = 260;
+        const uint32_t clock = ((hactive + hblank) * (vactive + vblank) * 60u) / 10000u;
+        e[21] = 27; e[22] = 17;            /* 27 x 17 cm: 2944x1840 at 273 dpi, 12.7" diagonal */
+        e[54] = (uint8_t)(clock & 0xffu);
+        e[55] = (uint8_t)((clock >> 8) & 0xffu);
+        e[56] = (uint8_t)(hactive & 0xffu);
+        e[57] = (uint8_t)(hblank & 0xffu);
+        e[58] = (uint8_t)(((hactive >> 8) << 4) | ((hblank >> 8) & 0xfu));
+        e[59] = (uint8_t)(vactive & 0xffu);
+        e[60] = (uint8_t)(vblank & 0xffu);
+        e[61] = (uint8_t)(((vactive >> 8) << 4) | ((vblank >> 8) & 0xfu));
+        e[66] = 274u & 0xffu;
+        e[67] = 171u & 0xffu;
+        e[68] = (uint8_t)(((274u >> 8) << 4) | ((171u >> 8) & 0xfu));
+        name = "TB520FU";
+    }
     for (int i = 0; i < 13; i++) { e[77 + i] = (i < 7) ? (uint8_t)name[i] : ' '; }
     e[89] = 0x0A;
-    /* Range limits: 48-60 Hz, 30-90 kHz, 480 MHz.
+    /* Range limits: 48-60 Hz, 480 MHz. Lapis scans 2100 lines at 60 Hz (126 kHz).
      * The panel is actually scanning at 120 Hz. Two independent measurements agree: the INTF
      * frame counters (8 complete intervals, errorNs < ns/16) and the hardware vblank interrupt
      * period of 8.33175 ms both give 120 Hz, and "disp" prints panel measured_hz=120
@@ -116,7 +135,7 @@ static OSData *tb710fu_display_edid(void)
      * default, so with the stock boot arguments this EDID and the one that reaches IODisplay
      * both still report 48-60 Hz. See scratch/reports/display-refresh.md. */
     e[90] = 0x00; e[91] = 0x00; e[92] = 0x00; e[93] = 0xFD; e[94] = 0x00;
-    e[95] = 48; e[96] = 60; e[97] = 30; e[98] = 90; e[99] = 48;
+    e[95] = 48; e[96] = 60; e[97] = 30; e[98] = lapis ? 126 : 90; e[99] = 48;
     e[100] = 0x00; e[101] = 0x0A;
     for (int i = 102; i < 108; i++) { e[i] = 0x20; }
     /* dummy descriptor */
@@ -331,7 +350,13 @@ extern "C" IOReturn native_legacy_parent_swap_submit(void *display, struct IOMFB
                                                        IOUserClient *client, uint32_t *result)
 {
     using Fn = IOReturn (*)(void *, IOMFBSwapRec *, IOUserClient *, uint32_t *);
-    return legacyEntry<Fn>(TB710FU_GOP_SLOT_SWAP_SUBMIT)(display, record, client, result);
+    static unsigned submitted;
+    unsigned n = __atomic_add_fetch(&submitted, 1U, __ATOMIC_RELAXED);
+    IOReturn status = legacyEntry<Fn>(TB710FU_GOP_SLOT_SWAP_SUBMIT)(display, record, client, result);
+    if (n <= 6 || !(n % 256)) {
+        printf("Lapis parent swap n=%u ret=%08x\n", n, status);
+    }
+    return status;
 }
 
 extern "C" int native_legacy_parent_apply_state_request(void *display, OriginalLegacyStateRequest *request, bool powered)
@@ -447,7 +472,7 @@ static IOService *publish_gop_memory(IOService *resources)
      * one uint32 dots-per-inch value. The 3200x2000 panel is 24.0 x 15.0 cm, so
      * 3200 / (240 mm / 25.4) = 338.7 dpi; 340 rounds it to the value the panel
      * geometry implies. tb710fu-gop-dpi overrides it for a different panel. */
-    uint32_t dotPitch = 340;
+    uint32_t dotPitch = (video.v_width == 2944 && video.v_height == 1840) ? 273u : 340u;
     PE_parse_boot_argn("tb710fu-gop-dpi", &dotPitch, sizeof(dotPitch));
     if (dotPitch) {
         OSData *pitch = OSData::withBytes(&dotPitch, sizeof(dotPitch));

@@ -1017,6 +1017,10 @@ struct dl_model {
     int saw_swrst;
     int saw_auto_copy;
     int saw_boot_rdy;
+    int reset_cleared;
+    unsigned pen_writes;
+    unsigned pen_polls;
+    unsigned pen_delay;
     uint32_t g_ilm;
     uint32_t g_dlm;
     size_t ilm_written;
@@ -1024,6 +1028,11 @@ struct dl_model {
     size_t hdr1_written;
     size_t hdr2_written;
 };
+
+static void dl_pen_delay(void *ctx, unsigned ms)
+{
+    ((struct dl_model *)ctx)->pen_delay += ms;
+}
 
 static int dl_model_xfer(void *ctx, const uint8_t *tx, uint8_t *rx, size_t len)
 {
@@ -1038,7 +1047,15 @@ static int dl_model_xfer(void *ctx, const uint8_t *tx, uint8_t *rx, size_t len)
         const size_t n = len - 1u;
         if (addr == TB710FU_NVT_SWRST_SIF && n >= 1u && tx[1] == 0x69u) m->saw_swrst = 1;
         else if (addr == TB710FU_NVT_TX_AUTO_COPY_EN && n >= 1u && tx[1] == 0x56u) m->saw_auto_copy = 1;
-        else if (addr == TB710FU_NVT_BOOT_RDY && n >= 1u && tx[1] == 0x01u) m->saw_boot_rdy = 1;
+        else if (addr == TB710FU_NVT_BOOT_RDY && n == 1u && tx[1] == 0x01u) m->saw_boot_rdy = 1;
+        else if (addr == TB710FU_NVT_EVENT_BUF + TB710FU_NVT_EVENT_RESET_COMP)
+            m->reset_cleared = n == 6u && memcmp(tx + 1, (uint8_t[6]){0}, 6) == 0;
+        else if (addr == TB710FU_NVT_EVENT_BUF + TB710FU_NVT_EVENT_HOST_CMD && m->saw_boot_rdy) {
+            ++m->pen_writes;
+            CHECK_EQ(n, 2u);
+            CHECK_EQ(tx[1], 0x7bu);
+            CHECK_EQ(tx[2], 1u);
+        }
         else if (addr == TB710FU_NVT_G_ILM_CHECKSUM && n == 4u)
             m->g_ilm = (uint32_t)tx[1] | ((uint32_t)tx[2] << 8) | ((uint32_t)tx[3] << 16) | ((uint32_t)tx[4] << 24);
         else if (addr == TB710FU_NVT_G_DLM_CHECKSUM && n == 4u)
@@ -1052,7 +1069,9 @@ static int dl_model_xfer(void *ctx, const uint8_t *tx, uint8_t *rx, size_t len)
     if (rx && len >= 3u) {
         const uint32_t addr = m->page | (tx[0] & 0x7Fu);
         memset(rx, 0, len);
-        if (addr == TB710FU_NVT_TX_AUTO_COPY_EN) {
+        if (addr == TB710FU_NVT_EVENT_BUF + TB710FU_NVT_EVENT_HOST_CMD && m->pen_writes) {
+            rx[2] = ++m->pen_polls == 1 ? 0x7fu : 0u;
+        } else if (addr == TB710FU_NVT_TX_AUTO_COPY_EN) {
             rx[2] = 0x00u;
         } else if (addr == TB710FU_NVT_BLD_ILM_DLM_CRC) {
             rx[2] = 0x07u;
@@ -1115,6 +1134,12 @@ static void test_nvt_download(void)
     CHECK_EQ(m.saw_swrst, 1);
     CHECK_EQ(m.saw_auto_copy, 1);
     CHECK_EQ(m.saw_boot_rdy, 1);
+    CHECK_EQ(m.reset_cleared, 1);
+    bus.delay_ms = dl_pen_delay;
+    CHECK_EQ(tb710fu_nvt_set_pen_support(&chip, 1), TB710FU_NVT_OK);
+    CHECK_EQ(m.pen_writes, 1u);
+    CHECK_EQ(m.pen_polls, 2u);
+    CHECK_EQ(m.pen_delay, 40u);
     CHECK_EQ(m.g_ilm, 0xF97BA55Au);
     CHECK_EQ(m.g_dlm, 0x8E59A050u);
     CHECK_EQ(m.ilm_written, 0x1000u);

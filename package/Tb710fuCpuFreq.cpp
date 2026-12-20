@@ -38,10 +38,11 @@ extern "C" uint32_t tb710fu_rpmh_irq_update(uintptr_t, uint32_t, uint32_t);
 
 namespace {
 constexpr unsigned kDomains = 4;
-constexpr unsigned kCpus = 6;
+constexpr unsigned kCpus = 8;
 constexpr uint64_t kDomainBase[kDomains] = {0x17d91000, 0x17d92000, 0x17d93000, 0x17d94000};
 constexpr unsigned kDomainHwSlots[kDomains] = {2, 2, 1, 3};
-constexpr unsigned kCpuDomain[kCpus] = {0, 3, 3, 1, 1, 2};
+/* TB520FU (lapis) 8-core SM8650: 0..1 A520 (d0), 2..4 A720-high (d3), 5..6 A720-low (d1), 7 X4 (d2) */
+constexpr unsigned kCpuDomain[kCpus] = {0, 0, 3, 3, 3, 1, 1, 2};
 constexpr uint64_t kL3Base = 0x17d90000;
 constexpr uint64_t kWindowSize = 0x1000;
 constexpr uint32_t kRegEnable = 0x0;

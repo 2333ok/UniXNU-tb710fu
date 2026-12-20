@@ -36,9 +36,9 @@ extern void IOFreeData(void *address, vm_size_t size);
 
 #define kAddonPrefix "EFI/UniXNU/firmware/Adsp/"
 #define kZPrefix 16u
-/* The two files the Linux port's archive ships (MD5SUMS-verified there): a wrong image is refused before the MDT parse. */
-#define kAdspBytes 34793816ull
-#define kAdspDtbBytes 65336ull
+/* TB520FU slot B, joined from the Lenovo MDT segment tables. */
+#define kAdspBytes 30689576ull
+#define kAdspDtbBytes 61240ull
 
 struct tb710fu_fw {
     vnode_t vnode;          /* the Data-volume file, or NULLVP for an addon image */
@@ -219,6 +219,17 @@ void tb710fu_fw_close(void *handle)
     IOFreeData(fw, sizeof *fw);
 }
 
+static void *lapisVideo;
+int lapis_read_video(void *dst, size_t bytes);
+int lapis_read_video(void *dst, size_t bytes)
+{
+    if (!lapisVideo) return EFTYPE;
+    int rc = tb710fu_fw_read(lapisVideo, 0, dst, bytes);
+    tb710fu_fw_close(lapisVideo);
+    lapisVideo = NULL;
+    return rc;
+}
+
 int tb710fu_iris_validate_boot_firmware(void)
 {
     void *handle = NULL;
@@ -232,11 +243,12 @@ int tb710fu_iris_validate_boot_firmware(void)
 
     struct tb710fu_iris_firmware_layout layout;
     const int result = tb710fu_iris_firmware_layout(&layout, size, tb710fu_fw_read, handle);
-    tb710fu_fw_close(handle);
     if (result) {
+        tb710fu_fw_close(handle);
         printf("TB710FU Iris firmware: MDT layout error %d\n", result);
         return EFTYPE;
     }
+    lapisVideo = handle;
     printf("TB710FU Iris firmware: phdrs=%u load=%u span=%llu metadata=%llu\n",
            layout.program_headers, layout.load_segments, (unsigned long long)layout.span,
            (unsigned long long)layout.metadata_bytes);

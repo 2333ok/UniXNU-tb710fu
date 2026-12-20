@@ -104,6 +104,19 @@ static void testManifest(void)
     board[3] = 'X';
     CHECK(tb710fu_wifi_fw_check(TB710FU_WIFI_FW_BOARD_NAME, board, boardBytes, &info) == TB710FU_WIFI_FW_BAD_MAGIC,
           "wrong board magic refused");
+    uint8_t *vendorBoard = calloc(1, (size_t)boardBytes);
+    if (vendorBoard) {
+        memcpy(vendorBoard, elf, sizeof elf);
+        vendorBoard[18] = 0x28;
+        CHECK(tb710fu_wifi_fw_check(TB710FU_WIFI_FW_BOARD_VENDOR_NAME, vendorBoard, boardBytes, &info) ==
+                  TB710FU_WIFI_FW_OK &&
+                  info.bits == TB710FU_WIFI_FW_BIT_BOARD && info.elf_machine == 0x28,
+              "TB520FU bdwlan_lapis.elf board accepted");
+        vendorBoard[18] = 0;
+        CHECK(tb710fu_wifi_fw_check(TB710FU_WIFI_FW_BOARD_VENDOR_NAME, vendorBoard, boardBytes, &info) ==
+                  TB710FU_WIFI_FW_BAD_MAGIC,
+              "non-ARM vendor board refused");
+    }
     CHECK(tb710fu_wifi_fw_check("nope.bin", amss, amssBytes, &info) == TB710FU_WIFI_FW_UNKNOWN_NAME,
           "unknown firmware name refused");
     CHECK(tb710fu_wifi_fw_check(TB710FU_WIFI_FW_AMSS_NAME, amss, 4096, &info) == TB710FU_WIFI_FW_TOO_SMALL,
@@ -121,6 +134,7 @@ static void testManifest(void)
     free(amss);
     free(m3);
     free(board);
+    free(vendorBoard);
 }
 
 static void testMhiBuilders(void)
@@ -326,6 +340,16 @@ static void testSmmu(void)
           "existing identity route is reused");
     CHECK(plan.reuse == 1 && plan.group == 5 && plan.bank_ready == 1, "reuse plan names group 5, bank 3");
     CHECK(tb710fu_wifi_smmu_apply(&io, TB710FU_WIFI_ENDPOINT_SID, &plan), "apply verifies the existing bank");
+
+    /* An exclusive leftover route may be redirected, but only after invalidating its SMR. */
+    fake->regs[(0xc00 + 5 * 4) / 4] = 1;
+    CHECK(tb710fu_wifi_smmu_plan(&io, TB710FU_WIFI_ENDPOINT_SID, 3, &plan) == TB710FU_WIFI_SMMU_OK &&
+          plan.reuse == 0 && plan.group == 5 && plan.bank == 3,
+          "exclusive existing stream route is redirected");
+    CHECK(tb710fu_wifi_smmu_apply(&io, TB710FU_WIFI_ENDPOINT_SID, &plan), "existing stream route takeover applies");
+    CHECK(fake->regs[(0xc00 + 5 * 4) / 4] == 3 &&
+          fake->regs[(0x800 + 5 * 4) / 4] == (0x80000000u | TB710FU_WIFI_ENDPOINT_SID),
+          "redirected S2CR/SMR readback");
 
     /* A masked group that covers the SID must never be rewritten. */
     fake->regs[(0x800 + 5 * 4) / 4] = 0; /* drop the exact route so the masked group decides */

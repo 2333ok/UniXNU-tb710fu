@@ -37,10 +37,12 @@ gMemoryDescriptor[] = {
   {"FV_Region",           0xA7AD9000, 0x00400000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK_XN},
   {"UEFI_RESV",           0xA7ED9000, 0x00127000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK_XN},
   // Live TB520FU iomem: 0xA8000000..0xB7FFFFFF is System RAM (ABL places live FDT at
-  // 0xB7025000 and vendor_boot initrd at 0xB7226000 inside this 256 MiB span).
-  {"RAM_Low1",            0xA8000000, 0x10000000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+  // 0xB7025000 and vendor_boot initrd near 0xB7226000..0xCC000000 for 80 MiB ramdisks).
+  {"RAM_Low1",            0xA8000000, 0x08000000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+  // Protect ABL's FDT and full 80 MiB vendor_boot initrd from SEC HOB construction and DXE allocation.
+  {"ABL_Inputs",          0xB0000000, 0x1C000000, AddMem, SYS_MEM, SYS_MEM_CAP, BsData, WRITE_BACK_XN},
   // Stop before reference rmtfs (0xD3000000) and hwfence (0xD4E23000).
-  {"DXE_Heap",            0xB8000000, 0x1B000000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
+  {"DXE_Heap",            0xCC000000, 0x07000000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
   // Live TB520FU DT: splash_region 0xD5100000 size 0x2B00000 (43 MiB).
   {"Display_Reserved",    0xD5100000, 0x02B00000, AddMem, MEM_RES, SYS_MEM_CAP, Reserv, WRITE_THROUGH_XN},
   {"TZApps_Reserved",     0xD8800000, 0x093B0000, AddMem, MEM_RES, UNCACHEABLE, Reserv, UNCACHED_UNBUFFERED_XN},

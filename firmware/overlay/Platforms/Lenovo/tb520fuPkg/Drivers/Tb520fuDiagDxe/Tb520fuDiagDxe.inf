@@ -11,6 +11,7 @@
   Tb520fuDiagFont.h
   ../../Include/Tb520fuGpt.h
   ../Tb520fuRamoopsDxe/Ramoops.h
+  ../Tb520fuKeyInputDxe/Tb520fuSpmiKeys.h
 
 [Packages]
   MdePkg/MdePkg.dec
@@ -23,16 +24,19 @@
   BaseMemoryLib
   DebugLib
   DxeServicesTableLib
+  IoLib
   MemoryAllocationLib
   PcdLib
   PrintLib
   UefiBootServicesTableLib
+  UefiRuntimeServicesTableLib
   UefiDriverEntryPoint
   UefiLib
 
 [Protocols]
   gUniXNUMenuPluginProtocolGuid              ## PRODUCES
   gUniXNULoaderProtocolGuid                  ## CONSUMES
+  gEfiPartitionInfoProtocolGuid             ## CONSUMES
   gEfiBlockIoProtocolGuid                    ## CONSUMES
   gEfiDiskIoProtocolGuid                     ## CONSUMES
   gEfiSimpleFileSystemProtocolGuid           ## CONSUMES

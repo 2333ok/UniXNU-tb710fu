@@ -41,6 +41,8 @@ int tb710fu_fw_open_addon(const char *, void **, uint64_t *) __attribute__((weak
 int tb710fu_fw_open_addon_path(const char *, void **, uint64_t *) __attribute__((weak_import));
 int tb710fu_fw_read(void *, uint64_t, void *, size_t) __attribute__((weak_import));
 void tb710fu_fw_close(void *) __attribute__((weak_import));
+int lapis_qup1_i2c_write16(unsigned busIdx, uint8_t addr7, uint8_t reg, uint16_t val) __attribute__((weak_import));
+int lapis_qup1_i2c_read16(unsigned busIdx, uint8_t addr7, uint8_t reg, uint16_t *outVal) __attribute__((weak_import));
 
 extern volatile int32_t native_tb710fu_audio_stats[16];
 extern volatile int32_t native_tb710fu_audio_pins[4];
@@ -66,9 +68,18 @@ static constexpr uint32_t kI2cBytes = 0x00004000u;
 static constexpr uint32_t kTlmmBase = 0x0F100000u;
 static constexpr uint32_t kTlmmBytes = 0x00300000u;
 static constexpr uint32_t kTlmmPinStride = 0x1000u;   // the msm TLMM family's layout; read-only here
-static constexpr uint32_t kAmpCount = TB710FU_AMP_COUNT;
-static constexpr uint32_t kResetPin[kAmpCount] = {9, 8, 2, 60};
-static constexpr char kAcfDefault[] = "/private/var/firmware/awinic/aw88461_tb710fu.bin";
+static constexpr uint32_t kAmpCount = 6u;
+struct LapisAmpMap { uint8_t bus; uint8_t addr; uint8_t channel; uint8_t resetGpio; };
+static constexpr LapisAmpMap kLapisAmps[kAmpCount] = {
+    {0u, 0x34u, 0u, 128u}, /* QUP1_SE6 GPIO56/57, ch 0 (Left)  */
+    {1u, 0x34u, 1u,  28u}, /* QUP1_SE7 GPIO60/61, ch 1 (Right) */
+    {0u, 0x36u, 2u, 128u}, /* QUP1_SE6 GPIO56/57, ch 2 (Left)  */
+    {1u, 0x35u, 3u,  28u}, /* QUP1_SE7 GPIO60/61, ch 3 (Right) */
+    {0u, 0x35u, 4u, 128u}, /* QUP1_SE6 GPIO56/57, ch 4 (Left)  */
+    {1u, 0x36u, 5u,  28u}, /* QUP1_SE7 GPIO60/61, ch 5 (Right) */
+};
+static constexpr uint32_t kLapisResetPins[2] = {128u, 28u};
+static constexpr char kAcfDefault[] = "/private/var/firmware/awinic/aw882xx_acf.bin";
 static constexpr char kChannel[] = "adsp_apps";        // sm8650.dtsi: gpr qcom,glink-channels
 static constexpr uint32_t kI2cTimeoutUs = 2000;
 static constexpr uint32_t kTickMs = 4;
@@ -130,7 +141,12 @@ public:
     Tb710fuAcf acf = {};
     uint8_t *acfBytes = nullptr;
     uint32_t acfLength = 0;
-    Tb710fuAmpBus ampBus = {};
+    struct LapisAmpBusCtx { Tb710fuAudioGeniChannel *stats; uint8_t bus; uint8_t addr; };
+    LapisAmpBusCtx ampBusCtx[kAmpCount] = {};
+    Tb710fuAmpBus ampBus[kAmpCount] = {};
+    uint32_t playbackFadeFrames = 0;
+    bool playbackPrimed = false;
+    void submitSilencePeriodLocked();
     Tb710fuAudioGraph graph = {};
     Tb710fuGraphConfig graphConfig = {};
     Tb710fuPowerLink *link = nullptr;

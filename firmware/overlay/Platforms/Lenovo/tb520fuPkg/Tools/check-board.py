@@ -31,7 +31,7 @@ def main():
     regions = []
     for name, base, size, hob, resource, attributes, kind, arm in re.findall(pattern, text):
         regions.append({'name': name, 'base': int(base, 16), 'size': int(size, 16), 'hob': hob, 'resource': resource, 'attributes': attributes, 'kind': kind, 'arm': arm})
-    require(len(regions) == 47, f'Expected 47 reviewed regions; found {len(regions)}')
+    require(len(regions) == 48, f'Expected 48 reviewed regions; found {len(regions)}')
     require(len({r['name'] for r in regions}) == len(regions), 'Duplicate memory region name')
     for region in regions:
         require(region['size'] > 0 and region['base'] + region['size'] <= 1 << 64, 'Invalid range: ' + region['name'])
@@ -39,7 +39,11 @@ def main():
     for left, right in zip(ordered, ordered[1:]):
         require(left['base'] + left['size'] <= right['base'], 'Overlapping map regions: ' + left['name'] + '/' + right['name'])
     by_name = {r['name']: r for r in regions}
+    require(by_name.get('ABL_Inputs', {}).get('kind') == 'BsData', 'ABL input pages must be allocated')
     expected = {
+        'RAM_Low1': (0xA8000000, 0x0F000000),
+        'ABL_Inputs': (0xB7000000, 0x09000000),
+        'DXE_Heap': (0xC0000000, 0x13000000),
         'RAM_Low0': (0x84A00000, 0x02100000),
         'MPSS_Reserved': (0x86B00000, 0x14500000),
         'Ramoops_Reserved': (0xA2000000, 0x00400000),
@@ -109,6 +113,15 @@ def main():
 
     ufs_enabled = re.search(r'^\s*TB520FU_ENABLE_UFS\s*=\s*1\s*$', dsc, re.M) is not None
     usb_enabled = re.search(r'^\s*TB520FU_ENABLE_USB\s*=\s*1\s*$', dsc, re.M) is not None
+    glink_enabled = re.search(r'^\s*TB520FU_ENABLE_GLINK\s*=\s*1\s*$', dsc, re.M) is not None
+    pil_enabled = re.search(r'^\s*TB520FU_ENABLE_PIL\s*=\s*1\s*$', dsc, re.M) is not None
+    proxy_enabled = re.search(r'^\s*TB520FU_ENABLE_PIL_PROXY\s*=\s*1\s*$', dsc, re.M) is not None
+    if proxy_enabled:
+        require(pil_enabled, 'TB520FU_ENABLE_PIL_PROXY requires TB520FU_ENABLE_PIL=1')
+    if pil_enabled:
+        require(glink_enabled, 'TB520FU_ENABLE_PIL requires TB520FU_ENABLE_GLINK=1')
+    if glink_enabled:
+        require(usb_enabled, 'TB520FU_ENABLE_GLINK requires TB520FU_ENABLE_USB=1')
     if usb_enabled:
         require(ufs_enabled, 'TB520FU_ENABLE_USB requires TB520FU_ENABLE_UFS=1')
     if ufs_enabled:
@@ -133,25 +146,39 @@ def main():
         if usb_enabled:
             allowed_vendor.extend([
                 'Binaries/tb520fu/QcomPkg/Drivers/TLMMDxe/TLMMDxe.inf',
-                'Binaries/tb520fu/QcomPkg/Drivers/I2CDxe/I2CDxe.inf',
                 'Binaries/tb520fu/QcomPkg/Drivers/SPMIDxe/SPMIDxe.inf',
+                'Binaries/tb520fu/QcomPkg/Drivers/PmicDxe/PmicDxeLa.inf',
+                'Binaries/tb520fu/QcomPkg/Drivers/UsbPwrCtrlDxe/UsbPwrCtrlDxe.inf',
                 'Binaries/tb520fu/QcomPkg/Drivers/XhciPciEmulationDxe/XhciPciEmulationDxe.inf',
                 'Binaries/tb520fu/QcomPkg/Drivers/XhciDxe/XhciDxe.inf',
                 'Binaries/tb520fu/QcomPkg/Drivers/UsbConfigDxe/UsbConfigDxe.inf',
-                'Binaries/tb520fu/QcomPkg/Drivers/UsbInitDxe/UsbInitDxe.inf',
                 'Binaries/tb520fu/QcomPkg/Drivers/RNGDxe/RngDxe.inf',
             ])
+        if glink_enabled:
+            for driver in ('IPCCDxe', 'GLinkDxe', 'PmicGlinkDxe'):
+                path = f'Binaries/tb520fu/QcomPkg/Drivers/{driver}/{driver}.inf'
+                require('INF ' + path in apriori, 'Missing GLINK dispatch entry: ' + path)
+                allowed_vendor.append(path)
+        if pil_enabled:
+            path = 'Binaries/tb520fu/QcomPkg/Drivers/PILDxe/PILDxe.inf'
+            require('INF ' + path in apriori, 'Missing PIL dispatch entry')
+            require('SECTION RAW = Binaries/tb520fu/RawFiles/uefipil.cfg' in fv, 'Missing PIL configuration')
+            allowed_vendor.append(path)
+        if proxy_enabled:
+            path = 'Binaries/tb520fu/QcomPkg/Drivers/PILProxyDxe/PILProxyDxe.inf'
+            require('INF ' + path in apriori and apriori.index(path) < apriori.index('PILDxe.inf'),
+                    'PIL proxy must be dispatched before PIL')
+            allowed_vendor.append(path)
         for path in allowed_vendor:
             require('INF ' + path in fv, 'Peripheral chain module missing from DXE/APRIORI: ' + path)
             require(path in dsc, 'Peripheral chain module not declared in DSC Components: ' + path)
         still_forbidden = ('VcsDxe.inf', 'DisplayDxe.inf',
                            'GpiDxe.inf', 'SPIDxe.inf', 'SdccDxe.inf',
                            'RamManagerDxe.inf')
-        if not usb_enabled:
-            still_forbidden = still_forbidden + ('I2CDxe.inf',)
+        still_forbidden += ('I2CDxe.inf', 'UsbInitDxe.inf')
         for token in still_forbidden:
             require(token not in fv and token not in dsc,
-                    'Black-screen vendor module must stay out of the UFS/USB gate: ' + token)
+                    'Excluded vendor module must stay out of the UFS/USB gate: ' + token)
         forbidden = still_forbidden
     else:
         forbidden = ('Binaries/', 'ClockDxe.inf', 'SPMIDxe.inf', 'DisplayDxe.inf', 'RamManagerDxe.inf')

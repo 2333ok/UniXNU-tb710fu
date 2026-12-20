@@ -223,7 +223,7 @@ int Tb710fuAudioDevice::status(Tb710fuAudioStatus *out)
         errors += amp[i].write_errors;
         readback += amp[i].readback;
         bad += amp[i].readback_bad;
-        out->amp_identity[i] = amp[i].identity;
+        if (i < 4u) out->amp_identity[i] = amp[i].identity;
     }
     out->amps_present = present;
     out->amps_loaded = loaded;
@@ -267,7 +267,6 @@ int Tb710fuAudioDevice::setVolume(int32_t db)
     if (options.ampVolume) {
         for (uint32_t i = 0; i < kAmpCount; ++i) {
             if (!amp[i].present) continue;
-            i2c.geni.address = amp[i].address;
             tb710fu_amp_volume(&amp[i], db);
         }
     }
@@ -282,12 +281,28 @@ int Tb710fuAudioDevice::setMute(uint32_t mute)
     if (options.ampMute) {
         for (uint32_t i = 0; i < kAmpCount; ++i) {
             if (!amp[i].present) continue;
-            i2c.geni.address = amp[i].address;
             tb710fu_amp_mute(&amp[i], (int)muted);
         }
     }
     IOLockUnlock(stateLock);
     return 0;
+}
+
+void Tb710fuAudioDevice::submitSilencePeriodLocked()
+{
+    if (!playbackMap || graph.step != Tb710fuGraphRunning || !graph.handle || !linkReady()) return;
+    uint32_t playbackOffset = 0;
+    if (tb710fu_graph_period(&graph, 0, &playbackOffset)) return;
+    const uintptr_t playbackVa = playbackMap->getVirtualAddress() + playbackOffset;
+    tb710fu_audio_clear_dma(reinterpret_cast<volatile uint32_t *>(playbackVa),
+                            TB710FU_AUDIO_CHUNK_BYTES / sizeof(uint32_t));
+    uint64_t ctr = 0;
+    __asm__ volatile("mrs %0, ctr_el0" : "=r"(ctr));
+    const uintptr_t line = 4u << ((ctr >> 16) & 15u);
+    for (uintptr_t at = playbackVa & ~(line - 1u); at < playbackVa + TB710FU_AUDIO_CHUNK_BYTES; at += line)
+        __asm__ volatile("dc cvac, %0" :: "r"(at) : "memory");
+    __asm__ volatile("dsb sy" ::: "memory");
+    (void)tb710fu_graph_write(&graph, playbackOffset, TB710FU_AUDIO_CHUNK_BYTES, nowUs());
 }
 
 int Tb710fuAudioDevice::startStop(uint32_t mask, uint32_t on)
@@ -296,6 +311,12 @@ int Tb710fuAudioDevice::startStop(uint32_t mask, uint32_t on)
     if (on && (mask & 1u) && !(streamMask & 1u)) {
         ampEnableAttempts = 0;
         ampEnableAfterUs = 0;
+        playbackPrimed = false;
+        playbackFadeFrames = 240u; /* 5 ms smooth fade-in */
+    } else if (!on && (mask & 1u) && (streamMask & 1u)) {
+        /* Drain ADSP TDM pipeline to pure zero on stop */
+        submitSilencePeriodLocked();
+        playbackPrimed = false;
     }
     if ((mask & 2u) && ((streamMask & 2u) != (on ? 2u : 0u))) {
         tb710fu_graph_retire_reads(&graph);
@@ -320,6 +341,16 @@ int Tb710fuAudioDevice::commitPlayback(uint32_t chunk)
         IOLockUnlock(stateLock);
         return -1;
     }
+    /* Atomic pre-buffer priming: CoreAudio delivers 512-frame (10.67 ms) callbacks while ADSP
+     * consumes 480-frame (10.00 ms) periods. When ADSP queue is empty (cold start or after idle),
+     * pre-queue 2x10 ms silence periods immediately before the first audio chunk so ADSP starts
+     * with 30 ms (3 periods) buffered and never underruns on Callback #1! */
+    if (!playbackPrimed || graph.write_started == graph.write_done) {
+        submitSilencePeriodLocked();
+        submitSilencePeriodLocked();
+        playbackPrimed = true;
+        if (playbackFadeFrames == 0u) playbackFadeFrames = 240u;
+    }
     // Reserve the physical period before touching DMA. stateLock covers copy and submit.
     uint32_t playbackOffset = 0;
     if (tb710fu_graph_period(&graph, 0, &playbackOffset)) {
@@ -338,6 +369,18 @@ int Tb710fuAudioDevice::commitPlayback(uint32_t chunk)
     } else {
         for (uint32_t i = 0; i < samples; ++i) destination[i] = source[i];
         tb710fu_audio_apply_gain(destination, samples, volumeDb);
+        if (playbackFadeFrames > 0u) {
+            constexpr uint32_t kFadeTotal = 240u;
+            const uint32_t frames = TB710FU_AUDIO_PERIOD_FRAMES;
+            for (uint32_t f = 0; f < frames && playbackFadeFrames > 0u; ++f) {
+                const uint32_t step = kFadeTotal - playbackFadeFrames;
+                const int32_t l = (int32_t)destination[2u * f] * (int32_t)step / (int32_t)kFadeTotal;
+                const int32_t r = (int32_t)destination[2u * f + 1u] * (int32_t)step / (int32_t)kFadeTotal;
+                destination[2u * f] = (int16_t)l;
+                destination[2u * f + 1u] = (int16_t)r;
+                --playbackFadeFrames;
+            }
+        }
     }
 
     uint64_t ctr = 0;

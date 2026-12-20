@@ -137,3 +137,41 @@ static int pogo_attached_sysctl SYSCTL_HANDLER_ARGS
 SYSCTL_PROC(_kern, OID_AUTO, tb710fu_pogo_attached,
     CTLTYPE_INT | CTLFLAG_RD | CTLFLAG_ANYBODY | CTLFLAG_LOCKED,
     NULL, 0, pogo_attached_sysctl, "I", "TB710FU Pogo keyboard plug sensor GPIO81 (1=attached 0=detached -1=unmapped)");
+
+
+extern int tb710fu_reboot_bootloader(int do_reset) __attribute__((weak_import));
+
+static int reboot_bootloader_sysctl SYSCTL_HANDLER_ARGS
+{
+    (void)oidp;
+    (void)arg1;
+    (void)arg2;
+    int val = 0;
+    int err = sysctl_handle_int(oidp, &val, 0, req);
+    if (err || !req->newptr) return err;
+    if (val != 1 && val != 2) return EINVAL;
+    if (!tb710fu_reboot_bootloader) return ENODEV;
+    return tb710fu_reboot_bootloader(val == 2 ? 1 : 0);
+}
+
+SYSCTL_PROC(_kern, OID_AUTO, tb710fu_reboot_bootloader,
+    CTLTYPE_INT | CTLFLAG_RW | CTLFLAG_LOCKED,
+    NULL, 0, reboot_bootloader_sysctl, "I",
+    "Set PMK8550 SDAM2 bootloader mode (1=arm only, 2=arm and PSCI reset to fastboot)");
+
+extern void tb710fu_cpufreq_report(void) __attribute__((weak_import));
+extern void tb710fu_a750_report(void) __attribute__((weak_import));
+extern void tb710fu_gop_display_report(void) __attribute__((weak_import));
+
+static int perf_dump_sysctl SYSCTL_HANDLER_ARGS
+{
+    int val = 0;
+    if (tb710fu_cpufreq_report) tb710fu_cpufreq_report();
+    if (tb710fu_a750_report) tb710fu_a750_report();
+    if (tb710fu_gop_display_report) tb710fu_gop_display_report();
+    return SYSCTL_OUT(req, &val, sizeof(val));
+}
+
+SYSCTL_PROC(_kern, OID_AUTO, tb710fu_perf_dump,
+    CTLTYPE_INT | CTLFLAG_RD | CTLFLAG_LOCKED,
+    NULL, 0, perf_dump_sysctl, "I", "On-demand CPU/GPU/Display perf report to dmesg");

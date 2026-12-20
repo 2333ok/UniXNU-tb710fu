@@ -251,11 +251,11 @@ int dev_open(struct net_device *dev, struct netlink_ext_ack *extack) {
   if (!dev->registered) return -ENODEV;
   if (netif_running(dev)) return 0;
   int result = notifier_to_errno(notify_device(dev, NETDEV_PRE_UP));
-  if (result) return result;
+  if (result) { lx_log(4, "lapis PRE_UP rc=%d", result); return result; }
   dev->running = true;
   result = dev->netdev_ops && dev->netdev_ops->ndo_open ? dev->netdev_ops->ndo_open(dev) : 0;
   if (!result) { dev->flags |= IFF_UP; notify_device(dev, NETDEV_UP); lx_netdev_tx_kick(dev); }
-  else dev->running = false;
+  else { dev->running = false; lx_log(4, "lapis ndo_open rc=%d", result); }
   return result;
 }
 void unregister_netdevice(struct net_device *dev) {

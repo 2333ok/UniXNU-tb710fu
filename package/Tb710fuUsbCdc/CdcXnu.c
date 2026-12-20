@@ -183,9 +183,18 @@ static struct {
  * that names its own image costs one line and ends that. */
 #define TB710FU_CDC_IMAGE "cdc-return-2"
 
+extern void usb_note(unsigned,uint32_t);
+void usb_note(unsigned field, uint32_t value) {
+    (void)field;
+    (void)value;
+}
+static void usb_label(unsigned at, const char *label) {
+    (void)at;
+    (void)label;
+}
 static void cdc_checkpoint(const char *label)
 {
-    (void)label;
+    usb_label(0, label);
 }
 
 static void cdc_lane_op(void *context, const char *label)
@@ -225,6 +234,7 @@ static void cdc_step(const char *stage, const char *label)
 
 static void cdc_refuse(const char *reason)
 {
+    usb_label(6, reason);
     gReport.failure = reason;
     cdc_checkpoint(reason);
 }
@@ -708,16 +718,19 @@ static void cdc_sync_device(void *context, unsigned offset, unsigned bytes)
  * ring position, not by byte count: a producer may evict the head of the span
  * while it is still on the wire, and counting bytes would then retire bytes that
  * were never sent (and stall on the ones that were). */
+extern size_t lapis_tx(uint8_t *,size_t,uint64_t *);
+extern void lapis_commit(uint64_t);
+extern void lapis_rx(const uint8_t *,unsigned);
 static size_t cdc_read_log(void *context, uint8_t *out, size_t bytes, uint64_t *end)
 {
     (void)context;
-    return tb710fu_cdc_log_tap_read(out, bytes, end);
+    return lapis_tx(out, bytes, end);
 }
 
 static void cdc_commit_log(void *context, uint64_t end)
 {
     (void)context;
-    tb710fu_cdc_log_tap_commit(end);
+    lapis_commit(end);
 }
 
 /* Host-to-device commands accepted on CDC Bulk OUT (line-terminated):
@@ -807,6 +820,7 @@ static void cdc_dispatch_line(void)
 static void cdc_on_rx(void *context, const uint8_t *bytes, unsigned length)
 {
     (void)context;
+    if (length) { lapis_rx(bytes,length); return; }
     gRxBytes += length;
     for (unsigned i = 0; i < length; ++i) {
         const char ch = (char)bytes[i];
@@ -1626,7 +1640,7 @@ static int cdc_prepare(struct tb710fu_cdc_xnu *x)
     // Do NOT mask IRQs on 6-core SMP: holding DAIF.I=1 across enumeration
     // blocks cross-CPU IPIs and tripped at cdcunmk in pl12-smp.
     const int started = tb710fu_dwc3_start(&x->controller, &ops, (uint8_t *)x->dma,
-                                          physical, 0x1209, 0x0001, "TB710FUCDC001");
+                                          physical, 0x1209, 0x0001, "LAPISNCM001");
     // The core reset is the first place this board disagrees with a freshly
     // powered Linux core, so keep its whole trace on the frame regardless of
     // whether the adoption succeeded.
@@ -1834,6 +1848,10 @@ static void cdc_worker(void *argument, wait_result_t wait_result)
     }
     cdc_log("TB710FU CDC: image %s\n", TB710FU_CDC_IMAGE);
     const int ready = cdc_prepare(&gCdc);
+    usb_note(12, ready);
+    usb_note(13, gReport.id);
+    usb_note(14, gReport.power_flags);
+    usb_note(15, gReport.repeater_status);
     __atomic_store_n(&gSmmuSettled, 1u, __ATOMIC_RELEASE);
     cdc_log("TB710FU CDC: stage=%s failure=%s\n", gStage,
            gReport.failure ? gReport.failure : "-");
@@ -1971,7 +1989,7 @@ static void cdc_worker(void *argument, wait_result_t wait_result)
                 cdc_write(gCdc.qscratch, 0x10,
                           cdc_read(gCdc.qscratch, 0x10) | (1u << 20) | (1u << 28));
                 if (!tb710fu_dwc3_start(&gCdc.controller, &saved_ops, (uint8_t *)gCdc.dma,
-                                        gReport.dma_physical, 0x1209, 0x0001, "TB710FUCDC001"))
+                                        gReport.dma_physical, 0x1209, 0x0001, "LAPISNCM001"))
                     break;
                 previous = rounds = beats = 0;
                 bus_seen = setup_seen = 0;
@@ -1981,6 +1999,8 @@ static void cdc_worker(void *argument, wait_result_t wait_result)
                 continue;
             }
             tb710fu_dwc3_poll(&gCdc.controller);
+            extern void lapis_live(void);
+            if (gCdc.controller.dtr) lapis_live();
             if (gPendingCmd) cdc_exec_pending_cmd();
             /* Queues the display thread only when the host gate above allows it. */
             cdc_display_gate();
@@ -2325,4 +2345,15 @@ void tb710fu_cdc_panic_loop(void)
         }
         cdc_delay(NULL, 500u);
     }
+}
+
+
+int tb710fu_reboot_bootloader(int do_reset)
+{
+    const int ok = cdc_set_reboot_mode_sdam(0x02u, "bootloader");
+    if (do_reset && ok) {
+        cdc_delay(NULL, 50000u);
+        cdc_psci_system_reset();
+    }
+    return ok ? 0 : 5 /* EIO */;
 }

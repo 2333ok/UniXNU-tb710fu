@@ -31,6 +31,8 @@
 #include <IOKit/IODeviceMemory.h>
 #include <IOKit/IODeviceTreeSupport.h>
 #include <IOKit/IOLib.h>
+#include <IOKit/IOCatalogue.h>
+#include <libkern/c++/OSUnserialize.h>
 #include <IOKit/IOMessage.h>
 #include "ArmCpuSleep.h"
 #include "Tb710fuStandby.h"
@@ -208,6 +210,9 @@ thread_t gTouchThread = nullptr;
 thread_t gKeysThread = nullptr;
 thread_t gPogoThread = nullptr;
 int gStop = 0;
+volatile uint32_t gPogoCapsLedWanted = 0u;
+volatile uint32_t gPogoCapsLedDirty = 0u;
+volatile uint32_t gPogoMediaBits = 0u;
 
 IOBufferMemoryDescriptor *gTouchReport = nullptr;
 IOBufferMemoryDescriptor *gKeysReport = nullptr;
@@ -222,7 +227,9 @@ uint8_t gLastKeys[TB710FU_HID_KEY_BYTES];
 uint8_t gLastPointer[TB710FU_HID_POINTER_BYTES];
 uint8_t gLastPen[TB710FU_HID_PEN_BYTES];
 
-volatile int32_t gPenEnabled = 1;
+/* Keep pen scanning off until a supported pen type is selected.  The MCU
+ * requires the explicit 0x117f off command after the 0x017b mailbox probe. */
+volatile int32_t gPenEnabled = 0;
 volatile uint32_t gPenDirty = 0u;
 volatile int32_t gPenLastCmdRc = -1;
 volatile uint32_t gPenFrames = 0u;
@@ -346,13 +353,13 @@ inline void gpio_spi_pin(unsigned pinIdx, bool high)
     wr32(gSpiPins, pinIdx * TB710FU_TLMM_GPIO_STRIDE + 4u, high ? 2u : 0u);
 }
 
-inline void gpio_spi_half_period(void)
+inline void gpio_spi_half_period(uint64_t ticks)
 {
     uint64_t start = 0, now = 0;
     __asm__ volatile("isb\n\tmrs %0, cntpct_el0" : "=r"(start));
     do {
         __asm__ volatile("isb\n\tmrs %0, cntpct_el0" : "=r"(now));
-    } while ((now - start) < 6ull);
+    } while ((now - start) < ticks);
 }
 
 void touch_setup_pins_geni(void)
@@ -387,16 +394,24 @@ void touch_setup_pins_gpio(void)
 int gpio_spi_xfer(const uint8_t *tx, uint8_t *rx, size_t len)
 {
     if (!gSpiPins.va || !tx || len == 0u) return -1;
+    // SRAM bursts only. Two 19.2 MHz ticks per half-cycle cap SCLK at 4.8 MHz.
+    const bool bulk = !rx && len > TB710FU_NVT_WRITE_CHUNK + 1u;
+    const uint64_t ticks = bulk ? 2u : 6u;
+    bool lastMosi = false;
     gpio_spi_pin(3u, false);
     IODelay(1);
     for (size_t n = 0; n < len; ++n) {
         uint8_t inByte = 0u;
         const uint8_t outByte = tx[n];
         for (unsigned bit = 0; bit < 8u; ++bit) {
-            gpio_spi_pin(1u, (outByte & (0x80u >> bit)) != 0u);
-            gpio_spi_half_period();
+            const bool mosi = (outByte & (0x80u >> bit)) != 0u;
+            if (!bulk || (n == 0 && bit == 0) || mosi != lastMosi) {
+                gpio_spi_pin(1u, mosi);
+                lastMosi = mosi;
+            }
+            gpio_spi_half_period(ticks);
             gpio_spi_pin(2u, true);
-            gpio_spi_half_period();
+            gpio_spi_half_period(ticks);
             if (rx) {
                 inByte = (uint8_t)((inByte << 1) | (rd32(gSpiPins, 4u) & 1u));
             }
@@ -440,6 +455,10 @@ constexpr unsigned kHidSlotNewVendorId  = 278u;
 constexpr unsigned kHidSlotNewProductId = 279u;
 constexpr unsigned kHidSlotGetReport    = 286u;
 constexpr unsigned kHidSlotSetReport    = 287u;
+constexpr unsigned kHidSlotHandleOpen   = 195u; /* IOService::handleOpen */
+
+typedef bool (*HidHandleOpenFunction)(::IOService *, ::IOService *, IOOptionBits, void *);
+HidHandleOpenFunction gBaseHidHandleOpen = nullptr;
 
 uint32_t gAlsLastMlux = 50000u;
 uint32_t gAlsReportIntervalMs = 200u;
@@ -455,6 +474,13 @@ IOReturn hid_set_report(const void *self, IOMemoryDescriptor *report, uint32_t r
  * metaclass needs both before then. */
 const OSMetaClass *find_meta_class(const char *name);
 bool ensure_hid_family(void);
+
+bool hid_handle_open(::IOService *self, ::IOService *client, IOOptionBits options, void *argument)
+{
+    return gBaseHidHandleOpen
+               ? gBaseHidHandleOpen(self, client, options, argument)
+               : false;
+}
 
 void install_hid_override(uint64_t *table, unsigned slot, void *function)
 {
@@ -489,6 +515,16 @@ bool adopt_vtable(::IOService *device, uint64_t *table, HidDeviceKind kind)
             ptrauth_blend_discriminator((void *)&table[index],
                                         tb710fu_hid_slot_diversity[index]));
     }
+    if (!gBaseHidHandleOpen) {
+        const uint64_t entry = ((const uint64_t *)live)[kHidSlotHandleOpen];
+        gBaseHidHandleOpen = reinterpret_cast<HidHandleOpenFunction>(
+            ptrauth_auth_and_resign(
+                (void *)(uintptr_t)entry, ptrauth_key_function_pointer,
+                ptrauth_blend_discriminator((void *)&((const uint64_t *)live)[kHidSlotHandleOpen],
+                                            tb710fu_hid_slot_diversity[kHidSlotHandleOpen]),
+                ptrauth_key_function_pointer, 0));
+    }
+    install_hid_override(table, kHidSlotHandleOpen, (void *)&hid_handle_open);
     /* Expose the runtime metaclass and replace the family's pure virtual
      * newReportDescriptor with the implementation for this probe. */
     install_hid_override(table, TB710FU_HID_SLOT_GET_META_CLASS, (void *)&hid_get_meta_class);
@@ -497,6 +533,8 @@ bool adopt_vtable(::IOService *device, uint64_t *table, HidDeviceKind kind)
     install_hid_override(table, kHidSlotNewProductId, (void *)&hid_new_product_id_number);
     if (kind == kHidAls) {
         install_hid_override(table, kHidSlotGetReport, (void *)&hid_get_report);
+        install_hid_override(table, kHidSlotSetReport, (void *)&hid_set_report);
+    } else if (kind == kHidKeyboard) {
         install_hid_override(table, kHidSlotSetReport, (void *)&hid_set_report);
     }
     {
@@ -569,6 +607,15 @@ const uint8_t kKeyboardReportDescriptor[] = {
     0x19u, 0x00u, /*   Usage Minimum (0) */
     0x29u, 0x65u, /*   Usage Maximum (101) */
     0x81u, 0x00u, /*   Input (Data, Array) */
+    0x95u, 0x05u, /*   Report Count (5) */
+    0x75u, 0x01u, /*   Report Size (1) */
+    0x05u, 0x08u, /*   Usage Page (LEDs) */
+    0x19u, 0x01u, /*   Usage Minimum (Num Lock) */
+    0x29u, 0x05u, /*   Usage Maximum (Kana) */
+    0x91u, 0x02u, /*   Output (Data, Var, Abs) */
+    0x95u, 0x01u, /*   Report Count (1) */
+    0x75u, 0x03u, /*   Report Size (3) */
+    0x91u, 0x01u, /*   Output (Const) */
     0xC0u         /* End Collection */
 };
 
@@ -704,6 +751,17 @@ IOReturn hid_get_report(const void *self, IOMemoryDescriptor *report, uint32_t r
 IOReturn hid_set_report(const void *self, IOMemoryDescriptor *report, uint32_t reportType, uint32_t options)
 {
     (void)options;
+    if ((const void *)self == (const void *)gKeyboardDevice) {
+        if (report && reportType == 1u /* kIOHIDReportTypeOutput */ && report->getLength() >= 1u) {
+            uint8_t leds = 0u;
+            if (report->readBytes(0, &leds, 1u) == 1u) {
+                const uint32_t caps = (leds & 0x02u) ? 1u : 0u;
+                __atomic_store_n(&gPogoCapsLedWanted, caps, __ATOMIC_RELEASE);
+                __atomic_store_n(&gPogoCapsLedDirty, 1u, __ATOMIC_RELEASE);
+            }
+        }
+        return kIOReturnSuccess;
+    }
     if ((const void *)self != (const void *)gAlsDevice) return kIOReturnUnsupported;
     if (report && reportType == 2u /* kIOHIDReportTypeFeature */ && report->getLength() >= 5u) {
         uint8_t feat[5] = {};
@@ -888,10 +946,25 @@ const OSMetaClass *ensure_hid_metaclass()
     device->setProperty("PrimaryUsagePage", usage_page, 32);
     device->setProperty("PrimaryUsage", usage, 32);
     device->setProperty("Built-In", kOSBooleanTrue);
-    /* The generic event personality: without it the family creates the
-     * interface but no event service, and nothing reaches WindowServer.
-     * Omit on ALS so AppleUSBALSService (AppleHIDALSService.kext) claims it. */
-    if (kind != kHidAls) {
+    if (kind == kHidPointer || kind == kHidKeys || kind == kHidKeyboard || kind == kHidPogoMouse) {
+        const char *personality = kind == kHidPointer
+            ? "({ CFBundleIdentifier = \"com.apple.iokit.IOHIDFamily\"; IOClass = IOHIDEventDriver; IOProviderClass = IOHIDInterface; VendorID = 0x17ef:32; ProductID = 3:32; IOProbeScore = 3000:32; })"
+            : kind == kHidKeys
+            ? "({ CFBundleIdentifier = \"com.apple.iokit.IOHIDFamily\"; IOClass = IOHIDEventDriver; IOProviderClass = IOHIDInterface; VendorID = 0x17ef:32; ProductID = 2:32; IOProbeScore = 3000:32; })"
+            : kind == kHidKeyboard
+            ? "({ CFBundleIdentifier = \"com.apple.iokit.IOHIDFamily\"; IOClass = IOHIDEventDriver; IOProviderClass = IOHIDInterface; VendorID = 0x17ef:32; ProductID = 4:32; IOProbeScore = 3000:32; })"
+            : "({ CFBundleIdentifier = \"com.apple.iokit.IOHIDFamily\"; IOClass = IOHIDEventDriver; IOProviderClass = IOHIDInterface; VendorID = 0x17ef:32; ProductID = 0x61ba:32; IOProbeScore = 3000:32; })";
+        OSObject *drivers = OSUnserialize(personality);
+        OSArray *array = OSDynamicCast(OSArray, drivers);
+        bool added = array && gIOCatalogue->addDrivers(array, false);
+        if (drivers) drivers->release();
+        TB710FU_LOG("hid: %s IOHIDEventDriver personality added=%d\n", product, added);
+        if (!added) {
+            device->release();
+            return nullptr;
+        }
+    } else if (kind != kHidAls) {
+        // Leave ALS to AppleUSBALSService. Other devices use generic matching.
         device->setProperty("HIDDefaultBehavior", kOSBooleanTrue);
     }
     return device;
@@ -928,7 +1001,9 @@ bool start_hid_device(::IOService *device, const char *product)
         device->detach(gHidResource);
         return false;
     }
-    device->registerService();
+    /* IOHIDDevice::start() publishes the service itself.  Publishing it a
+     * second time re-enters matching while AppleUserHIDEventDriver is opening
+     * the new interface, which stalled the whole system in E101/E102. */
     TB710FU_LOG("%s started\n", product);
     return true;
 }
@@ -1096,8 +1171,11 @@ bool touch_prepare(void)
     gUseGpioSpi = false;
 
     {
-        /* Always inspect IF_DISABLE now that SE4 GCC clocks are verified ON. */
-        int result = tb710fu_geni_read_info(&gGeni, 1);
+        /* SE_GENI_IF_DISABLE is documented to abort on this controller
+         * generation.  Read it only when tb710fu-touch-fuse=1 asks for the
+         * diagnosis; the default snapshot/engine/full stages must not touch
+         * that register. */
+        int result = tb710fu_geni_read_info(&gGeni, gOptions.fuse_probe);
 
         if (result != TB710FU_GENI_OK) {
             TB710FU_LOG("touch: SE4 identity failed (%d): falling back to GPIO SPI\n", result);
@@ -1151,7 +1229,7 @@ bool touch_engine(void)
     return true;
 }
 
-void pointer_submit(int down, uint16_t x, uint16_t y)
+void pointer_submit(int down, uint16_t x, uint16_t y, bool forced = false)
 {
     uint8_t report[TB710FU_HID_POINTER_BYTES];
     unsigned length;
@@ -1163,6 +1241,12 @@ void pointer_submit(int down, uint16_t x, uint16_t y)
     if (submit_report(gPointerDevice, gBuf->pointerVtable, gPointerReport, report, length) !=
         kIOReturnSuccess) {
         return;
+    }
+    static bool pressed = false;
+    if (pressed != (down != 0)) {
+        pressed = down != 0;
+        TB710FU_LOG("pointer %s x=%u y=%u forced=%u\n", down ? "down" : "up",
+                    (unsigned)x, (unsigned)y, forced ? 1u : 0u);
     }
     memcpy(gLastPointer, report, length);
     gPointerReportSent = true;
@@ -1191,14 +1275,15 @@ void pen_submit(int in_range, int tip, int barrel1, int barrel2,
     if (in_range) __atomic_add_fetch(&gPenFrames, 1u, __ATOMIC_RELAXED);
 }
 
-void pogo_mouse_submit(uint8_t buttons, int8_t dx, int8_t dy, int8_t wheel)
+bool pogo_mouse_submit(uint8_t buttons, int8_t dx, int8_t dy, int8_t wheel)
 {
     uint8_t report[TB710FU_HID_POGO_MOUSE_BYTES];
-    if (!gPogoMouseReport || !gPogoMouseVtableReady || !gPogoMouseDevice) return;
-    if (tb710fu_hid_pogo_mouse_report(buttons, dx, dy, wheel, report, sizeof(report)) == 0u) return;
-    (void)submit_report(gPogoMouseDevice, gBuf->pogoMouseVtable, gPogoMouseReport, report, sizeof(report));
+    if (!gPogoMouseReport || !gPogoMouseVtableReady || !gPogoMouseDevice) return false;
+    if (tb710fu_hid_pogo_mouse_report(buttons, dx, dy, wheel, report, sizeof(report)) == 0u) return false;
+    return submit_report(gPogoMouseDevice, gBuf->pogoMouseVtable, gPogoMouseReport, report, sizeof(report)) == kIOReturnSuccess;
 }
 
+static bool lapisKeyHeld;
 void pogo_keyboard_submit(const uint8_t report[8])
 {
     if (!gKeyboardDevice || !gKeyboardVtableReady || !gKeyboardReport || !report) return;
@@ -1230,6 +1315,67 @@ inline uint16_t norm_touch_coord(int32_t value, uint32_t logicalMax)
     return (uint16_t)(((uint64_t)(uint32_t)value * TB710FU_HID_TOUCH_NORM_MAX) / logicalMax);
 }
 
+void log_touch_hex(const char *tag, uint32_t address, const uint8_t *data, size_t length)
+{
+    for (size_t offset = 0u; offset < length; offset += 16u) {
+        uint64_t high = 0u, low = 0u;
+
+        for (unsigned i = 0u; i < 8u; ++i) {
+            const size_t at = offset + i;
+            high = (high << 8) | (at < length ? data[at] : 0u);
+        }
+        for (unsigned i = 8u; i < 16u; ++i) {
+            const size_t at = offset + i;
+            low = (low << 8) | (at < length ? data[at] : 0u);
+        }
+        TB710FU_LOG("touch raw %s addr=0x%06x+%02zx: %016llx %016llx\n",
+                    tag, (unsigned)address, offset,
+                    (unsigned long long)high, (unsigned long long)low);
+    }
+}
+
+// Lenovo NT36532 memory_map + 0x74. A history slot contains 64 data bytes.
+void touch_history(const char *tag)
+{
+    static const uint32_t cascade[] = {0x121afcu, 0x121b3cu, 0x121b80u, 0x121bc0u};
+    static const uint32_t single[] = {0x122930u, 0x122970u};
+    const uint32_t *slots = gChip.cascade ? cascade : single;
+    const unsigned count = gChip.cascade ? 4u : 2u;
+    uint8_t data[64];
+    for (unsigned i = 0; i < count; ++i) {
+        const int rc = tb710fu_nvt_read(&gChip, slots[i], data, sizeof(data));
+        if (rc == TB710FU_NVT_OK)
+            log_touch_hex(tag, slots[i], data, sizeof(data));
+        else
+            TB710FU_LOG("touch history addr=0x%06x rc=%d\n", slots[i], rc);
+    }
+}
+
+void touch_probe_buffers(const char *tag)
+{
+    static const uint32_t candidates[] = {
+        TB710FU_NVT_EVENT_BUF,
+        TB710FU_NVT_EVENT_BUF_E,
+        0x130900u,
+    };
+
+    for (size_t i = 0u; i < sizeof(candidates) / sizeof(candidates[0]); ++i) {
+        uint8_t bytes[16] = {};
+        const int rc = tb710fu_nvt_read(&gChip, candidates[i], bytes, sizeof(bytes));
+
+        if (rc == TB710FU_NVT_OK)
+            log_touch_hex(tag, candidates[i], bytes, sizeof(bytes));
+        else
+            TB710FU_LOG("touch probe %s addr=0x%06x read rc=%d\n",
+                        tag, (unsigned)candidates[i], rc);
+    }
+    struct tb710fu_nvt_fw_info probe = {};
+    const int fwRc = tb710fu_nvt_read_fw_info(&gChip, 0x130900u, &probe);
+    TB710FU_LOG("touch probe %s fwinfo@130900 rc=%d valid=%d ver=%02x/%02x abs=%ux%u\n",
+                tag, fwRc, probe.valid, probe.fw_ver, probe.fw_ver_bar,
+                probe.abs_x_max, probe.abs_y_max);
+}
+
 void touch_submit(const struct tb710fu_track_point *points, int count)
 {
     struct tb710fu_hid_contact contacts[TB710FU_HID_TOUCH_MAX_CONTACTS];
@@ -1246,8 +1392,8 @@ void touch_submit(const struct tb710fu_track_point *points, int count)
 
     for (int i = 0; i < count && slot < TB710FU_HID_TOUCH_MAX_CONTACTS; ++i) {
         const uint8_t id = (uint8_t)(points[i].id & 0xFFu);
-        const uint16_t nx = norm_touch_coord(points[i].x, TB710FU_HID_TOUCH_LOGICAL_X);
-        const uint16_t ny = norm_touch_coord(points[i].y, TB710FU_HID_TOUCH_LOGICAL_Y);
+        const uint16_t nx = norm_touch_coord(points[i].x, TB520FU_TOUCH_LOGICAL_X);
+        const uint16_t ny = norm_touch_coord(points[i].y, TB520FU_TOUCH_LOGICAL_Y);
         contacts[slot].id = id;
         contacts[slot].active = 1;
         contacts[slot].x = nx;
@@ -1340,16 +1486,21 @@ extern "C" uint64_t tb710fu_touch_last_mach(void)
     return __atomic_load_n(&gTouchLastMach, __ATOMIC_RELAXED);
 }
 
+
 void touch_loop(void)
 {
     unsigned frames = 0u;
     unsigned errors = 0u;
     bool firstContactLogged = false;
     bool firstRawLogged = false;
+    bool firstEventDump = false;
+    bool postReloadDumped = false;
+    unsigned histories = 0;
     bool waitForLift = false;
     uint8_t pointerId = 0u;
     uint16_t pointerX = 0u;
     uint16_t pointerY = 0u;
+    // nvt_read strips the SPI address and dummy byte. Byte 0 is the first contact.
     uint8_t reportBuf[TB710FU_NVT_POINT_REPORT_BYTES];
     uint64_t warmPollTicks = 0, lastContact = 0;
     uint64_t recoveryCooldownTicks = 0, lastRecoveryMach = 0;
@@ -1364,9 +1515,12 @@ void touch_loop(void)
     nanoseconds_to_absolutetime(2000000000ull, &recoveryCooldownTicks);
 
     while (!gStop) {
+        // The first 65 bytes include all contacts and the touch checksum.
+        const size_t reportBytes = __atomic_load_n(&gPenEnabled, __ATOMIC_ACQUIRE)
+            ? sizeof(reportBuf) : TB710FU_NVT_PEN_OFFSET;
         if (tb710fu_backlight_is_off()) {
             if (pointerId != 0u) {
-                pointer_submit(0, pointerX, pointerY);
+                pointer_submit(0, pointerX, pointerY, true);
                 pointerId = 0u;
             }
             if (gPrevTouchCount != 0u) {
@@ -1382,7 +1536,7 @@ void touch_loop(void)
                 continue;
             }
             struct tb710fu_nvt_point dtwPts[TB710FU_NVT_MAX_CONTACTS];
-            if (tb710fu_nvt_read(&gChip, gChip.event_buf, reportBuf, sizeof(reportBuf)) !=
+            if (tb710fu_nvt_read(&gChip, gChip.event_buf, reportBuf, reportBytes) !=
                 TB710FU_NVT_OK) {
                 if (!gUseGpioSpi) (void)tb710fu_geni_recover(&gGeni);
                 dtwDown = false;
@@ -1390,8 +1544,9 @@ void touch_loop(void)
                 IOSleep(40);
                 continue;
             }
-            const int dtwCount = tb710fu_nvt_decode_points(reportBuf, sizeof(reportBuf),
-                                                           TB710FU_PANEL_WIDTH, TB710FU_PANEL_HEIGHT,
+            const int dtwCount = tb710fu_nvt_decode_points(reportBuf, reportBytes,
+                                                           TB520FU_TOUCH_NATIVE_WIDTH,
+                                                           TB520FU_TOUCH_NATIVE_HEIGHT,
                                                            dtwPts, TB710FU_NVT_MAX_CONTACTS);
             const uint64_t tNow = now_ns();
             if (dtwCount == 1) {
@@ -1456,7 +1611,7 @@ void touch_loop(void)
         int count;
         int i;
 
-        if (tb710fu_nvt_read(&gChip, gChip.event_buf, reportBuf, sizeof(reportBuf)) !=
+        if (tb710fu_nvt_read(&gChip, gChip.event_buf, reportBuf, reportBytes) !=
             TB710FU_NVT_OK) {
             errors++;
             __atomic_store_n(&gTouchErrors, errors, __ATOMIC_RELAXED);
@@ -1465,6 +1620,12 @@ void touch_loop(void)
             if (!gUseGpioSpi) (void)tb710fu_geni_recover(&gGeni);
             IOSleep(20);
             continue;
+        }
+        if (!firstEventDump) {
+            firstEventDump = true;
+            log_touch_hex("first", gChip.event_buf, reportBuf, reportBytes);
+            touch_probe_buffers("first");
+            touch_history("history-boot");
         }
         if (!firstRawLogged) {
             bool allSame = true;
@@ -1478,11 +1639,13 @@ void touch_loop(void)
                             reportBuf[6], reportBuf[7], reportBuf[8], reportBuf[9], reportBuf[10], reportBuf[11]);
             }
         }
-        count = tb710fu_nvt_decode_points(reportBuf, sizeof(reportBuf),
-                                          TB710FU_PANEL_WIDTH, TB710FU_PANEL_HEIGHT,
+        count = tb710fu_nvt_decode_points(reportBuf, reportBytes,
+                                          TB520FU_TOUCH_NATIVE_WIDTH,
+                                          TB520FU_TOUCH_NATIVE_HEIGHT,
                                           rawPoints, TB710FU_NVT_MAX_CONTACTS);
         if (count == TB710FU_NVT_ERR_FRAME) {
             if (reportBuf[0] == 0x77u) {
+                watchdogStreak = 0u;
                 IOSleep(10);
                 continue;
             }
@@ -1492,14 +1655,19 @@ void touch_loop(void)
             if (errors == 1u || (errors % 100u) == 0u)
                 TB710FU_LOG("touch: controller recovery/watchdog report (%u) byte0=0x%02x\n",
                             errors, reportBuf[0]);
-            if (watchdogStreak >= 10u && gTouchFw && gTouchFwBytes > 0u) {
+            if (!postReloadDumped && (watchdogStreak == 1u || watchdogStreak == 10u)) {
+                log_touch_hex(watchdogStreak == 1u ? "watchdog" : "watchdog10",
+                              gChip.event_buf, reportBuf, reportBytes);
+                touch_probe_buffers(watchdogStreak == 1u ? "watchdog" : "watchdog10");
+            }
+            if (watchdogStreak > 10u && gTouchFw && gTouchFwBytes > 0u) {
                 const uint64_t now = mach_absolute_time();
                 if (lastRecoveryMach == 0u || now < lastRecoveryMach ||
                     (now - lastRecoveryMach) >= recoveryCooldownTicks) {
                     lastRecoveryMach = now;
                     watchdogStreak = 0u;
                     if (pointerId != 0u) {
-                        pointer_submit(0, pointerX, pointerY);
+                        pointer_submit(0, pointerX, pointerY, true);
                         pointerId = 0u;
                     }
                     if (gPrevTouchCount != 0u) {
@@ -1507,6 +1675,13 @@ void touch_loop(void)
                     }
                     waitForLift = false;
                     struct tb710fu_nvt_dl_diag diag{};
+                    if (histories < 3u) {
+                        ++histories;
+                        TB710FU_LOG("touch history sample=%u byte0=0x%02x cascade=%d\n",
+                                    histories, reportBuf[0], gChip.cascade);
+                        touch_history("history-wdt");
+                    }
+                    const uint64_t reloadStart = now_ns();
                     const int dlRc = tb710fu_nvt_download_firmware(&gChip, gTouchFw, gTouchFwBytes, &diag);
                     struct tb710fu_nvt_fw_info fwInfo{};
                     const uint32_t altBuf = (gChip.event_buf == TB710FU_NVT_EVENT_BUF_E)
@@ -1525,9 +1700,14 @@ void touch_loop(void)
                         const int penRc = tb710fu_nvt_set_pen_support(&gChip, penEn);
                         __atomic_store_n(&gPenLastCmdRc, penRc, __ATOMIC_RELEASE);
                     }
-                    TB710FU_LOG("touch: watchdog fw reload rc=%d ok=%d fw=0x%02x buf=0x%06x rst=%02x %02x\n",
+                    TB710FU_LOG("touch: watchdog fw reload rc=%d ok=%d fw=0x%02x buf=0x%06x rst=%02x %02x duration_ms=%u\n",
                                 dlRc, ok ? 1 : 0, ok ? fwInfo.fw_ver : 0u, gChip.event_buf,
-                                diag.reset_state[0], diag.reset_state[1]);
+                                diag.reset_state[0], diag.reset_state[1],
+                                (unsigned)((now_ns() - reloadStart) / 1000000ull));
+                    if (!postReloadDumped) {
+                        postReloadDumped = true;
+                        touch_probe_buffers("post-reload");
+                    }
                     continue;
                 }
             }
@@ -1536,6 +1716,14 @@ void touch_loop(void)
         }
         if (count < 0) continue;
         watchdogStreak = 0u;
+
+        for (i = 0; i < count; ++i) {
+            const uint16_t sensorX = rawPoints[i].x;
+            const uint16_t sensorY = rawPoints[i].y;
+
+            rawPoints[i].x = sensorY;
+            rawPoints[i].y = (uint16_t)(TB520FU_TOUCH_NATIVE_WIDTH - 1u - sensorX);
+        }
 
         if (__atomic_exchange_n(&gPenDirty, 0u, __ATOMIC_ACQ_REL)) {
             const int penEn = __atomic_load_n(&gPenEnabled, __ATOMIC_ACQUIRE) ? 1 : 0;
@@ -1555,7 +1743,7 @@ void touch_loop(void)
         }
         if (__atomic_load_n(&gPenEnabled, __ATOMIC_ACQUIRE)) {
             struct tb710fu_nvt_pen pen{};
-            if (tb710fu_nvt_decode_pen(reportBuf, sizeof(reportBuf), &pen) == 1) {
+            if (tb710fu_nvt_decode_pen(reportBuf, reportBytes, &pen) == 1) {
                 pen_submit(1, pen.pressure > 0u, pen.btn1, pen.btn2,
                            pen.x, pen.y, pen.pressure, pen.tilt_x, pen.tilt_y);
                 gPenActive = true;
@@ -1571,7 +1759,7 @@ void touch_loop(void)
             __atomic_store_n(&gTouchLastY, (uint32_t)rawPoints[0].y, __ATOMIC_RELAXED);
             if (!firstContactLogged) {
                 firstContactLogged = true;
-                TB710FU_LOG("touch: first contact count=%d id=%u x=%u y=%u\n",
+                TB710FU_LOG("touch: first contact count=%d id=%u desktop=%u,%u\n",
                             count, (unsigned)rawPoints[0].id,
                             (unsigned)rawPoints[0].x, (unsigned)rawPoints[0].y);
             }
@@ -1604,9 +1792,9 @@ void touch_loop(void)
                 waitForLift = (clampedCount != 0);
             } else {
                 const uint16_t px = (uint16_t)(((uint32_t)rawPoints[slot].x * TB710FU_HID_POINTER_MAX) /
-                                               TB710FU_HID_TOUCH_LOGICAL_X);
+                                               TB520FU_TOUCH_LOGICAL_X);
                 const uint16_t py = (uint16_t)(((uint32_t)rawPoints[slot].y * TB710FU_HID_POINTER_MAX) /
-                                               TB710FU_HID_TOUCH_LOGICAL_Y);
+                                               TB520FU_TOUCH_LOGICAL_Y);
                 if (px != pointerX || py != pointerY) {
                     const uint64_t pNow = mach_absolute_time();
                     const uint64_t pPace = dynamic_touch_pace_ticks();
@@ -1621,9 +1809,9 @@ void touch_loop(void)
             }
         } else if (clampedCount > 0 && gPointerDevice && gPointerVtableReady && gPointerReport) {
             const uint16_t px = (uint16_t)(((uint32_t)rawPoints[0].x * TB710FU_HID_POINTER_MAX) /
-                                           TB710FU_HID_TOUCH_LOGICAL_X);
+                                           TB520FU_TOUCH_LOGICAL_X);
             const uint16_t py = (uint16_t)(((uint32_t)rawPoints[0].y * TB710FU_HID_POINTER_MAX) /
-                                           TB710FU_HID_TOUCH_LOGICAL_Y);
+                                           TB520FU_TOUCH_LOGICAL_Y);
             pointerX = px;
             pointerY = py;
             /* Place cursor first, then assert button 1 after 1 ms so WindowServer
@@ -1737,6 +1925,9 @@ void touch_start(void)
                         gChip.event_buf, fwInfo.fw_ver, fwInfo.fw_ver_bar,
                         fwInfo.x_num, fwInfo.y_num, fwInfo.abs_x_max, fwInfo.abs_y_max,
                         fwInfo.pid, fwInfo.proto, fwInfo.fw_type);
+            /* Match the reference start sequence: after fwinfo is visible,
+             * let the MCU settle before issuing the pen command. */
+            IOSleep(35);
             const int penEn = __atomic_load_n(&gPenEnabled, __ATOMIC_ACQUIRE) ? 1 : 0;
             const int penRc = tb710fu_nvt_set_pen_support(&gChip, penEn);
             __atomic_store_n(&gPenLastCmdRc, penRc, __ATOMIC_RELEASE);
@@ -1750,47 +1941,49 @@ void touch_start(void)
         }
     }
 
+    touch_probe_buffers("start");
     if (!ensure_hid_family()) return;
     gHidResource = wait_for_hid_resource(5000u);
     if (!gHidResource) {
         TB710FU_LOG("touch: IOResources absent\n");
         return;
     }
-    gTouchDevice = create_hid_device("TB710FU Touchscreen", 0x0Du, 0x04u, 0x17EFu, 0x0001u,
-                                     gBuf->touchVtable, kHidTouch);
-    if (!gTouchDevice) return;
-    if (!start_hid_device(gTouchDevice, "TB710FU Touchscreen")) {
-        gTouchDevice->release();
-        gTouchDevice = nullptr;
-        return;
-    }
-    gTouchReport = IOBufferMemoryDescriptor::withCapacity(TB710FU_HID_TOUCH_BYTES,
-                                                        kIODirectionNone);
-    if (!gTouchReport) {
-        TB710FU_LOG("touch: report buffer allocation failed\n");
-        return;
-    }
-
-    gPenDevice = create_hid_device("TB710FU Stylus", 0x0Du, 0x02u, 0x17EFu, 0x0007u,
-                                   gBuf->penVtable, kHidPen);
-    if (gPenDevice) {
-        if (start_hid_device(gPenDevice, "TB710FU Stylus")) {
-            gPenReport = IOBufferMemoryDescriptor::withCapacity(TB710FU_HID_PEN_BYTES, kIODirectionNone);
-            memset(gLastPen, 0, sizeof(gLastPen));
-            gPenReportSent = false;
-            gPenActive = false;
-            TB710FU_LOG("touch: stylus HID device ready (%p)\n", (void *)gPenDevice);
-        } else {
-            gPenDevice->release();
-            gPenDevice = nullptr;
-        }
-    }
-
-    /* Optional absolute mouse pointer fallback (off by default on macOS 27.3 so
-     * native IOHIDEventDriver touchscreen does not show a mouse cursor; pass
-     * tb710fu-touch-pointer=1 to re-enable pointer emulation). */
+    // 0 publishes the digitizer, 1 adds a pointer, 2 exposes only the pointer.
     int enablePointer = 0;
     PE_parse_boot_argn("tb710fu-touch-pointer", &enablePointer, sizeof(enablePointer));
+    if (enablePointer != 2) {
+        gTouchDevice = create_hid_device("TB710FU Touchscreen", 0x0Du, 0x04u, 0x17EFu, 0x0001u,
+                                         gBuf->touchVtable, kHidTouch);
+        if (!gTouchDevice) return;
+        if (!start_hid_device(gTouchDevice, "TB710FU Touchscreen")) {
+            gTouchDevice->release();
+            gTouchDevice = nullptr;
+            return;
+        }
+        gTouchReport = IOBufferMemoryDescriptor::withCapacity(TB710FU_HID_TOUCH_BYTES,
+                                                            kIODirectionNone);
+        if (!gTouchReport) {
+            TB710FU_LOG("touch: report buffer allocation failed\n");
+            return;
+        }
+
+        if (__atomic_load_n(&gPenEnabled, __ATOMIC_ACQUIRE)) {
+            gPenDevice = create_hid_device("TB710FU Stylus", 0x0Du, 0x02u, 0x17EFu, 0x0007u,
+                                           gBuf->penVtable, kHidPen);
+            if (gPenDevice) {
+                if (start_hid_device(gPenDevice, "TB710FU Stylus")) {
+                    gPenReport = IOBufferMemoryDescriptor::withCapacity(TB710FU_HID_PEN_BYTES, kIODirectionNone);
+                    memset(gLastPen, 0, sizeof(gLastPen));
+                    gPenReportSent = false;
+                    gPenActive = false;
+                    TB710FU_LOG("touch: stylus HID device ready (%p)\n", (void *)gPenDevice);
+                } else {
+                    gPenDevice->release();
+                    gPenDevice = nullptr;
+                }
+            }
+        }
+    }
     if (enablePointer != 0) {
         gPointerDevice = create_hid_device("TB710FU Pointer", 0x01u, 0x02u, 0x17EFu, 0x0003u,
                                            gBuf->pointerVtable, kHidPointer);
@@ -1808,8 +2001,8 @@ void touch_start(void)
     }
 
     tb710fu_nvt_core_reset(&gBuf->core);
-    tb710fu_tracker_init(&gTracker, (int32_t)TB710FU_HID_TOUCH_LOGICAL_X,
-                         (int32_t)TB710FU_HID_TOUCH_LOGICAL_Y);
+    tb710fu_tracker_init(&gTracker, (int32_t)TB520FU_TOUCH_LOGICAL_X,
+                         (int32_t)TB520FU_TOUCH_LOGICAL_Y);
     memset(gLastTouch, 0, sizeof(gLastTouch));
     gPrevTouchCount = 0u;
     gTouchReportSent = false;
@@ -1984,10 +2177,13 @@ void keys_submit(unsigned keys)
         TB710FU_LOG("keys: report rejected\n");
         return;
     }
+    TB710FU_LOG("keys: submitted bits=%u\n", keys);
     memcpy(gLastKeys, report, sizeof(gLastKeys));
     gKeysReportSent = true;
 }
 
+extern "C" bool lapis_display_blank(void);
+extern "C" void lapis_ktz_sync(bool blank);
 void keys_loop(void)
 {
     uint8_t prevStable = 0u;
@@ -1999,6 +2195,7 @@ void keys_loop(void)
     uint64_t holdUntilNs = 0;
 
     while (!gStop) {
+        lapis_ktz_sync(lapis_display_blank());
         uint8_t pressed = 0u;
         const uint64_t now = now_ns();
 
@@ -2015,6 +2212,7 @@ void keys_loop(void)
             if (!tb710fu_backlight_is_off()) {
                 TB710FU_LOG("keys: power short-press -> backlight OFF\n");
                 if (tb710fu_backlight_power(false)) {
+                    TB710FU_LOG("keys: backlight OFF\n");
                     __atomic_add_fetch(&gKeySleeps, 1u, __ATOMIC_RELAXED);
                     if (__atomic_load_n(&tb710fu_wake_ready, __ATOMIC_ACQUIRE)) {
                         sysSleepDeadlineNs = now + 1500000000ull;
@@ -2058,9 +2256,9 @@ void keys_loop(void)
                 __atomic_add_fetch(&gKeyPowerPresses, 1u, __ATOMIC_RELAXED);
                 pwrSleepDeadlineNs = 0u;
                 sysSleepDeadlineNs = 0u;
-                if (tb710fu_backlight_is_off()) {
+                if (lapis_display_blank() || tb710fu_backlight_is_off()) {
                     pwrSwallowed = true;
-                    TB710FU_LOG("keys: power down (asleep) -> wake + backlight ON\n");
+                    TB710FU_LOG("keys: power down (asleep) -> request wake\n");
                     (void)tb710fu_backlight_power(true);
                     if (auto *root = ::IOService::getPMRootDomain()) {
                         root->requestUserActive(gKeysDevice, "PowerButton");
@@ -2071,8 +2269,7 @@ void keys_loop(void)
                     pwrDownNs = now;
                     // macOS debounces Consumer Power for 350 ms. Keep short
                     // taps visible to loginwindow only when resume is armed.
-                    if (__atomic_load_n(&tb710fu_wake_ready, __ATOMIC_ACQUIRE))
-                        holdUntilNs = now + 420000000ull;
+                    holdUntilNs = now + 420000000ull;
                     TB710FU_LOG("keys: power down (awake)\n");
                 }
             }
@@ -2093,8 +2290,18 @@ void keys_loop(void)
             uint8_t hidSample = cur;
             if (now < holdUntilNs && !pwrSwallowed) hidSample |= TB710FU_KEY_SAMPLE_POWER;
             if (pwrSwallowed) hidSample = (uint8_t)(hidSample & ~TB710FU_KEY_SAMPLE_POWER);
-            keys_submit(tb710fu_keys_hid_bits(hidSample));
+            const uint8_t physBits = (uint8_t)(tb710fu_keys_hid_bits(hidSample) | (pwrSwallowed ? 8u : 0u));
+            const uint8_t mediaBits = (uint8_t)__atomic_load_n(&gPogoMediaBits, __ATOMIC_ACQUIRE);
+            keys_submit((uint8_t)(physBits | mediaBits));
             prevStable = cur;
+        } else {
+            static uint8_t sPrevMedia = 0u;
+            const uint8_t mediaBits = (uint8_t)__atomic_load_n(&gPogoMediaBits, __ATOMIC_ACQUIRE);
+            if (mediaBits != sPrevMedia) {
+                sPrevMedia = mediaBits;
+                const uint8_t physBits = (uint8_t)(tb710fu_keys_hid_bits(prevStable) | (pwrSwallowed ? 8u : 0u));
+                keys_submit((uint8_t)(physBits | mediaBits));
+            }
         }
 
         /* Flip-cover Hall sensor (TLMM GPIO66: active-low + pull-up, 60 ms debounce) */
@@ -2183,38 +2390,6 @@ void keys_start(void)
     }
     TB710FU_LOG("keys: PON apid=%d PM8550-GPIO6 apid=%d\n", gKeys.pon_apid, gKeys.gpio_apid);
 
-    /* Flip-cover Hall sensor: TLMM GPIO66 (ACTIVE_LOW | PULL_UP) */
-    if (map_region(TB710FU_TLMM_BASE + (uint64_t)TB710FU_GPIO_COVER_HALL * TB710FU_TLMM_GPIO_STRIDE,
-                   TB710FU_TLMM_GPIO_STRIDE, gCoverPin)) {
-        wr32(gCoverPin, 0x0000u, 3u); /* func=0 (GPIO), OE=0 (input), pull-up=3 */
-        const int32_t initClosed = ((rd32(gCoverPin, 0x0004u) & 1u) == 0u) ? 1 : 0;
-        __atomic_store_n(&gCoverClosed, initClosed, __ATOMIC_RELEASE);
-        TB710FU_LOG("cover: GPIO66 mapped (initial=%s)\n", initClosed ? "closed" : "open");
-    }
-
-    /* Rear Flash/Torch LED: PM8550 MVFLASH 4-ch (SID=1, PID=0xEE, channels 1 & 4) */
-    {
-        int fApid = -1;
-        if (tb710fu_spmi_find_apid(&gSpmi, TB710FU_PM8550_FLASH_PPID, &fApid) == 0 && fApid >= 0) {
-            const uint32_t owner = rd32(gSpmiCnfg, TB710FU_SPMI_CNFG_OWNER + 4u * (uint32_t)fApid) & 7u;
-            uint8_t fType = 0u, fSub = 0u;
-            if (owner == TB710FU_SPMI_EE &&
-                tb710fu_spmi_read8(&gSpmi, fApid, 0x04u, &fType) == 0 &&
-                tb710fu_spmi_read8(&gSpmi, fApid, 0x05u, &fSub) == 0 &&
-                fType == 0x18u && fSub == 0x07u) {
-                if (map_region(TB710FU_SPMI_CHNLS_BASE + (uint64_t)fApid * TB710FU_SPMI_CHNLS_STRIDE,
-                               TB710FU_SPMI_CHNLS_STRIDE, gFlashCh)) {
-                    gFlashApid = fApid;
-                    gTorchLock = IOLockAlloc();
-                    TB710FU_LOG("torch: PM8550 MVFLASH 4ch apid=%d ready\n", gFlashApid);
-                }
-            } else {
-                TB710FU_LOG("torch: PM8550 0x1ee skipped (apid=%d owner=%u type=0x%02x sub=0x%02x)\n",
-                            fApid, owner, fType, fSub);
-            }
-        }
-    }
-
     if (!ensure_hid_family()) return;
     if (!gHidResource) gHidResource = wait_for_hid_resource(5000u);
     if (!gHidResource) {
@@ -2275,6 +2450,10 @@ void keys_start(void)
     if (pogo_init(&gPogoState)) {
         auto pogoEntry = [](void *, wait_result_t) {
             bool wasAttached = false;
+            unsigned logBudget = 24u;
+            unsigned rawBudget = 20u;
+            uint32_t lastWake = 0xFFFFFFFFu;
+            unsigned wakeLogBudget = 12u;
             while (!gStop) {
                 if (!__atomic_load_n(&gPogoEnabled, __ATOMIC_ACQUIRE) || !gPogoState.mapped) {
                     IOSleep(100);
@@ -2285,8 +2464,13 @@ void keys_start(void)
                 if (nowAttached && !wasAttached) {
                     wasAttached = true;
                     gPogoState.rxRawLen = 0u;
-                    gPogoState.touchHavePrev = false;
-                    TB710FU_LOG("pogo: keyboard attached (GPIO81=0)\n");
+                    gPogoState.pad = {};
+                    pogo_power_set(&gPogoState, true);
+                    IOSleep(150);
+                    TB710FU_LOG("pogo: keyboard attached (GPIO198=0, GPIO173=1) pwr=%x/%x ios=0x%x wake=%x\n",
+                                rd32(gPogoState.powerEnPin, 0u), rd32(gPogoState.powerEnPin, 4u),
+                                gPogoState.uartReady ? rd32(gPogoState.se7, LAPIS_GENI_IOS) : 0u,
+                                rd32(gPogoState.wakePin, 4u));
                     if (gPogoState.uartReady) {
                         static const uint8_t wakeSeq[4] = {0x7Eu, 0x7Eu, 0x7Eu, 0x7Eu};
                         pogo_uart_write_raw(&gPogoState, wakeSeq, sizeof(wakeSeq));
@@ -2299,23 +2483,62 @@ void keys_start(void)
                             pogo_uart_write_raw(&gPogoState, enc, encLen);
                             ++gPogoState.txFrames;
                         }
+                        IOSleep(50);
+                        uint8_t rstCmd[6] = {0x6Au, 0x04u, 0x33u, 0x02u, 0x01u, 0x05u};
+                        encLen = pogo_ppp_encode(rstCmd, sizeof(rstCmd),
+                                                 (uint8_t)(++gPogoState.txSeq), enc, sizeof(enc));
+                        if (encLen > 0u) {
+                            pogo_uart_write_raw(&gPogoState, enc, encLen);
+                            ++gPogoState.txFrames;
+                        }
+                        if (__atomic_load_n(&gPogoCapsLedWanted, __ATOMIC_ACQUIRE) != 0u) {
+                            __atomic_store_n(&gPogoCapsLedDirty, 1u, __ATOMIC_RELEASE);
+                        }
                     }
                 } else if (!nowAttached && wasAttached) {
                     wasAttached = false;
                     gPogoState.rxRawLen = 0u;
-                    gPogoState.touchHavePrev = false;
+                    gPogoState.pad = {};
+                    __atomic_store_n(&gPogoMediaBits, 0u, __ATOMIC_RELEASE);
                     uint8_t emptyKb[8] = {};
+                    lapisKeyHeld=false;
                     pogo_keyboard_submit(emptyKb);
                     pogo_mouse_submit(0u, 0, 0, 0);
-                    TB710FU_LOG("pogo: keyboard detached (GPIO81=1)\n");
+                    pogo_power_set(&gPogoState, false);
+                    TB710FU_LOG("pogo: keyboard detached (GPIO198=1, GPIO173=0)\n");
                 }
                 if (!nowAttached || !gPogoState.uartReady) {
                     IOSleep(50);
                     continue;
                 }
+                if (__atomic_exchange_n(&gPogoCapsLedDirty, 0u, __ATOMIC_ACQ_REL) != 0u) {
+                    const uint8_t caps = __atomic_load_n(&gPogoCapsLedWanted, __ATOMIC_ACQUIRE) ? 1u : 0u;
+                    uint8_t ledCmd[5] = {0x6Au, 0x03u, 0x27u, 0x01u, caps};
+                    uint8_t enc[32];
+                    const size_t encLen = pogo_ppp_encode(ledCmd, sizeof(ledCmd),
+                                                          (uint8_t)(++gPogoState.txSeq), enc, sizeof(enc));
+                    if (encLen > 0u) {
+                        pogo_uart_write_raw(&gPogoState, enc, encLen);
+                        ++gPogoState.txFrames;
+                        TB710FU_LOG("pogo: caps led=%u\n", caps);
+                    }
+                }
+                const uint32_t curWake = rd32(gPogoState.wakePin, 4u) & 1u;
+                if (curWake != lastWake && wakeLogBudget > 0u) {
+                    lastWake = curWake;
+                    --wakeLogBudget;
+                    TB710FU_LOG("pogo: wake GPIO171=%u ios=0x%x\n", curWake, rd32(gPogoState.se7, LAPIS_GENI_IOS));
+                }
 
                 uint8_t chunk[64];
                 const size_t n = pogo_uart_read_bytes(&gPogoState, chunk, sizeof(chunk));
+                if (n > 0u && rawBudget > 0u) {
+                    --rawBudget;
+                    TB710FU_LOG("pogo: raw rx n=%zu b=%02x %02x %02x %02x %02x %02x\n",
+                                n,
+                                chunk[0], n > 1u ? chunk[1] : 0u, n > 2u ? chunk[2] : 0u,
+                                n > 3u ? chunk[3] : 0u, n > 4u ? chunk[4] : 0u, n > 5u ? chunk[5] : 0u);
+                }
                 for (size_t i = 0u; i < n; ++i) {
                     if (gPogoState.rxRawLen >= sizeof(gPogoState.rxRaw)) {
                         gPogoState.rxRawLen = 0u;
@@ -2327,51 +2550,55 @@ void keys_start(void)
                         if (plen > 0) {
                             ++gPogoState.rxFrames;
                             const uint8_t evt = pay[0];
-                            if (evt == TB710FU_POGO_EVT_KEYPRESS && plen >= 9) {
-                                pogo_keyboard_submit(&pay[1]);
+                            if (logBudget > 0u) {
+                                --logBudget;
+                                TB710FU_LOG("pogo: rx evt=0x%02x len=%d b=%02x %02x %02x %02x %02x\n",
+                                            evt, plen,
+                                            plen > 1 ? pay[1] : 0u,
+                                            plen > 2 ? pay[2] : 0u,
+                                            plen > 3 ? pay[3] : 0u,
+                                            plen > 4 ? pay[4] : 0u,
+                                            plen > 5 ? pay[5] : 0u);
+                            }
+                            if (evt == TB710FU_POGO_EVT_KEYPRESS && plen >= 10) {
+                                lapisKeyHeld = pay[2]!=0;
+                                for (int k=4; k<10; ++k) lapisKeyHeld |= pay[k]!=0;
+                                if (lapisKeyHeld && gPogoState.pad.count) gPogoState.pad.blocked=true;
+                                pogo_keyboard_submit(&pay[2]);
+                            } else if (evt == TB710FU_POGO_EVT_MMKEY && plen >= 4) {
+                                const uint16_t c0 = (uint16_t)pay[2] | ((uint16_t)pay[3] << 8);
+                                const uint16_t c1 = (plen >= 6) ? ((uint16_t)pay[4] | ((uint16_t)pay[5] << 8)) : 0u;
+                                uint32_t mbits = 0u;
+                                const uint16_t codes[2] = {c0, c1};
+                                for (unsigned ci = 0u; ci < 2u; ++ci) {
+                                    if (codes[ci] == 0x00E9u) mbits |= 0x02u;      /* Volume Up */
+                                    else if (codes[ci] == 0x00EAu) mbits |= 0x04u; /* Volume Down */
+                                    else if (codes[ci] == 0x00E2u) mbits |= 0x10u; /* Mute */
+                                    else if (codes[ci] == 0x006Fu) mbits |= 0x20u; /* Brightness Up */
+                                    else if (codes[ci] == 0x0070u) mbits |= 0x40u; /* Brightness Down */
+                                }
+                                __atomic_store_n(&gPogoMediaBits, mbits, __ATOMIC_RELEASE);
+                                TB710FU_LOG("pogo: mmkey c0=0x%04x c1=0x%04x bits=0x%x\n", c0, c1, mbits);
                             } else if (evt == TB710FU_POGO_EVT_TOUCH && plen >= 3) {
-                                const uint8_t buttons = pay[2] & 0x03u;
-                                const int fingers = (pay[1] > 1u) ? ((int)(pay[1] - 1u) / 5) : 0;
-                                int8_t dx = 0, dy = 0, wheel = 0;
-                                int activeFingers = 0;
-                                int32_t f0x = 0, f0y = 0;
-                                bool f0Down = false;
-                                for (int f = 0; f < fingers && (3 + 5 * f + 4) < plen; ++f) {
-                                    const size_t off = 3u + 5u * (size_t)f;
-                                    const bool down = (pay[off] & 0x01u) != 0u;
-                                    const int32_t fx = (int32_t)(pay[off + 1u] | (pay[off + 2u] << 8));
-                                    const int32_t fy = (int32_t)(pay[off + 3u] | (pay[off + 4u] << 8));
-                                    if (down) {
-                                        if (activeFingers == 0) {
-                                            f0Down = true;
-                                            f0x = fx;
-                                            f0y = fy;
-                                        }
-                                        ++activeFingers;
-                                    }
+                                auto &p = gPogoState.pad;
+                                const int prev = p.count;
+                                if (lapisKeyHeld) p.blocked=true;
+                                const PadReport r = lapis_pad(p, pay, plen);
+                                if (r.arrow && !lapisKeyHeld) {
+                                    uint8_t chord[8]={1,0,r.arrow};
+                                    pogo_keyboard_submit(chord);
+                                    chord[0]=chord[2]=0;
+                                    pogo_keyboard_submit(chord);
+                                    TB710FU_LOG("E179 gesture: ctrl arrow=%x\n",r.arrow);
                                 }
-                                if (f0Down && gPogoState.touchHavePrev) {
-                                    int32_t rx = (f0x - gPogoState.touchPrevX) / 2;
-                                    int32_t ry = (f0y - gPogoState.touchPrevY) / 2;
-                                    if (rx > 127) rx = 127;
-                                    if (rx < -127) rx = -127;
-                                    if (ry > 127) ry = 127;
-                                    if (ry < -127) ry = -127;
-                                    if (activeFingers >= 2) {
-                                        wheel = (int8_t)(-ry / 2);
-                                    } else {
-                                        dx = (int8_t)rx;
-                                        dy = (int8_t)ry;
-                                    }
-                                }
-                                gPogoState.touchHavePrev = f0Down;
-                                if (f0Down) {
-                                    gPogoState.touchPrevX = f0x;
-                                    gPogoState.touchPrevY = f0y;
-                                }
-                                if (buttons != gPogoState.prevTouchButtons || dx != 0 || dy != 0 || wheel != 0) {
-                                    gPogoState.prevTouchButtons = buttons;
-                                    pogo_mouse_submit(buttons, dx, dy, wheel);
+                                static unsigned frames, wheels, rejected;
+                                ++frames;
+                                if (r.wheel) ++wheels;
+                                if (r.send && !pogo_mouse_submit(p.buttons,r.dx,r.dy,r.wheel)) ++rejected;
+                                if (prev != p.count || (frames & 63u)==1u || (r.wheel && wheels<=4)) {
+                                    TB710FU_LOG("E179 pad: len=%d declared=%u flags=%x/%x n=%d sum=%d,%d wheel=%d attempts=%u rejected=%u\n",
+                                       plen,pay[1],plen>3?pay[3]:0,plen>8?pay[8]:0,p.count,p.x,p.y,
+                                       (int)r.wheel,wheels,rejected);
                                 }
                             }
                             gPogoState.rxRawLen = 0u;
@@ -2683,8 +2910,19 @@ extern "C" void tb710fu_input_report(void)
  * progress bar with the root volume never mounted (pl97b, keys=1).
  * Tb710fuEthernet.cpp has always worked this way for the same reason:
  * tb710fu_ethernet_probe() only spawns ethernetWorker(). */
+extern "C" volatile uint32_t native_ufs_blocks_published __attribute__((weak_import));
+
 void input_worker(void *, wait_result_t)
 {
+    /* Wait for NativeUfs to finish publishing root windows (OS, SystemOS, App)
+     * before probing QUP1/SPMI/IOKit, avoiding root-discovery contention. */
+    if (&native_ufs_blocks_published) {
+        for (unsigned w = 0u; w < 150u && !gStop; ++w) {
+            if (__atomic_load_n(&native_ufs_blocks_published, __ATOMIC_ACQUIRE) >= 3u)
+                break;
+            IOSleep(200);
+        }
+    }
     /* Brief settle so IOKit root/resources initialize before probing QUP1/SPMI/I2C. */
     IOSleep(500);
 

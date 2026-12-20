@@ -1,10 +1,8 @@
 /* SPDX-License-Identifier: BSD-2-Clause-Patent */
-/* Every board address, bus number, GPIO, interrupt and regulator in this subsystem, with its exact provenance.
+/* Every board address, bus number, GPIO, interrupt and regulator in this subsystem, with its provenance.
  *
- * The addresses and board wiring come ONLY from the TB710FU kernel sources:
- *   .local/input-sources/sm8650-lenovo-tb710fu.dts   (board: wcn7850-pmu, &pcie0, &pcieport0/wifi@0, pinmux)
- *   .local/input-sources/sm8650.dtsi                 (SoC: pcie@1c00000, phy@1c06000, gcc, tcsr, tlmm, smmu, its)
- * Nothing is taken from SM8550/sheng addresses: each value below names the node it was read from.
+ * TB520FU's exported DT confirms the PCIe0 register windows, ranges, GPIO16 WLAN_EN, GPIO94
+ * PERST#, GPIO95 CLKREQ#, and GPIO96 WAKE; SoC-level offsets match SM8650 pcie@1c00000.
  *
  * Register *fields* (not addresses) that the DTS cannot express are from the pinned upstream Linux sources, all
  * GPL-2.0-only/BSD-3-Clause-Clear and used here only as field documentation (no code copied):
@@ -81,10 +79,10 @@
 #define TB710FU_WIFI_TLMM_STRIDE      0x1000u
 #define TB710FU_WIFI_TLMM_IO_OFFSET   0x4u                  /* 2 = driven high, 0 = driven low */
 
-/* PMIC rails the board wires to the module (documented, not voted from here: RPMh owns them):
- *   wcn7850-pmu: vdd=vreg_s4i_0p3, vddio=vreg_l15b_1p8, vddio1p2=vreg_l3c_1p2, vddaon=vreg_s2c_0p5,
- *                vdddig=vreg_s3c_0p9, vddrfa1p2=vreg_s1c_1p2, vddrfa1p8=vreg_s6c_1p8,
- *                clocks = <&rpmhcc RPMH_RF_CLK1>
+/* PMIC rails the board wires to the module, enabled by Tb710fuWcnPmu before WLAN_EN:
+ *   cnss-kiwi: vdd-wlan=smpi4 940 mV, vdd-wlan-aon=smpc2 976 mV, vdd-wlan-io=ldob15 1800 mV,
+ *              vdd-wlan-io12=ldoc3 1200 mV, vdd-wlan-dig=smpc3 916 mV,
+ *              vdd-wlan-rfa2=smpc1 1316 mV, vdd-wlan-rfa1=smpc6 1856 mV
  *   wifi@0:      vddrfacmn=vreg_pmu_rfa_cmn, vddaon=vreg_pmu_aon_0p59, vddwlcx=vreg_pmu_wlcx_0p8,
  *                vddwlmx=vreg_pmu_wlmx_0p85, vddrfa0p8=vreg_pmu_rfa_0p8, vddrfa1p2=vreg_pmu_rfa_1p2,
  *                vddrfa1p8=vreg_pmu_rfa_1p8, vddpcie0p9=vreg_pmu_pcie_0p9, vddpcie1p8=vreg_pmu_pcie_1p8
@@ -276,6 +274,7 @@
 #define TB710FU_WIFI_FW_AMSS_MAX      (16u << 20)
 #define TB710FU_WIFI_FW_M3_MAX        (4u << 20)
 #define TB710FU_WIFI_FW_BOARD_MAX     (8u << 20)
+#define TB710FU_WIFI_FW_BOARD_VENDOR_NAME "bdwlan_lapis.elf"
 #define TB710FU_WIFI_FW_SEGMENT       (512u << 10) /* BHI SBL = first 512 KiB, BHIe segments of the same size */
 #define TB710FU_WIFI_FW_MAX_SEGMENTS  32u
 

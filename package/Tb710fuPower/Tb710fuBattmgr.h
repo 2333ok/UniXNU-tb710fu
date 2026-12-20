@@ -88,6 +88,7 @@ typedef struct {
     int adapter_mv, adapter_ma, adapter_watts;
     int usb_limit_ua, usb_max_ua, source_watts, pd_verified, input_suspended; /* -1 unavailable */
     int ctrl_limit_ua;            /* BATT_CHG_CTRL_LIM, the charger's charge current limit, 0 unknown */
+    int raw_status, raw_charge_type, raw_usb_type; /* raw firmware enum values, -1 unavailable */
 } Tb710fuBatterySnapshot;
 
 enum {BmIgnored = 0, BmAnswer = 1, BmCycleDone = 2, BmNotified = 3, BmEnabled = 4};

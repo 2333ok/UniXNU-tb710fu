@@ -116,12 +116,20 @@ int main(void)
          * Match by value instead of decoding the TCS command layout, which the RPMH helper
          * owns. */
         if (writes[i].value == TB_WCN_REG_MODE_HPM) saw_mode = 1;
-        if (writes[i].value == 300u) saw_level = 1;
+        if (writes[i].value == 940u) saw_level = 1;
         if (writes[i].value == 1u) saw_enable = 1;
     }
     check(saw_mode, "mode 7 written");
-    check(saw_level, "smpi4 300 mV written");
+    check(saw_level, "smpi4 940 mV written");
     check(saw_enable, "enable bit written");
+
+    n = tb_wcn_rail_writes(&state, 3u, &layout, 2u, writes, 32u);
+    check(n > 0u, "encoder emits writes for smpc2");
+    int saw_aon = 0;
+    for (unsigned i = 0; i < n; ++i) {
+        if (writes[i].value == 976u) saw_aon = 1;
+    }
+    check(saw_aon, "smpc2 976 mV written");
 
     /* 3. A database missing a rail reports it and refuses to encode it. */
     static const struct fake_entry partial[] = {
@@ -202,19 +210,27 @@ def main() -> int:
     # deliberate edit here as well. The cmd-db id is 8 bytes, NUL padded - "smp4i" vs "smpi4" is
     # exactly the mistake this catches.
     expected_names = ['smpi4', 'ldob15', 'ldoc3', 'smpc2', 'smpc3', 'smpc1', 'smpc6']
+    expected_mv = [940, 1800, 1200, 976, 916, 1316, 1856]
     header = (PACKAGE / 'Tb710fuWcnPmu.h').read_text()
     table = header.split('tb_wcn_rails[] = {', 1)
     if len(table) != 2:
         print('FAIL: could not locate tb_wcn_rails[] in Tb710fuWcnPmu.h')
         return 1
     body = table[1].split('};', 1)[0]
-    names = re.findall(r'\{"(\w+)",', body)
+    rows = re.findall(r'\{"(\w+)",\s*"[^"]+",\s*(\d+)\}', body)
+    names = [name for name, _ in rows]
+    millivolts = [int(value) for _, value in rows]
     if names != expected_names:
         print('FAIL: rail resource names changed')
         print(f'  table:    {names}')
         print(f'  expected: {expected_names}')
         print('  These are qcom,resource-name values from the device DT; a wrong spelling is a '
               'silent MISSING at runtime.')
+        return 1
+    if millivolts != expected_mv:
+        print('FAIL: rail millivolts do not match the TB520FU cnss-kiwi supplies')
+        print(f'  table:    {millivolts}')
+        print(f'  expected: {expected_mv}')
         return 1
 
     compiler = find_compiler(args.cc)

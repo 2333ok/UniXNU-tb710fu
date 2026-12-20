@@ -380,10 +380,10 @@ uint32_t gBlSleeps = 0u;
 uint32_t gBlWakes = 0u;
 uint32_t gBlSets = 0u;
 bool gBlPanelLevelUncertain = false;
-thread_call_t gBlNativeCall = nullptr;
+[[maybe_unused]] thread_call_t gBlNativeCall = nullptr;
 // Low word is the requested level. The high word distinguishes submissions
 // that return to the same level while a previous attempt is still running.
-uint64_t gBlNativeRequest = 0u;
+[[maybe_unused]] uint64_t gBlNativeRequest = 0u;
 uint32_t gBlNativeSets = 0u;
 int gBlLastResult = 0;
 uint32_t gBlVoteBefore = 0u;
@@ -728,7 +728,7 @@ int set_panel_level_locked(uint32_t level)
     return 0;
 }
 
-void apply_native_brightness(thread_call_param_t, thread_call_param_t)
+[[maybe_unused]] void apply_native_brightness(thread_call_param_t, thread_call_param_t)
 {
     IOLock *lock = ensure_bl_lock();
     if (!lock) return;
@@ -751,6 +751,257 @@ void apply_native_brightness(thread_call_param_t, thread_call_param_t)
 }
 
 } /* namespace */
+
+// Dual KTZ8866 (I2C 0x11 on QUP1 SE6 GPIO56/57 + SE7 GPIO60/61) backlight power & 11-bit DAC control,
+// plus shared mutex-protected 16-bit bit-bang I2C helpers for the 6 AW88461 SmartPAs on the same two buses.
+// Keep panel bias and hardware enable pins untouched.
+#ifndef TB710FU_SY7758_MAX_LEVEL
+#define TB710FU_SY7758_MAX_LEVEL 4080u
+#endif
+
+static constexpr uint32_t kLapisKtzMinLevel = 16u;
+static constexpr uint32_t kLapisKtzMaxLevel = 2047u;
+static constexpr uint32_t kLapisKtzDefaultLevel = 586u;
+
+static volatile uint32_t gLapisKtzCurrent = kLapisKtzDefaultLevel;
+static volatile uint32_t gLapisKtzWanted = 0u;
+
+#ifndef LAPIS_KTZ_HOST_TEST
+struct LapisQup1LockGuard {
+    IOLock *lock;
+    LapisQup1LockGuard() : lock(ensure_bl_lock()) { if (lock) IOLockLock(lock); }
+    ~LapisQup1LockGuard() { if (lock) IOLockUnlock(lock); }
+};
+#else
+struct LapisQup1LockGuard { ~LapisQup1LockGuard() {} };
+#endif
+
+static inline uint32_t lapis_ktz_clamp(uint32_t level)
+{
+    if (level < kLapisKtzMinLevel) return kLapisKtzMinLevel;
+    if (level > kLapisKtzMaxLevel) return kLapisKtzMaxLevel;
+    return level;
+}
+
+static inline uint32_t lapis_ktz_from_percent(unsigned percent)
+{
+    if (percent <= 1u) return kLapisKtzMinLevel;
+    if (percent >= 100u) return kLapisKtzMaxLevel;
+    const uint32_t span = kLapisKtzMaxLevel - kLapisKtzMinLevel;
+    return kLapisKtzMinLevel + ((percent - 1u) * span + 49u) / 99u;
+}
+
+static inline unsigned lapis_ktz_to_percent(uint32_t level)
+{
+    const uint32_t clamped = lapis_ktz_clamp(level);
+    const uint32_t span = kLapisKtzMaxLevel - kLapisKtzMinLevel;
+    return (unsigned)(1u + ((clamped - kLapisKtzMinLevel) * 99u + span / 2u) / span);
+}
+
+static inline uint32_t lapis_ktz_from_sy_level(uint32_t syLevel)
+{
+    if (syLevel == 0u) return 0u;
+    if (syLevel >= TB710FU_SY7758_MAX_LEVEL) return kLapisKtzMaxLevel;
+    const uint32_t scaled = (syLevel * kLapisKtzMaxLevel + (TB710FU_SY7758_MAX_LEVEL / 2u)) /
+                            TB710FU_SY7758_MAX_LEVEL;
+    return lapis_ktz_clamp(scaled);
+}
+
+static bool lapisBbXfer16(I2cBus &b, uint8_t addr7, uint8_t reg, uint16_t &val, bool write)
+{
+    const uint8_t wrAddr = (uint8_t)(addr7 << 1);
+    const uint8_t rdAddr = (uint8_t)((addr7 << 1) | 1u);
+    if (!bb_start(b)) return false;
+    if (!bb_write_byte(b, wrAddr) || !bb_write_byte(b, reg)) {
+        bb_stop(b);
+        return false;
+    }
+    if (write) {
+        const bool ok = bb_write_byte(b, (uint8_t)(val >> 8)) &&
+                        bb_write_byte(b, (uint8_t)(val & 0xFFu));
+        bb_stop(b);
+        return ok;
+    }
+    uint8_t hi = 0, lo = 0;
+    if (!bb_start(b) || !bb_write_byte(b, rdAddr) ||
+        !bb_read_byte(b, hi, true) || !bb_read_byte(b, lo, false)) {
+        bb_stop(b);
+        return false;
+    }
+    bb_stop(b);
+    val = (uint16_t)(((uint16_t)hi << 8) | lo);
+    return true;
+}
+
+extern "C" int lapis_qup1_i2c_write16(unsigned busIdx, uint8_t addr7, uint8_t reg, uint16_t val)
+{
+    if (busIdx > 1u) return -1;
+    LapisQup1LockGuard guard;
+    I2cBus bus{};
+    uint32_t cfg[2];
+    if (!bb_prepare(bus, busIdx ? 0x0f13c000ull : 0x0f138000ull, cfg)) return -1;
+    uint16_t v = val;
+    const bool ok = lapisBbXfer16(bus, addr7, reg, v, true);
+    bb_release(bus);
+    return ok ? 0 : -1;
+}
+
+extern "C" int lapis_qup1_i2c_read16(unsigned busIdx, uint8_t addr7, uint8_t reg, uint16_t *outVal)
+{
+    if (busIdx > 1u || !outVal) return -1;
+    LapisQup1LockGuard guard;
+    I2cBus bus{};
+    uint32_t cfg[2];
+    if (!bb_prepare(bus, busIdx ? 0x0f13c000ull : 0x0f138000ull, cfg)) return -1;
+    uint16_t v = 0;
+    const bool ok = lapisBbXfer16(bus, addr7, reg, v, false);
+    bb_release(bus);
+    if (!ok) return -1;
+    *outVal = v;
+    return 0;
+}
+
+static bool lapisKtz(unsigned chip, bool probe, bool off, uint32_t *outLevel = nullptr)
+{
+    LapisQup1LockGuard guard;
+    I2cBus bus{};
+    uint32_t cfg[2];
+    if (!bb_prepare(bus, chip ? 0x0f13c000ull : 0x0f138000ull, cfg)) {
+        BL_LOG("KTZ%u pin map failed\n", chip);
+        return false;
+    }
+    uint8_t lo = 0, hi = 0, en = 0, target = off ? 0u : 0x7fu;
+    bool ok = bb_xfer(bus, 0x11, 8, en, false);
+    if (probe) {
+        ok = ok && bb_xfer(bus, 0x11, 4, lo, false) && bb_xfer(bus, 0x11, 5, hi, false);
+    } else if (ok && en != target) {
+        ok = bb_xfer(bus, 0x11, 8, target, true) && bb_xfer(bus, 0x11, 8, en, false);
+    }
+    bb_release(bus);
+    const uint32_t lvl = ((uint32_t)hi << 3) | ((uint32_t)lo & 7u);
+    if (probe) {
+        if (outLevel) *outLevel = lvl;
+        BL_LOG("KTZ%u probe ok=%u enable=%x brightness=%u mux=%x/%x\n",
+               chip, ok, en, lvl, cfg[0], cfg[1]);
+    } else {
+        BL_LOG("KTZ%u target=%x read=%x ok=%u\n", chip, target, en, ok);
+    }
+    return ok && en == target;
+}
+
+static bool lapisKtzSetLevel(unsigned chip, uint32_t level)
+{
+    LapisQup1LockGuard guard;
+    I2cBus bus{};
+    uint32_t cfg[2];
+    if (!bb_prepare(bus, chip ? 0x0f13c000ull : 0x0f138000ull, cfg)) {
+        BL_LOG("KTZ%u pin map failed\n", chip);
+        return false;
+    }
+    const uint32_t clamped = lapis_ktz_clamp(level);
+    uint8_t lo = (uint8_t)(clamped & 7u);
+    uint8_t hi = (uint8_t)((clamped >> 3) & 0xFFu);
+    uint8_t rlo = 0, rhi = 0;
+    bool ok = bb_xfer(bus, 0x11, 4, lo, true) &&
+              bb_xfer(bus, 0x11, 5, hi, true) &&
+              bb_xfer(bus, 0x11, 4, rlo, false) &&
+              bb_xfer(bus, 0x11, 5, rhi, false);
+    bb_release(bus);
+    return ok && ((rlo & 7u) == lo) && (rhi == hi);
+}
+
+extern "C" int lapis_ktz_panel_get(int *percent)
+{
+    if (!percent) return 22; /* EINVAL */
+    const uint32_t wanted = __atomic_load_n(&gLapisKtzWanted, __ATOMIC_ACQUIRE);
+    const uint32_t cur = __atomic_load_n(&gLapisKtzCurrent, __ATOMIC_ACQUIRE);
+    *percent = (int)lapis_ktz_to_percent(wanted ? wanted : cur);
+    return 0;
+}
+
+extern "C" int lapis_ktz_panel_set(int percent)
+{
+    if (percent < 1 || percent > 100) return 22; /* EINVAL */
+    const uint32_t level = lapis_ktz_from_percent((unsigned)percent);
+    __atomic_store_n(&gLapisKtzWanted, level, __ATOMIC_RELEASE);
+    return 0;
+}
+
+extern "C" bool lapis_ktz_start_native(int *percent)
+{
+    if (percent) {
+        const uint32_t cur = __atomic_load_n(&gLapisKtzCurrent, __ATOMIC_ACQUIRE);
+        *percent = (int)lapis_ktz_to_percent(cur);
+    }
+    return true;
+}
+
+extern "C" void lapis_ktz_submit_sy_level(uint32_t syLevel)
+{
+    const uint32_t level = lapis_ktz_from_sy_level(syLevel);
+    if (!level) return;
+    __atomic_store_n(&gLapisKtzWanted, level, __ATOMIC_RELEASE);
+}
+
+extern "C" void lapis_ktz_sync(bool blank)
+{
+    static bool probed, ready, dark, restore;
+    static uint32_t applied = kLapisKtzDefaultLevel;
+    static uint32_t failedWanted = 0u;
+    if (!probed) {
+        uint32_t lvl0 = kLapisKtzDefaultLevel;
+        uint32_t lvl1 = kLapisKtzDefaultLevel;
+        bool left = lapisKtz(0, true, false, &lvl0);
+        bool right = lapisKtz(1, true, false, &lvl1);
+        ready = left && right;
+        if (ready) {
+            applied = lapis_ktz_clamp(lvl0);
+            __atomic_store_n(&gLapisKtzCurrent, applied, __ATOMIC_RELEASE);
+        }
+        probed = true;
+    }
+    if (ready && blank && !dark) {
+        if (lapisKtz(0, false, true) && lapisKtz(1, false, true)) {
+            dark = true;
+            return;
+        }
+        ready = false;
+        restore = true;
+    }
+    if (restore || (dark && !blank)) {
+        for (unsigned i = 0; i < 3; ++i) {
+            bool left = lapisKtz(0, false, false);
+            bool right = lapisKtz(1, false, false);
+            if (left && right) {
+                dark = restore = false;
+                return;
+            }
+            IODelay(500);
+        }
+        ready = dark = restore = false;
+        BL_LOG("KTZ restore failed\n");
+        return;
+    }
+    if (ready && !dark && !blank) {
+        const uint32_t wanted = __atomic_load_n(&gLapisKtzWanted, __ATOMIC_ACQUIRE);
+        if (wanted != 0u && wanted != applied && wanted != failedWanted) {
+            const uint32_t target = lapis_ktz_clamp(wanted);
+            const bool ok0 = lapisKtzSetLevel(0, target);
+            const bool ok1 = lapisKtzSetLevel(1, target);
+            BL_LOG("KTZ brightness=%u (lo=%u hi=%u) ok=%u/%u\n",
+                   target, target & 7u, (target >> 3) & 0xFFu, ok0 ? 1u : 0u, ok1 ? 1u : 0u);
+            if (ok0 && ok1) {
+                applied = target;
+                failedWanted = 0u;
+                __atomic_store_n(&gLapisKtzCurrent, applied, __ATOMIC_RELEASE);
+            } else {
+                (void)lapisKtzSetLevel(0, applied);
+                (void)lapisKtzSetLevel(1, applied);
+                failedWanted = wanted;
+            }
+        }
+    }
+}
 
 extern "C" void tb710fu_backlight_init(void)
 {
@@ -857,20 +1108,7 @@ extern "C" int tb710fu_backlight_set_level(uint32_t level)
 
 extern "C" int tb710fu_backlight_panel_get(int *percent)
 {
-    IOLock *lock = ensure_bl_lock();
-    if (!lock) return ENOMEM;
-    IOLockLock(lock);
-    int error = 0;
-    if (!panel_level_supported()) {
-        error = ENXIO;
-    } else if ((!tb710fu_backlight_is_off() && gBlPanelLevelUncertain) ||
-               gEngines[0].savedLevel != gEngines[1].savedLevel) {
-        error = EIO;
-    } else {
-        *percent = (int)tb710fu_backlight_percent_for_level(gEngines[0].savedLevel);
-    }
-    IOLockUnlock(lock);
-    return error;
+    return lapis_ktz_panel_get(percent);
 }
 
 extern "C" int tb710fu_backlight_panel_set(int percent)
@@ -879,15 +1117,7 @@ extern "C" int tb710fu_backlight_panel_set(int percent)
     if (IOUserClient::clientHasPrivilege(current_task(), kIOClientPrivilegeConsoleUser) != kIOReturnSuccess &&
         IOUserClient::clientHasPrivilege(current_task(), kIOClientPrivilegeAdministrator) != kIOReturnSuccess)
         return EPERM;
-
-    IOLock *lock = ensure_bl_lock();
-    if (!lock) return ENOMEM;
-    IOLockLock(lock);
-    const uint32_t level = tb710fu_backlight_level_for_percent((unsigned)percent);
-    const int error = set_panel_level_locked(level);
-    if (error == 0) record_manual_trim_locked(level);
-    IOLockUnlock(lock);
-    return error;
+    return lapis_ktz_panel_set(percent);
 }
 
 extern "C" void tb710fu_backlight_auto_enable(int enabled)
@@ -993,37 +1223,14 @@ extern "C" void tb710fu_backlight_auto_get_info(uint32_t *out_mlux, int32_t *out
 
 extern "C" bool tb710fu_backlight_start_native(int *percent)
 {
-    int mode = 1;
-    PE_parse_boot_argn("tb710fu-backlight", &mode, sizeof(mode));
-    if (mode < 2 || tb710fu_backlight_panel_get(percent) != 0) return false;
-    IOLockLock(gBlLock);
-    if (!__atomic_load_n(&gBlNativeCall, __ATOMIC_ACQUIRE)) {
-        const auto call = thread_call_allocate_with_options(apply_native_brightness, nullptr,
-            THREAD_CALL_PRIORITY_KERNEL, THREAD_CALL_OPTIONS_ONCE);
-        __atomic_store_n(&gBlNativeCall, call, __ATOMIC_RELEASE);
-    }
-    const bool ready = gBlNativeCall != nullptr;
-    IOLockUnlock(gBlLock);
-    return ready;
+    return lapis_ktz_start_native(percent);
 }
 
 extern "C" void tb710fu_backlight_submit_native(uint64_t bits)
 {
-    const auto call = __atomic_load_n(&gBlNativeCall, __ATOMIC_ACQUIRE);
-    if (!call) return;
-    const uint32_t level = tb710fu_backlight_level_for_swap_nits(bits);
-    if (!level) return;
-    uint64_t previous = __atomic_load_n(&gBlNativeRequest, __ATOMIC_RELAXED);
-    do {
-        if (static_cast<uint32_t>(previous) == level) return;
-        const uint32_t sequence = static_cast<uint32_t>(previous >> 32) + 1u;
-        const uint64_t next = (uint64_t(sequence) << 32) | level;
-        if (__atomic_compare_exchange_n(&gBlNativeRequest, &previous, next, true,
-                                        __ATOMIC_RELEASE, __ATOMIC_RELAXED)) {
-            thread_call_enter(call);
-            return;
-        }
-    } while (true);
+    const uint32_t syLevel = tb710fu_backlight_level_for_swap_nits(bits);
+    if (!syLevel) return;
+    lapis_ktz_submit_sy_level(syLevel);
 }
 
 extern "C" void tb710fu_backlight_report(void)
