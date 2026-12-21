@@ -1,8 +1,9 @@
 # TB520FU 变更记录
 
-## 音频候选版 · 扬声器音量与静音
+## RELEASE04 之后 · 扬声器音量与静音
 
 - 移植 [b5a798d](https://github.com/limingerf/UniXNU-tb710fu/commit/b5a798de9201145850babac5eb0d6c1187588234)。CoreAudio 成对保存扬声器音量和静音状态，播放前恢复。首次使用或记录无效时音量为零并静音。
+- 旧 HAL 重启后从 81% 回到 85%。新版在两次临时启动后分别保留 28% 未静音和 36% 静音。静音时无声，解除静音后保持 36%，提示音清晰、无爆音。
 - 本地构建同时生成签名 HAL 和配套信任缓存。详见 [构建说明](BUILD.md#扬声器-hal-与信任缓存)。
 
 ## RELEASE04 之后 · RootPolicies 与 dyld

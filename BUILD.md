@@ -1,6 +1,6 @@
 # TB520FU RELEASE04 本地构建
 
-主分支 `tb520fu` 已包含下方 Terminal 修复。复现 RELEASE04 使用标签 `v0.4-release04`。上一版为 `v0.3-release03`，RELEASE01 回退点为 `c98e45fb`。实测结果见 [CHANGELOG.md](CHANGELOG.md)。
+主分支 `tb520fu` 已包含 Terminal、RootPolicies、dyld 和扬声器状态持久化修复。复现 RELEASE04 使用标签 `v0.4-release04`。上一版为 `v0.3-release03`，RELEASE01 回退点为 `c98e45fb`。实测结果见 [CHANGELOG.md](CHANGELOG.md)。
 
 本机发布文件为 `out/RELEASE04/tb520fu-xnu-release04.img`，直接取自 `20b613b` 的常规临时启动镜像。发布标签与该提交的构建源码一致。打包脚本沿用 `images/tb520fu-xnu-release01.img` 文件名。诊断镜像单独构建，不放入发布目录。
 
@@ -58,18 +58,20 @@ JOBS=12 ./release/release01/build.sh "$deps"
 - `.work/UniXNU/out/feeds/` 的固定版本依赖及已编译的 Mu BaseTools，`.work/UniXNU/out/ipsw/26C5035r/kernelcache.decompressed`。
 - `.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/.cache/` 下的 `linux/{Libc,llvm-project}`、`sources/`（含 Ath12k 依赖和 Apple 头文件清单）及 `xnu-work/EXTERNAL_HEADERS/TrustCache/*.h`。头文件按上游清单校验。
 - `.work/linux-tools`、`.work/otg-binaries-cache` 和 `.work/lapis/sim`。
-- `.work/lapis/release01/` 下的 `base-payload.fat`、`lapis_8g9.adt`、`power-wifi.addon`、`tc-audio.bin`、`data192.dbr`。信任缓存匹配现有 Data 卷上的 HAL。
+- `.work/lapis/release01/` 下的 `base-payload.fat`、`lapis_8g9.adt`、`power-wifi.addon`、`tc-audio.bin`、`data192.dbr`。基础信任缓存匹配 RELEASE04 的 HAL。
 - 发布项目根目录 `device-dump/boot-chain/` 下的原厂 `boot_b.img`、`vendor_boot_b.img` 和 `pineapplep-v2.dtb`。
 
 ## 扬声器 HAL 与信任缓存
 
-音频候选版使用当前分支的 HEAD 构建。执行上面的构建命令时选用 `feat/audio-volume-persist` 分支。Linux 构建复用 NativeMetal 的 SDK、ld64 和 rcodesign，输出目录下有三份配套文件。
+复现音频实测版本使用 `27377cb`，构建当前版本使用本地 `tb520fu`。Linux 构建复用 NativeMetal 的 SDK、ld64 和 rcodesign，输出目录下有三份配套文件。
 
 - `audio/Tb710fuAudio.driver/` 是签名后的 arm64e 插件。保留整个目录，包括 Info.plist 和 CodeResources。
 - `audio/trust.json` 记录本次 HAL 的 CDHash。
 - `images/tc-audio.bin` 写入 FAT 的 `EFI/UniXNU/Payloads/kernel.macho.trustcache`。构建替换 GPU 条目，加入新 HAL 并保留 Data 上的旧 HAL，重排 owner 模块并更新后续模块偏移。
 
-HAL 独立安装在 Data 卷的 `/Library/Audio/Plug-Ins/HAL/Tb710fuAudio.driver`。仅临时启动不会替换 HAL。后续实机验证需配套使用同次构建的镜像和插件，先备份原目录，回到旧镜像前恢复旧插件。仅旧版信任缓存无法加载新插件。
+HAL 独立安装在 Data 卷的 `/Library/Audio/Plug-Ins/HAL/Tb710fuAudio.driver`。仅临时启动不会替换 HAL。安装前备份原目录，配套使用同次构建的镜像和插件。回到仅信任旧 HAL 的镜像前恢复原插件。
+
+实测版本的 HAL CDHash 为 `cf6ab9329c18709f20461f3dc28c970b9da1fab2`。核对时以当前构建的 `audio/trust.json` 为准。用 `codesign --verify --strict` 检查插件目录，并将 `codesign -dv --verbose=4` 的 CDHash 与记录比对。重启后先读取音量和静音，再进行播放测试。
 
 Linux 音频驱动与回调检查使用 `python3 scripts/check-tb710fu-audio-host.py` 和 `python3 scripts/check-tb710fu-mic-host.py`。macOS 上可执行以下存储测试，模拟 CoreAudio 主机和 IOKit 调用，无需播放声音。
 
