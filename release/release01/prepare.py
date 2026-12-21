@@ -50,6 +50,7 @@ def prepare(deps, dest):
     checkout(inputs / 'UniXNU', unixnu, pins['unixnu']['commit'])
     submodules(inputs / 'UniXNU', unixnu)
     git(unixnu, 'apply', patches / 'unixnu-boot.patch', patches / 'unixnu-xnu.patch')
+    git(unixnu, 'apply', patches / 'unixnu-swapin.patch')
     git(unixnu, 'apply', '--directory=scripts/linux', board / 'tools/linux/tb520fu/cc-kext.patch')
     git(unixnu / 'drivers/DarwinBoot', 'apply', patches / 'DarwinBoot.patch')
     checkout(inputs / 'Adreno740', work / 'Adreno740', 'fabdf173f4de125f4e5d09c961539658694e95f6')
