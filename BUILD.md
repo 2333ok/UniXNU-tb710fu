@@ -1,6 +1,6 @@
 # TB520FU RELEASE04 本地构建
 
-本地稳定分支为 `tb520fu`，本版标签为 `v0.4-release04`。上一版为 `v0.3-release03`，RELEASE01 回退点为 `c98e45fb`。实测结果见 [CHANGELOG.md](CHANGELOG.md)。
+主分支 `tb520fu` 已包含下方 Terminal 修复。复现 RELEASE04 使用标签 `v0.4-release04`。上一版为 `v0.3-release03`，RELEASE01 回退点为 `c98e45fb`。实测结果见 [CHANGELOG.md](CHANGELOG.md)。
 
 本机发布文件为 `out/RELEASE04/tb520fu-xnu-release04.img`，直接取自 `20b613b` 的常规临时启动镜像。发布标签与该提交的构建源码一致。打包脚本沿用 `images/tb520fu-xnu-release01.img` 文件名。诊断镜像单独构建，不放入发布目录。
 
@@ -115,7 +115,7 @@ out/nm-tools/sign/bin/rcodesign sign -C /dev/null out/terminal/surface-import
 
 在平板运行 `./surface-import`。每次新建 1280×768 BGRA8 图面，导入只读 Metal 纹理后由 CPU 写入全白并回读。每种缓存模式下分别直接导入、仅读锁并查询基址、读锁内每 4 KiB 预读后导入，各三轮。每行 `badPixels` 统计不等于白色的像素，`zero16` 统计按 16 像素对齐且恰长 16 像素的连续全零段。退出码 0 表示全部通过，1 表示检测到坏像素，2 表示测试未能完成。
 
-候选版验收需核对运行插件 CDHash，并确认全部 27 行为零。另在 Terminal 的 Clear Dark 和 Lapis Opaque 窗口下分别用 120 列与 128 列输入、退格、滚屏，观察短横线和光标经过后的变化。实机对照结果见 [KNOWN_ISSUES.md](KNOWN_ISSUES.md)。
+主分支的修复版验收需核对运行插件 CDHash，并确认全部 27 行为零。另在 Terminal 的 Clear Dark 和 Lapis Opaque 窗口下分别用 120 列与 128 列输入、退格、滚屏，观察短横线和光标经过后的变化。实机对照结果见 [KNOWN_ISSUES.md](KNOWN_ISSUES.md)。
 
 ## 六项 Metal 对照测试
 

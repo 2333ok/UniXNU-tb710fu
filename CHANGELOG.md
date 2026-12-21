@@ -1,5 +1,10 @@
 # TB520FU 变更记录
 
+## RELEASE04 之后 · Terminal 短横线
+
+- 移植 [NativeMetal 0043](https://github.com/limingerf/UniXNU-tb710fu/commit/d3e08794c05c207106bf0d8666fc8c031d2db595)，在新建 IOSurface 导入前逐页预读。Adreno740 恢复上游 `fabdf173` 的只读映射策略，移除 E220 特例。
+- 保留与移除 E220 两版的 27 组图面读回均无坏像素，Clear Dark 和 Lapis Opaque 的 120、128 列窗口均通过输入、退格、粘贴及滚屏验证。详见 [A/B 对照](KNOWN_ISSUES.md#terminal-横线对照)。
+
 ## RELEASE04 · 2026-12-21 · 磁吸键盘触摸板与电量显示
 
 基于 `v0.3-release03`，本地标签 `v0.4-release04`。实测镜像取自 `20b613b`，大小 66,555,904 字节，80 MiB FAT 剩余 185,344 字节。通过 Block ABI、内核回读、FAT、AVB、插件签名和 10 组 BootShim 模拟。镜像标识见 [BUILD.md](BUILD.md)。
