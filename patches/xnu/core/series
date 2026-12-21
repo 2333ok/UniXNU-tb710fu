@@ -24,7 +24,6 @@
 0025-tb710fu-platform-sleep.patch
 0026-tb710fu-necp-allow-local-network.patch
 0037-lapis-iig-handler.patch
-0042-lapis-root-policies.patch
 0052-lapis-kqueue-discover-only.patch
 0053-lapis-outside-best-cluster.patch
 0055-lapis-block-abi.patch
