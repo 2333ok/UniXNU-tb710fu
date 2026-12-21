@@ -1,6 +1,6 @@
-# RELEASE01 本地 Linux 构建
+# RELEASE02 本地 Linux 构建
 
-本分支构建包含 [P0 第一批移植](CHANGELOG.md)，沿用 RELEASE01 打包文件名。
+`v0.2-release02` 包含 [P0 第一批移植及实机验证](CHANGELOG.md)，沿用 RELEASE01 的打包文件名。原始 RELEASE01 回退点为 `c98e45fb`。
 
 目标为 TB520FU（lapis），macOS 27.3（26C5035r），arm64e。
 构建入口为 `release/release01/build.sh`。每次从当前提交和本机只读依赖建立新的构建树，重新编译 UEFI、XNU 和驱动，完成 prelink、镜像打包和主机校验。
@@ -11,7 +11,7 @@
 
 ```bash
 deps="$PWD"
-git clone --no-hardlinks "$deps/work/UniXNU-tb520fu" release01-check
+git clone --branch v0.2-release02 --no-hardlinks "$deps/work/UniXNU-tb520fu" release01-check
 cd release01-check
 git status --short --branch
 JOBS=12 ./release/release01/build.sh "$deps"

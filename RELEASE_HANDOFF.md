@@ -1,4 +1,10 @@
-# TB520FU UniXNU 正式发布版交接说明（RELEASE01）
+# TB520FU UniXNU 发布交接
+
+## RELEASE02（v0.2-release02）
+
+本地构建与实机结果见 [BUILD.md](BUILD.md) 和 [CHANGELOG.md](CHANGELOG.md)。本次临时启动镜像来自 `078f420`，文件名沿用 `tb520fu-xnu-release01.img`，大小 66,527,232 字节。原始 RELEASE01 的同名文件为 66,535,424 字节。两版镜像分别保存在独立构建目录，运行版本以 `sysctl kern.uuid` 为准。
+
+## RELEASE01 原始发布记录
 
 - **版本代号**：`RELEASE01`
 - **构建日期**：2026-12-21
