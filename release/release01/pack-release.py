@@ -202,7 +202,7 @@ def main():
 
     # 2. Compress kernel.macho with LZMA_ALONE
     raw_kernel = kernel_path.read_bytes()
-    comp = lzma.compress(raw_kernel, format=lzma.FORMAT_ALONE, preset=6)
+    comp = lzma.compress(raw_kernel, format=lzma.FORMAT_ALONE, preset=8)
     comp = comp[:5] + len(raw_kernel).to_bytes(8, "little") + comp[13:]
     assert lzma.decompress(comp) == raw_kernel
     (HERE / "kernel.lzma").write_bytes(comp)

@@ -1,5 +1,6 @@
 """Assemble RELEASE01 from local Git objects and read-only build inputs."""
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -23,6 +24,27 @@ def submodules(source, target):
             _, revision, _, path = line.split(maxsplit=3)
             checkout(source / path, target / path, revision)
     git(target, 'submodule', 'init', '--quiet')
+
+
+def build_metal(cache, board, dest, stage):
+    tools = cache / 'out/nm-tools'
+    work = dest / 'metal'
+    work.mkdir()
+    mesa = work / 'mesa-src'
+    checkout(cache / 'out/upstream/mesa', mesa, '85fda3b36405bcaea8bffc64aa4f2651dc90770d')
+    cargo = work / 'cargo'
+    for part in ('cache', 'index'):
+        shutil.copytree(tools / 'cargo/registry' / part, cargo / 'registry' / part)
+    env = dict(os.environ, RUSTUP_HOME=str(tools / 'rustup'), CARGO_HOME=str(cargo),
+               CARGO_NET_OFFLINE='true', LD64=str(tools / 'darwin/bin/ld'),
+               PATH=f"{tools}/venv/bin:{tools}/sign/bin:{os.environ['PATH']}")
+    gpu = work / 'addon'
+    subprocess.run(['python3', 'scripts/build-tb710fu-native-metal-v2.py',
+                    '--mesa-src', mesa, '--mesa-build', work / 'mesa-build',
+                    '--work', work / 'build', '--out', gpu], cwd=board, env=env, check=True)
+    subprocess.run(['python3', 'scripts/tb520fu-metal-addon.py',
+                    cache / '.work/lapis/release01', gpu / 'gpuaddon.bin', stage],
+                   cwd=board, env=env, check=True)
 
 
 def prepare(deps, dest):
@@ -102,8 +124,9 @@ def prepare(deps, dest):
     (dest / 'device-dump').symlink_to(deps / 'device-dump')
     stage = work / 'lapis/release01'
     shutil.copytree(board / 'release/release01', stage)
-    for name in ('base-payload.fat', 'lapis_8g9.adt', 'power-wifi.addon', 'tc-audio.bin', 'data192.dbr'):
+    for name in ('base-payload.fat', 'lapis_8g9.adt', 'data192.dbr'):
         (stage / name).symlink_to(inputs / 'lapis/release01' / name)
+    build_metal(cache, board, dest, stage)
     (dest / 'images').symlink_to(stage)
     return stage
 
