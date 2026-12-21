@@ -110,11 +110,42 @@ UBSAN_OPTIONS=halt_on_error=1 out/metal-webkit/vt-sample
 
 实机对照使用同一段 1280×720、30 fps、90 帧 H.264 视频，分别在空载和上述压测期间运行 `avconvert --source in.mp4 --preset Preset640x480 --output result.mp4`，每次使用独立输出名。记录每次退出码、VTEncoderXPCService 和 Metal 日志，并解码核对 640×360 输出的 90 帧。Metal 提交成功仅覆盖转码流程的一部分。
 
+在仓库根目录执行以下主机回归。第一项用两个客户端交错执行驱动的 selector 3。第二项需要 FFmpeg 和 ffprobe，输入依次为原片、已确认的同版本空载参考和各任务的预期输出路径。
+
+```bash
+python3 tests/tb520fu_vt_clients.py
+python3 tests/tb520fu_transcode.py in.mp4 idle-default.mp4 run-a.mp4 run-b.mp4
+```
+
+逐个列出任务路径，避免通配符漏掉未生成的文件。校验器按视频流时基比较 90 个显示时间戳，再逐字节比较解码后的 YUV420P。任何任务缺失、时间戳不符、解码失败或画面不同均返回非零。适用范围为上述固定片源和预设。
+
+## 独立 panic 停机诊断镜像
+
+```bash
+JOBS=8 ./release/release01/build.sh "$deps" --panic-hold
+```
+
+构建只在本次输出树的 XNU 补丁序列中追加 `patches/release01/panic-hold.patch`。诊断版只生成临时启动镜像 `images/tb520fu-xnu-panic-hold.img`，执行 7 组临时启动模拟，沿用常规版的启动参数、Data 和插件配置。常规版使用不带该选项的构建命令。
+
+诊断版在 `kdp_machine_reboot_type(kPEPanicRestartCPU, …)` 进入 XNU 的 `panic_spin_forever()`。对照时从主机持续记录日志、供电状态、SSH 连通性和启动时间。若出现停机，可能需要手动重启。停机也可能来自死锁，硬件复位仍可发生。该镜像不保存跨重启 panic 日志。
+
+两次独立编译的插件 CDHash 可能不同。做同插件对照时，将 `normal` 和 `diag` 分别设为同一提交的常规和诊断构建输出目录，在仓库根目录使用 Bash 重新打包。以下命令保留两次独立构建，在 `$diag/paired/` 生成使用常规版 UEFI、插件和信任缓存的诊断镜像。
+
+```bash
+set -eu
+pair="$diag/work/board/.work/lapis/paired"
+mkdir "$pair"
+cp -a "$diag"/images/{check-block.py,fix_crc.py,instructions.py,pack-release.py,unixnu.toml,base-payload.fat,data192.dbr,lapis_8g9.adt} "$pair/"
+cp "$normal"/images/{SILICIUM_UEFI.fd,power-wifi.addon,tc-audio.bin} "$pair/"
+ln -s work/board/.work/lapis/paired "$diag/paired"
+PYTHONDONTWRITEBYTECODE=1 python3 -u "$pair/pack-release.py" >"$diag/paired.log" 2>&1
+```
+
 ## 输出与校验
 
 启动时打印本次输出目录。`build.log` 记录源码版本、编译及校验结果，`work/board/.work/artifacts/build-result.json` 记录内核阶段和 ABI。预链接内核位于 `work/board/.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/kernel/kernel.macho`。
 
-`images/` 包含 `SILICIUM_UEFI.fd`、`kernel.lzma`、`payload.fat`、`tb520fu-xnu-release01.img`、`boot.img` 和 `vendor_boot.img`。打包阶段核对以下项目。
+常规版 `images/` 包含 `SILICIUM_UEFI.fd`、`kernel.lzma`、`payload.fat`、`tb520fu-xnu-release01.img`、`boot.img` 和 `vendor_boot.img`。打包阶段核对以下项目。
 
 - Block 描述符认证及重签名指令 `autda` 和 `pacda`。
 - LZMA 解压回读、80 MiB FAT 的六项文件内容、`data-persist=2`、无 `data-reset`、CRC32 `0x7b2560cb` 和 `fsck.fat -n`。
