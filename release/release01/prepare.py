@@ -65,7 +65,8 @@ def prepare(deps, dest):
         target = out / 'feeds' / feed.name
         if feed.name in ports:
             checkout(feed, target, feeds[ports[feed.name]]['commit'])
-            git(target, 'apply', patches / (feed.name.split('-')[0] + '.patch'))
+            if feed.name == 'ArmCpu-55c46b3e':
+                git(target, 'apply', patches / 'ArmCpu.patch')
         else:
             target.symlink_to(feed)
 

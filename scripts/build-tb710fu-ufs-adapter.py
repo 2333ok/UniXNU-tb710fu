@@ -19,6 +19,7 @@ PATCHES = (
     # Unified TB710FU SM8650 UFS 4.0 adapter on upstream ShengUfs@8f7ea0f2:
     # 32-slot IRQ-driven completion, zero-copy DMA, 16-slot bounce pool, adaptive spin,
     # 4 MiB APFS transfer limits, 10s/15s SCSI timeouts, and tb710fu-root-partition.
+    ROOT / 'patches/release01/ShengUfs.patch',
     ROOT / 'patches/ufs/0013-tb710fu-sm8650-ufs4-irq-zerocopy.patch',
     ROOT / 'patches/ufs/0014-tb710fu-split-root-data-partition.patch',
     ROOT / 'patches/ufs/0015-tb710fu-atomic-slot-count.patch',
