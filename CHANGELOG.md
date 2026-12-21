@@ -1,9 +1,14 @@
 # TB520FU 变更记录
 
-## 未发布 · 电量显示
+## RELEASE04 · 2026-12-21 · 磁吸键盘触摸板与电量显示
+
+基于 `v0.3-release03`，本地标签 `v0.4-release04`。实测镜像取自 `20b613b`，大小 66,555,904 字节，80 MiB FAT 剩余 185,344 字节。通过 Block ABI、内核回读、FAT、AVB、插件签名和 10 组 BootShim 模拟。镜像标识见 [BUILD.md](BUILD.md)。
+
+- 移植 [tb710fu 的触摸板处理](https://github.com/limingerf/UniXNU-tb710fu/blob/58abced63c1b03c2fe5bbbafe2eabfa22ed2621d/package/Tb710fuInput/Tb710fuInputProbe.cpp#L3053-L3192)，保留 lapis 的 UART、键盘报文和媒体键。三指纵滑按滚动处理，横滑不再切换桌面。
+- 11 组主机动作回放与上游一致。实机通过键盘输入、退格、Win+C/V、微移、单指轻点、双指滚动、双指轻点及按压右键、窗口拖放和三指手势。快速双指横滑未观察到误触。
 
 - 补齐 ARM64 `powerd` 读取的 `AppleRawExternalConnected` 布尔属性，连接状态未知时保留上次结果。充电电流策略、采样周期和容量计算保持不变。
-- 更新 lapis 标准 GLINK 查询测试，新增[电源属性发布回归测试](BUILD.md#电量显示主机回归)。首轮实机在同一次启动内覆盖电脑 USB 净放电、拔线及原装充电器供电，129 组配对采样中 `ioreg` 与 `pmset` 电量均一致。
+- 更新 lapis 标准 GLINK 查询测试，新增[电源属性发布回归测试](BUILD.md#电量显示主机回归)。电量修复候选版在同一次启动内覆盖电脑 USB 净放电、拔线及原装充电器供电，129 组配对采样中 `ioreg` 与 `pmset` 电量均一致。RELEASE04 实测镜像启动后首批 13 组 `ioreg`、`pmset` 和 IOPS 读数一致。
 
 ## RELEASE03 · 2026-12-21 · NativeMetal、WebKit 与并发转码
 

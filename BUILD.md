@@ -1,11 +1,12 @@
-# TB520FU RELEASE03 本地构建
+# TB520FU RELEASE04 本地构建
 
-本地稳定分支为 `tb520fu`，本版标签为 `v0.3-release03`。上一版为 `v0.2-release02`，RELEASE01 回退点为 `c98e45fb`。实测结果见 [CHANGELOG.md](CHANGELOG.md)。
+本地稳定分支为 `tb520fu`，本版标签为 `v0.4-release04`。上一版为 `v0.3-release03`，RELEASE01 回退点为 `c98e45fb`。实测结果见 [CHANGELOG.md](CHANGELOG.md)。
 
-本机发布文件为 `out/RELEASE03/tb520fu-xnu-release03.img`，直接取自 `d72c835` 的常规临时启动镜像。发布标签与该提交的构建源码一致。打包脚本沿用 `images/tb520fu-xnu-release01.img` 文件名。诊断镜像单独构建，不放入发布目录。
+本机发布文件为 `out/RELEASE04/tb520fu-xnu-release04.img`，直接取自 `20b613b` 的常规临时启动镜像。发布标签与该提交的构建源码一致。打包脚本沿用 `images/tb520fu-xnu-release01.img` 文件名。诊断镜像单独构建，不放入发布目录。
 
 | 实测镜像 | 内核 UUID | NativeAdrenoMetal CDHash |
 |---|---|---|
+| RELEASE04 | `C5DF2EA1-C388-37CB-975B-52C590E8EB22` | `b8dc69c79327ee737756ca30b5419c5f33eaab66` |
 | RELEASE03 | `BA7253B1-B061-38AA-9187-DBE0B05578D1` | `d1bca67bc29831302c30bdce1e608615b6ef34aa` |
 | RELEASE02 | `1C2E5496-4AB9-301D-BA57-00F9A664C0F1` | `1934401776a5cea8f50387bef2a64ce48511c587` |
 
@@ -20,7 +21,7 @@
 
 ```bash
 deps="$PWD"
-git clone --branch v0.3-release03 --no-hardlinks "$deps/work/UniXNU-tb520fu" metal-check
+git clone --branch v0.4-release04 --no-hardlinks "$deps/work/UniXNU-tb520fu" metal-check
 cd metal-check
 export SDKROOT=/path/to/MacOSX26.1.sdk
 git status --short --branch
@@ -56,7 +57,7 @@ JOBS=12 ./release/release01/build.sh "$deps"
 
 ## NativeMetal 离线输入
 
-RELEASE03 从 `external/NativeMetal` 的 Git 对象检出 `db624fa171b0a414a6fd400b20a479749941d123`。板级补丁顺序见 `scripts/build-tb710fu-native-metal-v2.py`。以下依赖位置相对于上面的本机依赖仓库，构建时只读。SDK 需提供 IOGPU.tbd。
+RELEASE04 从 `external/NativeMetal` 的 Git 对象检出 `db624fa171b0a414a6fd400b20a479749941d123`。板级补丁顺序见 `scripts/build-tb710fu-native-metal-v2.py`。以下依赖位置相对于上面的本机依赖仓库，构建时只读。SDK 需提供 IOGPU.tbd。
 
 - `out/upstream/mesa` 是 Mesa `85fda3b36405bcaea8bffc64aa4f2651dc90770d` 的 Git 仓库。只编译 NIR 和 IR3 需要的 11 个静态库。
 - `out/nm-tools/venv` 为 Python 环境，包含 Meson、Mako、PyYAML、packaging、ply 和 zopfli。主机提供 Ninja、Clang 23、LLVM 的 ar、objcopy、strip、otool、nm、lipo 和 LLD。
@@ -66,14 +67,14 @@ RELEASE03 从 `external/NativeMetal` 的 Git 对象检出 `db624fa171b0a414a6fd4
 
 构建只替换原始 `power-wifi.addon` 内的四个插件文件，保留发布标记、Wi-Fi 和其余附件。内核采用 LZMA preset 8，ADSP 固件使用 Zopfli 生成相同格式的 zlib 流，解压后与原文件逐字节比对。FAT 仍为 80 MiB。
 
-**插件路径**　`gpu-addon=1` 将变更的插件文件部署到 Data，临时启动也会更新。RELEASE03 的 `gpu-bundle-system=1` 让 UniXNU 将 GPU 目录以只读方式叠加到系统扩展目录，同时遮盖原搜索路径。这两个挂载仅在本次启动有效。
+**插件路径**　`gpu-addon=1` 将变更的插件文件部署到 Data，临时启动也会更新。RELEASE03 和 RELEASE04 的 `gpu-bundle-system=1` 让 UniXNU 将 GPU 目录以只读方式叠加到系统扩展目录，同时遮盖原搜索路径。这两个挂载仅在本次启动有效。
 
 | 镜像 | 运行时检查的插件路径 |
 |---|---|
-| RELEASE03 | `/System/Library/Extensions/NativeAdrenoMetal.bundle` |
+| RELEASE03、RELEASE04 | `/System/Library/Extensions/NativeAdrenoMetal.bundle` |
 | RELEASE02 | `/Library/GPUBundles/NativeAdrenoMetal.bundle` |
 
-运行版本以对应路径下 `Contents/Resources/gpu-build.json` 的 `driver_rev` 及 `codesign -dv --verbose=4` 的 CDHash 为准。用 `codesign --verify --strict` 检查签名。在 RELEASE03 上核对挂载点和 `com.apple.WebKit.GPU` 的实际插件映射，Safari 主进程可单独加载插件。使用 RELEASE02 临时启动可重新部署原插件。
+运行版本以对应路径下 `Contents/Resources/gpu-build.json` 的 `driver_rev` 及 `codesign -dv --verbose=4` 的 CDHash 为准。用 `codesign --verify --strict` 检查签名。在 RELEASE04 上核对挂载点和 `com.apple.WebKit.GPU` 的实际插件映射，Safari 主进程可单独加载插件。使用 RELEASE02 临时启动可重新部署原插件。
 
 ## 电量显示主机回归
 
@@ -86,9 +87,9 @@ python3 tests/tb520fu_battery.py
 
 第一项验证 lapis 的 21 个标准 GLINK 查询、容量取整和接电净放电状态。第二项编译 `Tb710fuBattery::publish()` 中的电源属性发布片段，覆盖接电充电、接电净放电、连接状态未知和拔线。测试按 [Apple PowerManagement 的稳态放电规则](https://github.com/apple-oss-distributions/PowerManagement/blob/d415e45501842834a280930c3eed9186544a67f0/pmconfigd/BatteryTimeRemaining.m#L1587-L1599) 模拟显示值，预期从 20% 升到 78%。主机测试不运行 macOS 的 `powerd`。
 
-## 磁吸键盘触摸板候选版
+## 磁吸键盘触摸板
 
-`port/tb710fu-pogo-touchpad` 采用 [tb710fu 的 Pogo 触摸板处理](https://github.com/limingerf/UniXNU-tb710fu/blob/58abced63c1b03c2fe5bbbafe2eabfa22ed2621d/package/Tb710fuInput/Tb710fuInputProbe.cpp#L3053-L3192)。保留 lapis 的 UART 和键盘报文格式。单指轻点为左键，双指轻点或按压为右键，两指及以上按前两指的纵向中点滚动。三指滑动不再发送 Control 加方向键。多媒体码 `0x0392` 切换触摸板，需要实机确认键盘是否发送该码。
+RELEASE04 采用 [tb710fu 的 Pogo 触摸板处理](https://github.com/limingerf/UniXNU-tb710fu/blob/58abced63c1b03c2fe5bbbafe2eabfa22ed2621d/package/Tb710fuInput/Tb710fuInputProbe.cpp#L3053-L3192)。保留 lapis 的 UART 和键盘报文格式。单指轻点为左键，双指轻点或按压为右键，两指及以上按前两指的纵向中点滚动。三指滑动不再发送 Control 加方向键。多媒体码 `0x0392` 切换触摸板，需要实机确认键盘是否发送该码。
 
 ```sh
 mkdir -p build
@@ -97,7 +98,7 @@ c++ -std=c++17 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined \
 build/tb520fu-pogo-pad
 ```
 
-主机测试覆盖轻点释放、物理按键消抖、触点切换、微移累积、多指滚动和触摸板开关。实机验收还需观察短距离移动后抬指、双指横滑及打字时的误点击。上游双指横滑不产生水平滚动，快速抬指可能触发右键。
+主机测试覆盖轻点释放、物理按键消抖、触点切换、微移累积、多指滚动和触摸板开关。本轮实机未观察到误点击。上游双指横滑不产生水平滚动，快速抬指可能触发右键。
 
 ## 六项 Metal 对照测试
 
