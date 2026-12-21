@@ -75,6 +75,17 @@ RELEASE03 从 `external/NativeMetal` 的 Git 对象检出 `db624fa171b0a414a6fd4
 
 运行版本以对应路径下 `Contents/Resources/gpu-build.json` 的 `driver_rev` 及 `codesign -dv --verbose=4` 的 CDHash 为准。用 `codesign --verify --strict` 检查签名。在 RELEASE03 上核对挂载点和 `com.apple.WebKit.GPU` 的实际插件映射，Safari 主进程可单独加载插件。使用 RELEASE02 临时启动可重新部署原插件。
 
+## 电量显示主机回归
+
+在仓库根目录运行以下两项测试。
+
+```sh
+python3 scripts/check-tb710fu-power-host.py
+python3 tests/tb520fu_battery.py
+```
+
+第一项验证 lapis 的 21 个标准 GLINK 查询、容量取整和接电净放电状态。第二项编译 `Tb710fuBattery::publish()` 中的电源属性发布片段，覆盖接电充电、接电净放电、连接状态未知和拔线。测试按 [Apple PowerManagement 的稳态放电规则](https://github.com/apple-oss-distributions/PowerManagement/blob/d415e45501842834a280930c3eed9186544a67f0/pmconfigd/BatteryTimeRemaining.m#L1587-L1599) 模拟显示值，预期从 20% 升到 78%。主机测试不运行 macOS 的 `powerd`。
+
 ## 六项 Metal 对照测试
 
 在仓库根目录使用上面的 SDK 和工具链编译[原生测试](tests/tb520fu_metal.m)。

@@ -7,7 +7,9 @@
 3. **深度休眠、蓝牙配对、麦克风采集**：延续 E226/E227 状态，当前配置 `platform-sleep=0`、`bt=0`，深度休眠、蓝牙配对和麦克风采集未作为本发布版已验收功能。短按电源键仅关闭双 KTZ8866 背光，系统锁屏由 macOS 管理。
 ### RELEASE03 实机观察
 
-- **充电时电量显示不同步，未解决。** 使用原装充电器持续混合负载时，`ioreg -r -c IOPMPowerSource` 的 `CurrentCapacity` 从 20% 升至 78%，原始容量为 6885/8827，`IsCharging=Yes`。此时 `pmset -g batt` 仍显示 20% 和正在充电。继续充电后临时启动 RELEASE02，两处均显示 99%。切换版本时也重启了系统，尚不能判定为 RELEASE03 回归。复测时应在同一启动周期同步记录这两组读数及接电时间。
+- **充电时电量显示不同步，候选修复待实机验证。** 使用原装充电器持续混合负载时，`ioreg -r -c IOPMPowerSource` 的 `CurrentCapacity` 从 20% 升至 78%，原始容量为 6885/8827，`IsCharging=Yes`。此时 `pmset -g batt` 仍显示 20% 和正在充电。继续充电后临时启动 RELEASE02，两处均显示 99%。切换版本时也重启了系统，尚不能判定为 RELEASE03 回归。
+
+  候选驱动将已知的 USB 在线状态同步发布为 `AppleRawExternalConnected`。回放上述充电区间的 124 个容量样本，主机稳态显示模型的末值从 RELEASE03 的 20% 变为候选版的 78%。实机复测应在同一启动周期记录接电、持续充电和拔线时的 `ExternalConnected`、`AppleRawExternalConnected`、`IsCharging`、`CurrentCapacity`，对照 `pmset -g batt` 和菜单栏。电脑 USB 供电净放电时，前两个连接标志应保持为真。
 - **意外重启原因未明。** 此前一次重启前的日志不完整。RELEASE03 在原装充电器供电下持续混合负载 30 分 25 秒未复现。独立 `--panic-hold` 镜像仅用于区分 XNU panic 重启请求与其他复位，不能保留跨重启日志。
 - **WebKit 日志。** 长测中 WebKit GPU 输出 8 条内容为私有字段的 ANGLE 错误。测试页面全程可见，未观察到上下文丢失或像素错误，错误来源仍待确认。
 - **转码覆盖范围。** 早期 `30ea633` 的 24 个任务中有 3 个静默缺帧、2 个失败。RELEASE03 两轮合计 844 个任务均通过，未见 `-12731` 或 `-16151`。验收限于 [固定 H.264 片源与预设](BUILD.md)，其他编码格式、分辨率及长片仍需专项验证。

@@ -1,5 +1,10 @@
 # TB520FU 变更记录
 
+## 未发布 · 电量显示
+
+- 补齐 ARM64 `powerd` 读取的 `AppleRawExternalConnected` 布尔属性，连接状态未知时保留上次结果。充电电流策略、采样周期和容量计算保持不变。
+- 更新 lapis 标准 GLINK 查询测试，新增[电源属性发布回归测试](BUILD.md#电量显示主机回归)。同一启动周期的充电显示仍待实机验证。
+
 ## RELEASE03 · 2026-12-21 · NativeMetal、WebKit 与并发转码
 
 基于 `v0.2-release02`，本地标签 `v0.3-release03`。正式临时启动镜像来自 `d72c835`，大小 66,555,904 字节，80 MiB FAT 剩余 171,520 字节。通过插件签名与信任缓存、Block ABI、内核解压回读、FAT、AVB 和 10 组 BootShim 模拟。构建与插件恢复见 [BUILD.md](BUILD.md)。
