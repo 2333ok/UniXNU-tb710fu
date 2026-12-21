@@ -9,19 +9,11 @@
 - **独立项目工作区**：`/home/dkl/data/tb520fu-unixnu-release/work/UniXNU-tb520fu/`
 - **发布产物目录**：`/home/dkl/data/tb520fu-unixnu-release/work/UniXNU-tb520fu/.work/lapis/release01/`
 
-## 1. 独立副本架构与依赖隔离
+## 1. 源码与依赖
 
-本发布项目完全独立于原开发项目 `/home/dkl/data/tb520fu-unixnu/`，原项目保持只读未作任何改动。
+[本地构建指南](BUILD.md) 列出了全新克隆所需的只读依赖和构建命令。板级 UEFI 源码位于 `uefi/tb520fuPkg/`。六个组件的发布定制由 `patches/release01/` 和 `firmware/patches/0001-simplefb-validate-region-and-propagate-gop-errors.patch` 管理。
 
-- **已整合进正式目录的有效源码（不再依赖 `earlyXXX` 历史目录）**：
-  - E227 全部 30+ 项 `--ro-bind` 有效源码已全部合入本项目的 `package/`、`scripts/`、`drivers/`、`.work/Adreno740/`、`.work/UniXNU/drivers/DarwinBoot/` 和 `patches/xnu/core/`。
-  - `.work/resolved-work.txt`、`.work/UniXNU/out/state.json` 及工作区内 261+ 条内部符号链接全部重写指向本独立副本。
-- **只读复用的大型不可变外部依赖**：
-  - `.work/UniXNU/out/ipsw`（30 GiB IPSW 解压缓存，只读复用）
-  - `.work/linux-tools`（6.7 GiB Linux 交叉编译工具链，只读复用；`clang-arm64e-block` 包装脚本已独立拷贝至 `release01/`）
-  - `.work/otg-binaries-cache`（767 MiB，只读复用）
-  - `.work/lapis/sim`（70 MiB Unicorn 模拟虚拟环境，只读复用）
-  - `device-dump/`（原厂 `boot_b.img`、`vendor_boot_b.img`、`pineapplep-v2.dtb`、`vbmeta_b.img`，只读复用）
+`release/release01/build.sh` 在 `out/release01-XXXXXXXX/` 内从 Git 提交组装依赖并构建，镜像位于该目录的 `images/`。下表记录原始实机验收产物。
 
 ## 2. 发布产物清单（`release01/`）
 
