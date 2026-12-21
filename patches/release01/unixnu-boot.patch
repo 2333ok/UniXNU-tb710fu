@@ -1,0 +1,325 @@
+diff --git a/package/UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.c b/package/UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.c
+index cd2a9e0..c66c88f 100644
+--- a/package/UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.c
++++ b/package/UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.c
+@@ -1,6 +1,10 @@
+ /** @file
+   Publish the FAT initrd from a Mu-Silicium FDT handoff as a read-only block device.
+ 
++  Supports both:
++  - Temporary fastboot boot combined image (BootShim FAT copy at 0xB9000000 with CRC check)
++  - Persistent B-slot vendor_boot_b FAT passed directly in /chosen/linux,initrd-{start,end}
++
+   SPDX-License-Identifier: BSD-2-Clause
+ **/
+ 
+@@ -14,7 +18,6 @@
+ #include <Protocol/BlockIo.h>
+ #include <Protocol/DevicePath.h>
+ 
+-// Mu-Silicium SEC stores the incoming x0 value in this HOB as a UINT64.
+ STATIC CONST EFI_GUID mEntryArgHobGuid = {
+   0xDAEE82E6, 0x8090, 0x4E72, { 0xBF, 0xB9, 0x78, 0xC1, 0x3C, 0xD4, 0xE3, 0x59 }
+ };
+@@ -134,7 +137,6 @@ PublishInitrd (
+   IN CONST VOID  *Fdt
+   )
+ {
+-  EFI_STATUS  Status;
+   INT32       Chosen;
+   CONST VOID  *StartProp;
+   CONST VOID  *EndProp;
+@@ -143,10 +145,12 @@ PublishInitrd (
+   UINT64      Start;
+   UINT64      End;
+   EFI_HANDLE  Handle;
++  CONST UINT8 *Sector;
++  UINT32      Crc;
++  BOOLEAN     MountedTemp;
+ 
+   Chosen = FdtPathOffset (Fdt, "/chosen");
+   if (Chosen < 0) {
+-    DEBUG ((DEBUG_ERROR, "UNIXNURAMDISK: no /chosen\n"));
+     return;
+   }
+ 
+@@ -155,28 +159,43 @@ PublishInitrd (
+   if ((StartProp == NULL) || (EndProp == NULL) ||
+       ((StartLength != 4) && (StartLength != 8)) || ((EndLength != 4) && (EndLength != 8)))
+   {
+-    DEBUG ((DEBUG_ERROR, "UNIXNURAMDISK: no initrd in /chosen\n"));
+     return;
+   }
+ 
+   Start = ReadCells (StartProp, StartLength / 4);
+   End   = ReadCells (EndProp, EndLength / 4);
+-  if (End <= Start) {
+-    DEBUG ((DEBUG_ERROR, "UNIXNURAMDISK: empty initrd 0x%lx-0x%lx\n", Start, End));
++  if ((Start < 0x80000000ULL) || (Start >= End) || (End > 0x100000000ULL)) {
+     return;
+   }
+ 
+-  //
+-  // The bootloader does not always end the initrd on a sector boundary: the
+-  // nubia NX769J hands over an end address whose low bits are 0x430. Round the
+-  // published length up instead of refusing the ramdisk; the bytes between the
+-  // real end and the rounded end are inside the RAM the bootloader reserved for
+-  // the initrd, and the volume is read-only.
+-  //
+-  if (((End - Start) % RAM_BLOCK_SIZE) != 0) {
+-    UINT64  Rounded = ((End - Start) + RAM_BLOCK_SIZE - 1) / RAM_BLOCK_SIZE * RAM_BLOCK_SIZE;
+-    DEBUG ((DEBUG_WARN, "UNIXNURAMDISK: initrd 0x%lx-0x%lx rounded to 0x%lx bytes\n", Start, End, Rounded));
+-    End = Start + Rounded;
++  MountedTemp = FALSE;
++  // Path A: temporary fastboot boot combined image (BootShim staged 80 MiB FAT at 0xB9000000).
++  if (End <= 0xB9000000ULL) {
++    Sector = (CONST UINT8 *)(UINTN)0xB9000000ULL;
++    if ((CompareMem (Sector + 128, "TB520FU-EARLY01!", 16) == 0) &&
++        (Sector[510] == 0x55) && (Sector[511] == 0xAA) &&
++        !EFI_ERROR (gBS->CalculateCrc32 ((VOID *)(UINTN)0xB9000000ULL, 0x5000000U, &Crc)) &&
++        (Crc == 0x7B2560CBU))
++    {
++      Start = 0xB9000000ULL;
++      End   = Start + 0x5000000ULL;
++      MountedTemp = TRUE;
++    }
++  }
++
++  // Path B: persistent vendor_boot_b carries payload.fat directly as the vendor ramdisk.
++  if (!MountedTemp) {
++    Sector = (CONST UINT8 *)(UINTN)Start;
++    if (((End - Start) < 0x100000ULL) ||
++        (CompareMem (Sector + 128, "TB520FU-EARLY01!", 16) != 0) ||
++        (Sector[510] != 0x55) || (Sector[511] != 0xAA))
++    {
++      return;
++    }
++    if (((End - Start) % RAM_BLOCK_SIZE) != 0) {
++      UINT64 Rounded = ((End - Start) + RAM_BLOCK_SIZE - 1) / RAM_BLOCK_SIZE * RAM_BLOCK_SIZE;
++      End = Start + Rounded;
++    }
+   }
+ 
+   mRamBase                = (UINT8 *)(UINTN)Start;
+@@ -191,15 +210,14 @@ PublishInitrd (
+   mMedia.LastBlock        = (End - Start) / RAM_BLOCK_SIZE - 1;
+ 
+   Handle = NULL;
+-  Status = gBS->InstallMultipleProtocolInterfaces (
+-                  &Handle,
+-                  &gEfiDevicePathProtocolGuid,
+-                  &mDevicePath,
+-                  &gEfiBlockIoProtocolGuid,
+-                  &mBlockIo,
+-                  NULL
+-                  );
+-  DEBUG ((DEBUG_ERROR, "UNIXNURAMDISK: initrd block device 0x%lx size 0x%lx %r\n", Start, End - Start, Status));
++  (VOID)gBS->InstallMultipleProtocolInterfaces (
++               &Handle,
++               &gEfiDevicePathProtocolGuid,
++               &mDevicePath,
++               &gEfiBlockIoProtocolGuid,
++               &mBlockIo,
++               NULL
++               );
+ }
+ 
+ EFI_STATUS
+@@ -214,7 +232,6 @@ UniXNURamDiskDxeEntry (
+ 
+   Hob = GetFirstGuidHob (&mEntryArgHobGuid);
+   if (Hob == NULL) {
+-    DEBUG ((DEBUG_ERROR, "UNIXNURAMDISK: no entry argument HOB\n"));
+     return EFI_SUCCESS;
+   }
+ 
+@@ -224,12 +241,9 @@ UniXNURamDiskDxeEntry (
+ 
+   Dtb = ReadUnaligned64 ((CONST UINT64 *)GET_GUID_HOB_DATA (Hob));
+   if ((Dtb == 0) || ((Dtb & 3) != 0) || (FdtCheckHeader ((VOID *)(UINTN)Dtb) != 0)) {
+-    DEBUG ((DEBUG_ERROR, "UNIXNURAMDISK: x0 0x%lx is not a device tree\n", Dtb));
+     return EFI_SUCCESS;
+   }
+ 
+-  DEBUG ((DEBUG_ERROR, "UNIXNURAMDISK: device tree at 0x%lx, %u bytes\n", Dtb, (UINT32)FdtTotalSize ((VOID *)(UINTN)Dtb)));
+-
+   PublishInitrd ((VOID *)(UINTN)Dtb);
+   return EFI_SUCCESS;
+ }
+diff --git a/package/UniXNUPkg/Library/UniXNULib/Config.c b/package/UniXNUPkg/Library/UniXNULib/Config.c
+index ed39c6b..dfebfbf 100644
+--- a/package/UniXNUPkg/Library/UniXNULib/Config.c
++++ b/package/UniXNUPkg/Library/UniXNULib/Config.c
+@@ -1539,7 +1539,7 @@ UniXNUConfigLoad (
+   BOOLEAN                    Loaded;
+   TOML_NODE                  *Root;
+   CHAR8                      Error[96];
+-  CHAR16                     Label[64];
++  CHAR16                     Label[96];
+ 
+   ZeroMem (Config, sizeof (*Config));
+   Loaded = FALSE;
+@@ -1563,7 +1563,7 @@ UniXNUConfigLoad (
+   }
+ 
+   if (Loaded) {
+-    UnicodeSPrint (Label, sizeof (Label), L"config: %s", (CONST CHAR16 *)PcdGetPtr (PcdUniXNUConfigPath));
++    UnicodeSPrint (Label, sizeof (Label), L"%s", (CONST CHAR16 *)PcdGetPtr (PcdUniXNUConfigPath));
+   } else {
+     //
+     // Built-in fallback. A parse error of a real file is kept in Error so the
+@@ -1592,7 +1592,7 @@ UniXNUConfigLoad (
+     }
+ 
+     Config->DefaultIndex = 0;
+-    UnicodeSPrint (Label, sizeof (Label), L"built-in configuration");
++    UnicodeSPrint (Label, sizeof (Label), L"built-in");
+     UniXNULog ("config: none found, using built-in configuration");
+   }
+ 
+@@ -1614,6 +1614,44 @@ UniXNUConfigLoad (
+     }
+   }
+ 
++  // A platform's installed diagnostics must remain reachable even when an
++  // older payload config omits Tools. Append only; preserve default/countdown.
++  {
++    UNIXNU_MENU_PLUGIN_PROTOCOL  *Plugin;
++    BOOLEAN                     HasTools;
++    UNIXNU_ENTRY                *Entry;
++    CHAR8                       *Id;
++    CHAR16                      *Title;
++
++    HasTools = FALSE;
++    for (Index = 0; Index < Config->EntryCount; Index++) {
++      if ((Config->Entries[Index].Type == UniXNUEntryAction) &&
++          (Config->Entries[Index].Action == UniXNUActionTools)) {
++        HasTools = TRUE;
++        break;
++      }
++    }
++    if (!HasTools &&
++        !EFI_ERROR (gBS->LocateProtocol (&gUniXNUMenuPluginProtocolGuid, NULL, (VOID **)&Plugin)) &&
++        (Plugin != NULL) && (Plugin->Signature == UNIXNU_MENU_PLUGIN_PROTOCOL_SIGNATURE) &&
++        (Plugin->Version == UNIXNU_MENU_PLUGIN_PROTOCOL_VERSION) && (Plugin->Run != NULL)) {
++      Id = AsciiDup ("firmware-tools");
++      Title = AllocateCopyPool (sizeof (L"Tools"), L"Tools");
++      Entry = ((Id != NULL) && (Title != NULL)) ?
++              GrowArray ((VOID **)&Config->Entries, &Config->EntryCount, sizeof (UNIXNU_ENTRY)) : NULL;
++      if (Entry != NULL) {
++        Entry->Id = Id;
++        Entry->Title = Title;
++        Entry->Type = UniXNUEntryAction;
++        Entry->Action = UniXNUActionTools;
++      } else {
++        if (Id != NULL) { FreePool (Id); }
++        if (Title != NULL) { FreePool (Title); }
++        UniXNULog ("config: cannot append firmware Tools");
++      }
++    }
++  }
++
+   if (Config->DefaultIndex >= Config->EntryCount) {
+     Config->DefaultIndex = 0;
+   }
+diff --git a/package/UniXNUPkg/Library/UniXNULib/Main.c b/package/UniXNUPkg/Library/UniXNULib/Main.c
+index c54a57a..640c8dd 100644
+--- a/package/UniXNUPkg/Library/UniXNULib/Main.c
++++ b/package/UniXNUPkg/Library/UniXNULib/Main.c
+@@ -59,6 +59,7 @@ UniXNURun (
+   UNIXNU_INJECT_STATS  Stats;
+   UINTN            Index;
+   BOOLEAN          Countdown;
++  BOOLEAN          AutoXnu;
+   UNIXNU_ENTRY         *Entry;
+   UNIXNU_ENTRY         BootCopy;
+ 
+@@ -120,10 +121,16 @@ UniXNURun (
+ 
+   Countdown = TRUE;
+   for ( ; ;) {
+-    Index  = UniXNUMenuRun (&Ui, &Config, Countdown);
++    AutoXnu = Countdown && (Config.EntryCount > 0) &&
++              (Config.Entries[0].Type == UniXNUEntryXnu) &&
++              (Config.Entries[0].Id != NULL) && (AsciiStrCmp (Config.Entries[0].Id, "xnu") == 0) &&
++              (Config.Entries[0].ConfirmCount == 0);
++    Index  = AutoXnu ? 0 : UniXNUMenuRun (&Ui, &Config, Countdown);
+     Entry  = &Config.Entries[Index];
+     BootCopy = *Entry;
+-    if (Entry->Confirm != NULL) {
++    if (AutoXnu) {
++      // Auto-boot macOS directly without debug delay.
++    } else if (Entry->Confirm != NULL) {
+       UINTN  Choice;
+ 
+       if (!UniXNUMenuConfirm (&Ui, Entry, &Choice)) {
+diff --git a/package/UniXNUPkg/Library/UniXNULib/Menu.c b/package/UniXNUPkg/Library/UniXNULib/Menu.c
+index e3e4619..23a97e2 100644
+--- a/package/UniXNUPkg/Library/UniXNULib/Menu.c
++++ b/package/UniXNUPkg/Library/UniXNULib/Menu.c
+@@ -111,18 +111,10 @@ UniXNUMenuRun (
+   Selected = Config->DefaultIndex;
+   HasInput = (CountInputDevices () > 0);
+ 
+-  if (!Countdown) {
+-    RemainingMs = HasInput ? -1 : (INTN)Config->FallbackTimeout * 1000;
+-  } else if (Config->Timeout < 0) {
+-    RemainingMs = HasInput ? -1 : (INTN)Config->FallbackTimeout * 1000;
+-  } else {
+-    RemainingMs = Config->Timeout * 1000;
+-  }
+-
+-  RotateMs = Config->RotateSeconds * 1000;
+-  if (!HasInput && (RotateMs == 0)) {
+-    RotateMs = DEFAULT_ROTATE_SEC * 1000;
+-  }
++  // Temporary diagnostic UI. Never chainload an EFI entry on timeout.
++  (VOID)Countdown;
++  RemainingMs = -1;
++  RotateMs = 0;
+ 
+   UniXNUUiDrawFrame (Ui, Config);
+   for (Index = 0; Index < Count; Index++) {
+@@ -132,8 +124,8 @@ UniXNUMenuRun (
+   UniXNUUiDrawStatus (
+     Ui,
+     1,
+-    HasInput ? L"Up/Down: select    Enter: boot    1-9: boot entry    Esc: stop timer"
+-             : L"No input device: the default entry boots when the timer ends"
++    HasInput ? L"Up/Down: select    Enter: boot    1-9: boot entry"
++             : L"Waiting for input"
+     );
+   if (Ui->Notice[0] != L'\0') {
+     UniXNUUiDrawStatus (Ui, 2, Ui->Notice);
+@@ -149,15 +141,12 @@ UniXNUMenuRun (
+     (UINT32)RotateMs
+     );
+ 
+-  if (RemainingMs == 0) {
+-    UniXNULog ("menu: timeout 0, booting default");
+-    return Config->DefaultIndex;
+-  }
+-
+-  Status = gBS->CreateEvent (EVT_TIMER, TPL_CALLBACK, NULL, NULL, &Timer);
+-  if (EFI_ERROR (Status)) {
+-    return Config->DefaultIndex;
+-  }
++  do {
++    Status = gBS->CreateEvent (EVT_TIMER, TPL_CALLBACK, NULL, NULL, &Timer);
++    if (EFI_ERROR (Status)) {
++      gBS->Stall (100000);
++    }
++  } while (EFI_ERROR (Status));
+ 
+   gBS->SetTimer (Timer, TimerPeriodic, EFI_TIMER_PERIOD_MILLISECONDS (TICK_MS));
+ 
+@@ -180,7 +169,8 @@ UniXNUMenuRun (
+ 
+     Status = gBS->WaitForEvent (EventCount, Events, &Signaled);
+     if (EFI_ERROR (Status)) {
+-      break;
++      gBS->Stall (100000);
++      continue;
+     }
+ 
+     Previous = Selected;
