@@ -59,7 +59,6 @@ DEVICE_NATIVE_METAL_PATCHES = (
     "patches/native-metal/0032-deduplicate-indirect-read-stages.patch",
     "patches/native-metal/lapis-a750-dispatch-tests.patch",
     "patches/native-metal/lapis-direct-dispatch.patch",
-    "patches/native-metal/lapis-shared-bgra-readback.patch",
 )
 
 DEVICE_MESA_COMPILER_PATCHES = (
