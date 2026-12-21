@@ -65,20 +65,17 @@ def replace_gpu(base, gpu, audio, output):
     records[new] = records.pop(old)
     if len(records) != count:
         raise ValueError('duplicate GPU trust entry')
-    # The HAL lives on Data and is deployed separately. Keep the installed
-    # driver trusted until the newly signed bundle is installed.
+    # Replace the HAL bundled with the RELEASE01 trust cache.
+    original_hal = bytes.fromhex('79ef3fb0ef546847a91c951e58c96d26b58d817c')
     hal = cdhash((audio / 'Contents/MacOS/Tb710fuAudio').read_bytes(), audio)
-    records[hal] = bytes((2, 0, 0, 0))  # SHA-256, no flags
+    records[hal] = records.pop(original_hal)
+    if len(records) != count:
+        raise ValueError('duplicate HAL trust entry')
     hashes = sorted(records)
     ident = uuid.uuid5(uuid.NAMESPACE_URL, 'org.blu-sharky.adreno-metal:' + ''.join(h.hex() for h in hashes))
     owner = struct.pack('<I16sI', version, ident.bytes, len(records))
     owner += b''.join(h + records[h] for h in hashes)
-    header = bytearray(cache[:start])
-    delta = len(owner) - (end - start)
-    for pos in range(8, start, 4):
-        offset, = struct.unpack_from('<I', cache, pos)
-        struct.pack_into('<I', header, pos, offset + delta)
-    (output / 'tc-audio.bin').write_bytes(header + owner + cache[end:])
+    (output / 'tc-audio.bin').write_bytes(cache[:start] + owner + cache[end:])
     print(f'HAL CDHash={hal.hex()}, owner entries={len(records)}')
 
 
