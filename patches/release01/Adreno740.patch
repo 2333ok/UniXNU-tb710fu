@@ -117,7 +117,7 @@ index 04e3322..f025b20 100644
      ++stats_.submissions;
      if(outstanding()>stats_.peak_jobs)stats_.peak_jobs=outstanding();
 diff --git a/NativeAdrenoUserClient.cpp b/NativeAdrenoUserClient.cpp
-index d983796..c939bbb 100644
+index d983796..92e2785 100644
 --- a/NativeAdrenoUserClient.cpp
 +++ b/NativeAdrenoUserClient.cpp
 @@ -1,5 +1,4 @@
@@ -126,33 +126,3 @@ index d983796..c939bbb 100644
  /* SPDX-License-Identifier: MIT */
  #include "NativeAdrenoUserClient.h"
  #include "NativeAdrenoSubmitDiagnostic.h"
-@@ -356,11 +355,6 @@ IOReturn NativeAdrenoUserClient::mapBo(const NativeAdrenoAbiBoMap *request,
-         if(!entry->memory.ownerUncached())
-             return kIOReturnUnsupported;
-     }
--    /* Imported memory is the owner's cacheable memory (IOSurfaces, no-copy buffers): once the board proved IO coherence, the GPU maps it
--     * write-back inner-shareable (Linux's IOMMU_CACHE PTE) and the CPU caches over it need no maintenance. The GPU's own BOs stay
--     * non-cacheable: their CPU view is write-combined, and a snoop could find a stale line of the kernel's cacheable alias. */
--    /* Only memory the GPU never writes is mapped coherent: sysmem passes written through write-back inner-shareable mappings stopped
--     * the GPU inside its end-of-pass cache clean (BR and BV idle at the clean events), while non-coherent mappings never did. */
-     /* Opt-in WB-IS coherence for non-compositor VM_WIMG_DEFAULT RW imports: reject if IO coherence is off,
-      * disabled via boot-arg, caller is render server (DPU scanout is non-coherent), backing pages are
-      * non-cacheable/WC (ownerUncached), or shareability is not inner-shareable (3). */
-@@ -368,9 +362,14 @@ IOReturn NativeAdrenoUserClient::mapBo(const NativeAdrenoAbiBoMap *request,
-         if(!importRwCoherentAllowed() || entry->memory.ownerUncached() || request->shareability!=3u)
-             return kIOReturnBadArgument;
-     }
--    const bool coherent=(entry->memory.imported() && native_adreno_io_coherent && !(permissions&2u)) || (!entry->memory.imported() && ownedCoherent());
--    const IOReturn status=vm_->map(&entry->memory,0,request->iova,permissions,
--        coherent?1u:request->writeback,coherent?3u:request->shareability,&handle);
-+    /* Keep read-only imports of uncached pages NC/outer-shareable. A WB alias
-+     * can expose stale 64-byte runs when compositing an updated surface. */
-+    const bool readImport=entry->memory.imported() && native_adreno_io_coherent && !(permissions&2u);
-+    const bool uncached=readImport && entry->memory.ownerUncached();
-+    const bool coherent=(readImport && !uncached) || (!entry->memory.imported() && ownedCoherent());
-+    const unsigned writeback=uncached?0u:coherent?1u:request->writeback;
-+    const unsigned shareability=uncached?2u:coherent?3u:request->shareability;
-+    const IOReturn status=vm_->map(&entry->memory,0,request->iova,permissions,writeback,shareability,&handle);
-     if(status)return status;
-     if(entry->memory.imported())submit_->trackImportedSurfaceMap(&entry->memory);
-     entry->mapped=handle;entry->iova=request->iova;entry->mapped_state=true;
