@@ -1,0 +1,24 @@
+diff --git a/Silicon/Silicium/SiliciumPkg/Sec/Sec.c b/Silicon/Silicium/SiliciumPkg/Sec/Sec.c
+index 1b75d598..7ac8b6f0 100644
+--- a/Silicon/Silicium/SiliciumPkg/Sec/Sec.c
++++ b/Silicon/Silicium/SiliciumPkg/Sec/Sec.c
+@@ -26,7 +26,9 @@ extern UINT64  gSecEntryArg0;
+ // Helper.S: clean and invalidate every data cache level by set/way (see there).
+ extern VOID SecCleanInvalidateDataCacheAll (VOID);
+ 
++#ifndef MDEPKG_NDEBUG
+ extern RETURN_STATUS EFIAPI BaseDebugLibSerialPortConstructor (VOID);
++#endif
+ extern RETURN_STATUS EFIAPI ExtractGuidedSectionLibConstructor (VOID);
+ extern RETURN_STATUS EFIAPI ArmMmuBaseLibConstructor (VOID);
+ extern RETURN_STATUS EFIAPI LzmaDecompressLibConstructor (VOID);
+@@ -181,7 +183,9 @@ SecMain (VOID)
+ 
+   // Run Library Cconstructors
+   DEBUG ((EFI_D_WARN, "SEC: constructor debug\n"));
++#ifndef MDEPKG_NDEBUG
+   BaseDebugLibSerialPortConstructor ();
++#endif
+   DEBUG ((EFI_D_WARN, "SEC: constructor guided-section\n"));
+   ExtractGuidedSectionLibConstructor ();
+   DEBUG ((EFI_D_WARN, "SEC: constructor mmu\n"));
