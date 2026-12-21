@@ -322,7 +322,6 @@ int Tb710fuAudioDevice::startStop(uint32_t mask, uint32_t on)
         ampEnableAttempts = 0;
         ampEnableAfterUs = 0;
         playbackPrimed = false;
-        playbackFadeFrames = 240u; /* 5 ms smooth fade-in */
     } else if (!on && (mask & 1u) && (streamMask & 1u)) {
         /* Drain ADSP TDM pipeline to pure zero on stop */
         submitSilencePeriodLocked();
@@ -359,7 +358,6 @@ int Tb710fuAudioDevice::commitPlayback(uint32_t chunk)
         submitSilencePeriodLocked();
         submitSilencePeriodLocked();
         playbackPrimed = true;
-        if (playbackFadeFrames == 0u) playbackFadeFrames = 240u;
     }
     // Reserve the physical period before touching DMA. stateLock covers copy and submit.
     uint32_t playbackOffset = 0;
@@ -379,18 +377,6 @@ int Tb710fuAudioDevice::commitPlayback(uint32_t chunk)
     } else {
         for (uint32_t i = 0; i < samples; ++i) destination[i] = source[i];
         tb710fu_audio_apply_gain(destination, samples, volumeDb);
-        if (playbackFadeFrames > 0u) {
-            constexpr uint32_t kFadeTotal = 240u;
-            const uint32_t frames = TB710FU_AUDIO_PERIOD_FRAMES;
-            for (uint32_t f = 0; f < frames && playbackFadeFrames > 0u; ++f) {
-                const uint32_t step = kFadeTotal - playbackFadeFrames;
-                const int32_t l = (int32_t)destination[2u * f] * (int32_t)step / (int32_t)kFadeTotal;
-                const int32_t r = (int32_t)destination[2u * f + 1u] * (int32_t)step / (int32_t)kFadeTotal;
-                destination[2u * f] = (int16_t)l;
-                destination[2u * f + 1u] = (int16_t)r;
-                --playbackFadeFrames;
-            }
-        }
     }
 
     uint64_t ctr = 0;

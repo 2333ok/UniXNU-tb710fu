@@ -144,7 +144,6 @@ public:
     struct LapisAmpBusCtx { Tb710fuAudioGeniChannel *stats; uint8_t bus; uint8_t addr; };
     LapisAmpBusCtx ampBusCtx[kAmpCount] = {};
     Tb710fuAmpBus ampBus[kAmpCount] = {};
-    uint32_t playbackFadeFrames = 0;
     bool playbackPrimed = false;
     void submitSilencePeriodLocked();
     Tb710fuAudioGraph graph = {};
