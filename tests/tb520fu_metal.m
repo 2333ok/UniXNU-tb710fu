@@ -1,5 +1,6 @@
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
+#include <time.h>
 
 static NSString *const source =
     @"#include <metal_stdlib>\n"
@@ -129,7 +130,76 @@ static int check(const char *name, BOOL passed) {
     return !passed;
 }
 
-int main(void) {
+static BOOL stress(id<MTLCommandQueue> queue, id<MTLLibrary> lib, int seconds) {
+    NSString *kernel =
+        @"#include <metal_stdlib>\n"
+         "using namespace metal;\n"
+         "kernel void mixBits(device uint* data [[buffer(0)]], uint i [[thread_position_in_grid]]) {"
+         "    uint x = data[i];"
+         "    for (uint j = 0; j < 64; ++j) { x ^= x << 13; x ^= x >> 17; x ^= x << 5; }"
+         "    data[i] = x;"
+         "}";
+    NSError *error = nil;
+    id<MTLLibrary> shaders = [queue.device newLibraryWithSource:kernel options:nil error:&error];
+    if (!shaders) {
+        NSLog(@"Stress shader %@", error);
+        return NO;
+    }
+    id<MTLComputePipelineState> pipe = [queue.device
+        newComputePipelineStateWithFunction:[shaders newFunctionWithName:@"mixBits"] error:&error];
+    if (!pipe) {
+        NSLog(@"Stress pipeline %@", error);
+        return NO;
+    }
+    enum { count = 1048576, passes = 8 };
+    id<MTLBuffer> data = [queue.device newBufferWithLength:count * 4 options:MTLResourceStorageModeShared];
+    uint32_t *words = data.contents;
+    if (!words) return NO;
+    const uint64_t start = clock_gettime_nsec_np(CLOCK_MONOTONIC);
+    int rounds = 0, elapsed = 0, nextReport = 60;
+    do @autoreleasepool {
+        uint32_t seed = (uint32_t)rounds + 1;
+        for (unsigned i = 0; i < count; i++) words[i] = seed + i;
+        for (int n = 0; n < passes; n++) {
+            id<MTLCommandBuffer> cmd = queue.commandBuffer;
+            id<MTLComputeCommandEncoder> enc = cmd.computeCommandEncoder;
+            [enc setComputePipelineState:pipe];
+            [enc setBuffer:data offset:0 atIndex:0];
+            [enc dispatchThreads:MTLSizeMake(count, 1, 1) threadsPerThreadgroup:MTLSizeMake(128, 1, 1)];
+            if (!submit(cmd, enc, n)) return NO;
+        }
+        for (unsigned i = rounds % 1024; i < count; i += 1024) {
+            uint32_t x = seed + i;
+            for (int j = 0; j < 64 * passes; j++) {
+                x ^= x << 13;
+                x ^= x >> 17;
+                x ^= x << 5;
+            }
+            if (words[i] != x) {
+                NSLog(@"Round %d element %u got %u expected %u", rounds, i, words[i], x);
+                return NO;
+            }
+        }
+        if (!compute(queue, lib, 4096, NO) || !texture(queue, lib, YES, NO) ||
+            !texture(queue, lib, NO, NO) || !texture(queue, lib, NO, YES)) return NO;
+        rounds++;
+        elapsed = (int)((clock_gettime_nsec_np(CLOCK_MONOTONIC) - start) / 1000000000);
+        if (elapsed >= nextReport || elapsed >= seconds) {
+            printf("%d s, %d rounds, %d dispatches, %d draws\n", elapsed, rounds,
+                   rounds * (passes + 32), rounds * 32);
+            fflush(stdout);
+            nextReport += 60;
+        }
+    } while (elapsed < seconds);
+    return YES;
+}
+
+int main(int argc, const char *argv[]) {
+    int seconds = argc == 3 ? atoi(argv[2]) : 0;
+    if (argc != 1 && (argc != 3 || strcmp(argv[1], "--stress") || seconds <= 0)) {
+        fprintf(stderr, "usage: tb520fu-metal [--stress seconds]\n");
+        return 1;
+    }
     @autoreleasepool {
         id<MTLDevice> device = MTLCreateSystemDefaultDevice();
         id<MTLCommandQueue> queue = device.newCommandQueue;
@@ -146,6 +216,7 @@ int main(void) {
         failures += check("upload readback", texture(queue, lib, YES, NO));
         failures += check("render readback", texture(queue, lib, NO, NO));
         failures += check("buffer-backed render", texture(queue, lib, NO, YES));
+        if (!failures && seconds) failures += check("stress", stress(queue, lib, seconds));
         return failures != 0;
     }
 }
