@@ -1,4 +1,4 @@
-"""Replace the GPU bundle in the lapis NGPUADD2 payload and its owner trust entry."""
+"""Replace the GPU bundle in the lapis NGPUADD2 payload and update GPU and HAL trust entries."""
 from pathlib import Path
 import struct
 import sys
@@ -28,7 +28,7 @@ def entries(data):
         yield name, (mode, content, data[start:at])
 
 
-def replace_gpu(base, gpu, output):
+def replace_gpu(base, gpu, audio, output):
     prefix = 'GPUBundles/NativeAdrenoMetal.bundle/'
     executable = prefix + 'Contents/MacOS/NativeAdrenoMetal'
     original = dict(entries((base / 'power-wifi.addon').read_bytes()))
@@ -55,7 +55,9 @@ def replace_gpu(base, gpu, output):
     old = cdhash(original[executable][1])
     new = cdhash(replacements[executable][1])
     cache = (base / 'tc-audio.bin').read_bytes()
-    start, end = struct.unpack_from('<II', cache, 4)
+    modules, start, end = struct.unpack_from('<III', cache)
+    if start != 4 + modules * 4:
+        raise ValueError('unexpected trust cache header')
     version, _, count = struct.unpack_from('<I16sI', cache, start)
     if version != 2 or end - start != 24 * (count + 1):
         raise ValueError('invalid owner trust module')
@@ -63,11 +65,21 @@ def replace_gpu(base, gpu, output):
     records[new] = records.pop(old)
     if len(records) != count:
         raise ValueError('duplicate GPU trust entry')
+    # The HAL lives on Data and is deployed separately. Keep the installed
+    # driver trusted until the newly signed bundle is installed.
+    hal = cdhash((audio / 'Contents/MacOS/Tb710fuAudio').read_bytes(), audio)
+    records[hal] = bytes((2, 0, 0, 0))  # SHA-256, no flags
     hashes = sorted(records)
     ident = uuid.uuid5(uuid.NAMESPACE_URL, 'org.blu-sharky.adreno-metal:' + ''.join(h.hex() for h in hashes))
-    owner = struct.pack('<I16sI', version, ident.bytes, count)
+    owner = struct.pack('<I16sI', version, ident.bytes, len(records))
     owner += b''.join(h + records[h] for h in hashes)
-    (output / 'tc-audio.bin').write_bytes(cache[:start] + owner + cache[end:])
+    header = bytearray(cache[:start])
+    delta = len(owner) - (end - start)
+    for pos in range(8, start, 4):
+        offset, = struct.unpack_from('<I', cache, pos)
+        struct.pack_into('<I', header, pos, offset + delta)
+    (output / 'tc-audio.bin').write_bytes(header + owner + cache[end:])
+    print(f'HAL CDHash={hal.hex()}, owner entries={len(records)}')
 
 
 if __name__ == '__main__':

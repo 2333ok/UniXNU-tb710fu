@@ -6,6 +6,7 @@ Usage:
 Writes OUTDIR/Tb710fuAudio.driver and OUTDIR/trust.json (executable CDHash).
 """
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -18,7 +19,13 @@ if len(sys.argv) not in (2, 3):
 out = Path(sys.argv[1]).resolve()
 target = sys.argv[2] if len(sys.argv) == 3 else "arm64e-apple-macos15.0"
 
-mac_sdk = subprocess.check_output(["xcrun", "--sdk", "macosx", "--show-sdk-path"], text=True).strip()
+linux = sys.platform == "linux"
+if linux:
+    mac_sdk = os.environ["SDKROOT"]
+    compiler = ["clang", "--ld-path=" + os.environ["LD64"]]
+else:
+    compiler = ["xcrun", "clang"]
+    mac_sdk = subprocess.check_output(["xcrun", "--sdk", "macosx", "--show-sdk-path"], text=True).strip()
 bundle = out / "Tb710fuAudio.driver"
 shutil.rmtree(bundle, ignore_errors=True)
 contents = bundle / "Contents"
@@ -27,7 +34,7 @@ macos_dir.mkdir(parents=True)
 executable = macos_dir / "Tb710fuAudio"
 
 subprocess.run([
-    "xcrun", "clang",
+    *compiler,
     "-target", target,
     "-isysroot", mac_sdk,
     "-I", str(ROOT / "package" / "Tb710fuAudio"),
@@ -40,11 +47,16 @@ subprocess.run([
 ], check=True)
 
 shutil.copyfile(ROOT / "hal" / "Info.plist", contents / "Info.plist")
-subprocess.run(["codesign", "--force", "--sign", "-", str(bundle)], check=True)
-info = subprocess.check_output(["codesign", "-dvvv", str(executable)], stderr=subprocess.STDOUT, text=True)
-m = re.search(r"CDHash=([0-9a-fA-F]{40})", info)
-if not m:
-    raise RuntimeError(f"Could not extract CDHash from codesign output:\n{info}")
-cdhash = m.group(1).lower()
+if linux:
+    from metal_signature import cdhash as read_cdhash
+    subprocess.run(["rcodesign", "sign", "-C", "/dev/null", bundle], check=True)
+    cdhash = read_cdhash(executable.read_bytes(), bundle).hex()
+else:
+    subprocess.run(["codesign", "--force", "--sign", "-", str(bundle)], check=True)
+    info = subprocess.check_output(["codesign", "-dvvv", str(executable)], stderr=subprocess.STDOUT, text=True)
+    m = re.search(r"CDHash=([0-9a-fA-F]{40})", info)
+    if not m:
+        raise RuntimeError(f"Could not extract CDHash from codesign output:\n{info}")
+    cdhash = m.group(1).lower()
 (out / "trust.json").write_text(json.dumps({"cdhash": cdhash, "bundle": "Tb710fuAudio.driver"}, indent=2) + "\n")
 print(f"Built {bundle} cdhash={cdhash}")

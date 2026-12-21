@@ -1,4 +1,4 @@
-"""Read the SHA-256 CodeDirectory used by the TB520FU GPU trust module."""
+"""Read the SHA-256 CodeDirectory used by the TB520FU GPU and audio bundles."""
 import hashlib
 import struct
 
@@ -32,7 +32,7 @@ def cdhash(image, bundle=None):
         def verify(slot, data):
             at = hashes + 32 * slot
             if hashlib.sha256(data).digest() != directory[at:at + 32]:
-                raise ValueError(f'GPU signature mismatch at slot {slot}')
+                raise ValueError(f'bundle signature mismatch at slot {slot}')
 
         for i in range(pages):
             verify(i, image[i * 4096:min((i + 1) * 4096, limit)])
