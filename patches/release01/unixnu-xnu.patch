@@ -1,0 +1,151 @@
+diff --git a/patches/xnu-12377/offline-owner-root-binding-audit.patch b/patches/xnu-12377/offline-owner-root-binding-audit.patch
+index 3fd2b26..5b82dbc 100644
+--- a/patches/xnu-12377/offline-owner-root-binding-audit.patch
++++ b/patches/xnu-12377/offline-owner-root-binding-audit.patch
+@@ -2,7 +2,7 @@ diff --git a/bsd/kern/bsd_init.c b/bsd/kern/bsd_init.c
+ index a6c3a05b..9c70d1f8 100644
+ --- a/bsd/kern/bsd_init.c
+ +++ b/bsd/kern/bsd_init.c
+-@@ -1057,9 +1057,41 @@ bsd_init(void)
++@@ -1057,9 +1057,30 @@ bsd_init(void)
+  		if (require_rootauth) {
+  			/* enforce sealedness */
+  			int autherr = VNOP_IOCTL(rootvnode, FSIOC_KERNEL_ROOTAUTH, NULL, 0, vfs_context_kernel());
+@@ -11,9 +11,7 @@ index a6c3a05b..9c70d1f8 100644
+ +#if defined(XNU_OWNER_ROOT_AUDIT) && XNU_OWNER_ROOT_AUDIT
+ +			{
+ +				extern int native_verified_block_root_authorized(dev_t);
+-+				extern volatile int native_owner_root_apple_autherr, native_owner_root_decision, native_owner_root_readonly;
+-+				extern volatile dev_t native_owner_root_mount_device, native_owner_root_selected_device;
+-+				extern void native_owner_root_checkpoint(int, int, dev_t);
+++				extern volatile dev_t native_owner_root_mount_device;
+ +				mount_t root_mount = vnode_mount(rootvnode);
+ +				vnode_t device_vnode = vfs_devvp(root_mount);
+ +				dev_t device = device_vnode ? vnode_specrdev(device_vnode) : NODEV;
+@@ -21,58 +19,28 @@ index a6c3a05b..9c70d1f8 100644
+ +				int owner = readonly && device_vnode && native_verified_block_root_authorized(device);
+ +				if (device_vnode) vnode_put(device_vnode);
+ +				native_owner_root_mount_device = device;
+-+				native_owner_root_selected_device = rootdev;
+-+				native_owner_root_apple_autherr = autherr;
+-+				native_owner_root_decision = owner;
+-+				native_owner_root_readonly = readonly;
+ +#if defined(XNU_OWNER_ROOT_TRUST) && XNU_OWNER_ROOT_TRUST
+ +				owner_authorized = owner;
+ +#endif
+-+				native_owner_root_checkpoint(autherr, owner, device);
+ +			}
+ +#endif
+ +			if (autherr && !owner_authorized) {
+  				panic("rootvp not authenticated after mounting");
+  			}
+ +#if defined(XNU_OWNER_ROOT_TRUST) && XNU_OWNER_ROOT_TRUST
+-+			{
+-+				extern volatile int native_owner_root_accepted;
+-+				extern void native_owner_root_accepted_checkpoint(int, int);
+-+				native_owner_root_accepted = owner_authorized;
+-+				native_owner_root_accepted_checkpoint(autherr, owner_authorized);
+-+			}
+++			extern volatile int native_owner_root_accepted;
+++			native_owner_root_accepted = owner_authorized;
+ +#endif
+  		}
+  	}
+  
+-@@ -1189,6 +1221,32 @@ bsd_init(void)
++@@ -1189,6 +1210,11 @@ bsd_init(void)
+  	bsd_init_kprintf("done\n");
+  }
+  
+ +#if defined(XNU_OWNER_ROOT_AUDIT) && XNU_OWNER_ROOT_AUDIT
+-+#if defined(XNU_OWNER_ROOT_TRUST) && XNU_OWNER_ROOT_TRUST
+-+volatile int native_owner_root_trust_enabled = 1;
+-+#else
+-+volatile int native_owner_root_trust_enabled = 0;
+-+#endif
+ +volatile int native_owner_root_accepted = 0;
+-+volatile int native_owner_root_apple_autherr = -1;
+-+volatile int native_owner_root_decision = -1;
+-+volatile int native_owner_root_readonly = -1;
+ +volatile dev_t native_owner_root_mount_device = NODEV;
+-+volatile dev_t native_owner_root_selected_device = NODEV;
+-+void native_owner_root_accepted_checkpoint(int, int);
+-+__attribute__((noinline)) void
+-+native_owner_root_accepted_checkpoint(int apple, int owner)
+-+{
+-+	__asm__ volatile("" : : "r"(apple), "r"(owner) : "memory");
+-+}
+-+void native_owner_root_checkpoint(int, int, dev_t);
+-+__attribute__((noinline)) void
+-+native_owner_root_checkpoint(int apple, int owner, dev_t device)
+-+{
+-+	__asm__ volatile("" : : "r"(apple), "r"(owner), "r"(device) : "memory");
+-+}
+ +#endif
+ +
+  void
+diff --git a/patches/xnu-12377/zzz-boot-progress.patch b/patches/xnu-12377/zzz-boot-progress.patch
+index a94a6ec..9a33d05 100644
+--- a/patches/xnu-12377/zzz-boot-progress.patch
++++ b/patches/xnu-12377/zzz-boot-progress.patch
+@@ -7,7 +7,7 @@ index 7febaca6..5bc65a1e 100644
+  /*
+   * Copyright (c) 2000-2021 Apple Inc. All rights reserved.
+   *
+-@@ -569,6 +570,7 @@ native_mobile_graphics_load_probe(void)
++@@ -481,6 +482,7 @@ bsd_rooted_ramdisk(void)
+  void
+  bsd_init(void)
+  {
+@@ -44,14 +44,6 @@ index 7febaca6..5bc65a1e 100644
+  			break;
+  		}
+  		rootdevice[0] = '\0';
+-@@ -1104,6 +1110,7 @@ bsd_init(void)
+- 				extern void native_owner_root_accepted_checkpoint(int, int);
+- 				native_owner_root_accepted = owner_authorized;
+- 				native_owner_root_accepted_checkpoint(autherr, owner_authorized);
+-+				boot_progress_stage("root authentication decision recorded");
+- 			}
+- #endif
+- 		}
+ diff --git a/bsd/kern/kern_exec.c b/bsd/kern/kern_exec.c
+ index 0daa1a2e..b823dc0d 100644
+ --- a/bsd/kern/kern_exec.c
+diff --git a/profiles/arch/arm64e/patches/xnu/series b/profiles/arch/arm64e/patches/xnu/series
+index 6af070f..a036685 100644
+--- a/profiles/arch/arm64e/patches/xnu/series
++++ b/profiles/arch/arm64e/patches/xnu/series
+@@ -35,12 +35,9 @@
+ ../../../../../patches/xnu-12377/mockfs-statfs.patch
+ ../../../../../patches/xnu-12377/mockfs-test-file.patch
+ ../../../../../patches/xnu-12377/mockfs-typed-allocation.patch
+-../../../../../patches/xnu-12377/native-lookup-trace.patch
+ ../../../../../patches/xnu-12377/native-union-getattrlistbulk.patch
+ ../../../../../patches/xnu-12377/native-union-lower-directory.patch
+ ../../../../../patches/xnu-12377/native-union-statfs-fsid.patch
+-../../../../../patches/xnu-12377/native-work-interval-trace.patch
+-../../../../../patches/xnu-12377/offline-component-load-probes.patch
+ ../../../../../patches/xnu-12377/offline-legacy-start.patch
+ ../../../../../patches/xnu-12377/offline-native-gpu-broker.patch
+ ../../../../../patches/xnu-12377/offline-owner-boot-manifest.patch
+diff --git a/profiles/os/macos-27.3-26C5035r/patches/xnu/series b/profiles/os/macos-27.3-26C5035r/patches/xnu/series
+index 9c3a3c5..47ff864 100644
+--- a/profiles/os/macos-27.3-26C5035r/patches/xnu/series
++++ b/profiles/os/macos-27.3-26C5035r/patches/xnu/series
+@@ -15,7 +15,6 @@ arch:../../../patches/xnu-12377/darwin26-shared-region.patch
+ ../xnu-12377/macos-union-one-volume.patch
+ ../xnu-12377/macos-union-shutdown.patch
+ ../xnu-12377/macos-kqworkloop-limits.patch
+-../xnu-12377/macos-exec-log.patch
+ ../xnu-12377/macos-apfs-boot-shim.patch
+ ../xnu-12377/macos-read-only-system-volume.patch
+ ../xnu-12377/macos-rw-held-report.patch
+@@ -30,7 +29,6 @@ arch:../../../patches/xnu-12377/darwin26-shared-region.patch
+ ../xnu-12377/macos-addon-sbin.patch
+ ../xnu-12377/window-memory-excluded-ranges.patch
+ ../xnu-12377/xnuconfig-macos-memorystatus-policy.patch
+-../xnu-12377/xnuconfig-work-interval-counters.patch
+ ../xnu-12377/xnuconfig-timebase-trap-count.patch
+ ../xnu-12377/vfs-union-readdir-report.patch
+ ../xnu-12377/vfs-union-below-walk.patch
