@@ -40,16 +40,6 @@ static const Answer kAnswers[] = {
     {TB710FU_BATTMGR_OP_USB_GET, 7, 6, 0},              /* adapter type */
     {TB710FU_BATTMGR_OP_USB_GET, 5, 2000000, 0},        /* input current limit */
     {TB710FU_BATTMGR_OP_USB_GET, 4, 3000000, 0},        /* port's most */
-    {TB710FU_BATTMGR_OP_BOARD_GET, 0x8a, 3600, 0},      /* gauge 1 remaining */
-    {TB710FU_BATTMGR_OP_BOARD_GET, 0x8b, 4900, 0},      /* gauge 1 full */
-    {TB710FU_BATTMGR_OP_BOARD_GET, 0xa6, 3500, 0},      /* gauge 2 remaining */
-    {TB710FU_BATTMGR_OP_BOARD_GET, 0xa7, 4900, 0},      /* gauge 2 full */
-    {TB710FU_BATTMGR_OP_BOARD_GET, 0x07, 6, 0},         /* adapter type as the board sees it */
-    {TB710FU_BATTMGR_OP_BOARD_GET, 0x33, 18, 0},        /* adapter watts */
-    {TB710FU_BATTMGR_OP_BOARD_GET, 0x18, 1, 0},         /* PD authenticated */
-    {TB710FU_BATTMGR_OP_BOARD_GET, 0x03, 1, 0},         /* cell 1 authenticated */
-    {TB710FU_BATTMGR_OP_BOARD_GET, 0xa5, 1, 0},         /* cell 2 authenticated */
-    {TB710FU_BATTMGR_OP_BOARD_GET, 0x2a, 0, 0},         /* input not suspended */
 };
 
 static void frame(uint8_t out[24], uint32_t opcode, uint32_t property, uint32_t value, uint32_t result)
@@ -66,7 +56,7 @@ static void frame(uint8_t out[24], uint32_t opcode, uint32_t property, uint32_t 
 static uint32_t get32(const uint8_t *p) { return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24; }
 
 /* Answers one request; returns the codec's result, or -1 when no request was due. */
-static int answer(Tb710fuBattmgr *bm, int overrideGauges)
+static int answer(Tb710fuBattmgr *bm)
 {
     uint8_t out[TB710FU_BATTMGR_REQUEST_BYTES];
     const uint32_t n = tb710fu_battmgr_next(bm, out);
@@ -88,15 +78,14 @@ static int answer(Tb710fuBattmgr *bm, int overrideGauges)
     CHECK(found != NULL);
     if (!found) return -1;
     uint8_t reply[24];
-    const int gauge = property == 0x8a || property == 0x8b || property == 0xa6 || property == 0xa7;
-    frame(reply, opcode, property, found->value, gauge && overrideGauges ? 1 : found->result);
+    frame(reply, opcode, property, found->value, found->result);
     return tb710fu_battmgr_receive(bm, reply, 24);
 }
 
-static void runCycle(Tb710fuBattmgr *bm, int overrideGauges)
+static void runCycle(Tb710fuBattmgr *bm)
 {
     for (unsigned guard = 0; guard < 64; ++guard) {
-        const int r = answer(bm, overrideGauges);
+        const int r = answer(bm);
         if (r < 0) break;
         if (r == BmCycleDone) return;
     }
@@ -108,9 +97,9 @@ static void test_full_cycle(void)
     Tb710fuBattmgr bm;
     tb710fu_battmgr_init(&bm);
     tb710fu_battmgr_refresh(&bm, 1);
-    runCycle(&bm, 0);
+    runCycle(&bm);
     CHECK(bm.cycles_done == 1);
-    CHECK(bm.responses >= 29);
+    CHECK(bm.responses == sizeof kAnswers / sizeof kAnswers[0]);
 
     Tb710fuBatterySnapshot s;
     memset(&s, 0, sizeof s);
@@ -144,12 +133,15 @@ static void test_capacity_fallback(void)
     Tb710fuBattmgr bm;
     tb710fu_battmgr_init(&bm);
     tb710fu_battmgr_refresh(&bm, 1);
-    runCycle(&bm, 1);  /* every gauge answers an error */
+    runCycle(&bm);
+    /* Lapis reads BATT_CAPACITY in hundredths, without vendor gauge properties. */
+    CHECK(!(bm.valid & (1u << BmGauge1Full)));
+    bm.value[BmCapacity] = 7250;
     Tb710fuBatterySnapshot s;
     memset(&s, 0, sizeof s);
     tb710fu_battmgr_snapshot(&bm, &s);
     CHECK(s.charge_known == 1);
-    CHECK(s.percent == 72);  /* 7240 hundredths of a percent, rounded */
+    CHECK(s.percent == 73);
 }
 
 static void test_pd_input_and_net_discharge(void)
@@ -158,18 +150,24 @@ static void test_pd_input_and_net_discharge(void)
     Tb710fuBatterySnapshot s;
     tb710fu_battmgr_init(&bm);
     tb710fu_battmgr_refresh(&bm, 1);
-    runCycle(&bm, 0);
+    runCycle(&bm);
     bm.value[BmUsbType] = 1;  /* USB class differs from the adapter type. */
     bm.value[BmUsbCurrent] = 500000;
     bm.value[BmUsbMax] = 500000;
     bm.value[BmUsbLimit] = 500000;
-    bm.value[BmPdVerified] = 0;
     bm.value[BmCurrent] = 700000;
     tb710fu_battmgr_snapshot(&bm, &s);
     CHECK(s.external && !s.charging && s.current_ma == -700);
-    CHECK(s.adapter_type == 6 && s.source_watts == 18);
+    CHECK(s.adapter_type == 6 && s.adapter_watts == 5);
+    CHECK(s.source_watts == -1 && s.pd_verified == -1 && s.input_suspended == -1);
     CHECK(s.adapter_ma == 500 && s.usb_max_ua == 500000 && s.usb_limit_ua == 500000);
-    CHECK(s.pd_verified == 0);
+
+    /* Exercise optional snapshot fields explicitly. Lapis never requests BOARD_GET. */
+    bm.valid |= (1u << BmPowerMax) | (1u << BmPdVerified) | (1u << BmInputSuspend);
+    bm.value[BmPowerMax] = 18;
+    bm.value[BmPdVerified] = 0;
+    tb710fu_battmgr_snapshot(&bm, &s);
+    CHECK(s.source_watts == 18 && s.pd_verified == 0);
 
     bm.value[BmCurrent] = -700000;
     tb710fu_battmgr_snapshot(&bm, &s);
@@ -313,7 +311,7 @@ static void test_input_limit_policy(void)
     tb710fu_battmgr_init(&bm);
     bm.sdp_limit_ua = 900000;  /* usb-sdp-ma=900 */
     tb710fu_battmgr_refresh(&bm, 0);
-    runCycle(&bm, 0);
+    runCycle(&bm);
     /* the answered limit is 2 A, above 900 mA, so nothing is due */
     CHECK(bm.limit_due == 0);
     CHECK(bm.limit_sets == 0);
@@ -355,7 +353,7 @@ static void test_zero_limit_never_writes(void)
     Tb710fuBattmgr bm;
     tb710fu_battmgr_init(&bm);
     tb710fu_battmgr_refresh(&bm, 0);
-    runCycle(&bm, 0);
+    runCycle(&bm);
     uint8_t out[TB710FU_BATTMGR_REQUEST_BYTES];
     CHECK(tb710fu_battmgr_next(&bm, out) == 0);
     CHECK(bm.limit_due == 0);
