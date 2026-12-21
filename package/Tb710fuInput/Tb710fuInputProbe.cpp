@@ -129,6 +129,7 @@ inline void wr32(const Region &region, uint32_t offset, uint32_t value)
 /* ---- state ---- */
 
 Region gSe;
+Region gTouchIrq;
 Region gWrap;
 Region gSpiPins;
 Region gSpmiCore;
@@ -245,6 +246,8 @@ volatile uint32_t gTouchReportFailures = 0u;
 volatile uint32_t gTouchLastX = 0u;
 volatile uint32_t gTouchLastY = 0u;
 volatile uint32_t gPointerReports = 0u;
+uint32_t gManualBlank;
+uint32_t gTapWakePending;
 volatile uint32_t gKeyPowerPresses = 0u;
 volatile uint32_t gKeyVolUpPresses = 0u;
 volatile uint32_t gKeyVolDownPresses = 0u;
@@ -1127,20 +1130,22 @@ bool touch_prepare(void)
                     (p[3] >> TB710FU_TLMM_MUX_SHIFT) & TB710FU_TLMM_MUX_MASK);
     }
     {
-        Region irqPin{}, rstPin{};
+        Region &irqPin = gTouchIrq;
+        Region rstPin{};
         uint32_t irqCfg = 0, irqAfter = 0, irqIo = 0, rstCfg = 0, rstIo = 0;
         if (map_region(TB710FU_TLMM_BASE + TB710FU_GPIO_TS_IRQ * TB710FU_TLMM_GPIO_STRIDE,
                        TB710FU_TLMM_GPIO_STRIDE, irqPin)) {
             irqCfg = rd32(irqPin, 0u);
-            /* DTS irq-gpios = <&tlmm 162 0x2001> (ACTIVE_LOW | PULL_UP). UEFI leaves
-             * pull-down (0x0001) which holds active-low IRQ low; switch to input +
-             * pull-up (3) + 8 mA (3<<6). */
+            // The Lenovo driver requests IRQF_TRIGGER_RISING | IRQF_ONESHOT.
             const uint32_t wantIrq = (irqCfg & ~(3u | (15u << 2) | (7u << 6) | (1u << 9))) |
                                      3u | (3u << 6);
             wr32(irqPin, 0u, wantIrq);
             irqAfter = rd32(irqPin, 0u);
             irqIo = rd32(irqPin, 4u);
-            irqPin.keep->release();
+            // Latch rising edges locally. Leave forwarding to the GIC disabled.
+            const uint32_t intr = rd32(irqPin, 8u);
+            wr32(irqPin, 8u, (intr & ~0x1fu) | (1u<<4) | (1u<<2) | (1u<<1));
+            wr32(irqPin, 12u, 0u);
         }
         if (map_region(TB710FU_TLMM_BASE + TB710FU_GPIO_PANEL_RESET * TB710FU_TLMM_GPIO_STRIDE,
                        TB710FU_TLMM_GPIO_STRIDE, rstPin)) {
@@ -1505,6 +1510,7 @@ void touch_loop(void)
     uint64_t warmPollTicks = 0, lastContact = 0;
     uint64_t recoveryCooldownTicks = 0, lastRecoveryMach = 0;
     unsigned watchdogStreak = 0u;
+    uint64_t lastRead=0;
     bool dtwDown = false;
     uint64_t dtwDownNs = 0u;
     uint16_t dtwDownX = 0u, dtwDownY = 0u;
@@ -1518,7 +1524,25 @@ void touch_loop(void)
         // The first 65 bytes include all contacts and the touch checksum.
         const size_t reportBytes = __atomic_load_n(&gPenEnabled, __ATOMIC_ACQUIRE)
             ? sizeof(reportBuf) : TB710FU_NVT_PEN_OFFSET;
-        if (tb710fu_backlight_is_off()) {
+        const bool asleep = tb710fu_backlight_is_off();
+        if (!asleep || (__atomic_load_n(&gDtwEnabled, __ATOMIC_RELAXED) && tb710fu_cover_is_closed()!=1)) {
+            // Read an idle panel on a latched rising edge. Keep polling through lift and recovery.
+            if (gTouchIrq.va) {
+                const uint64_t t = now_ns();
+                const bool ready = (rd32(gTouchIrq, 12u) & 1u) != 0;
+                if (ready) wr32(gTouchIrq, 12u, 0u);
+                // A missing release edge must not leave a button down.
+                if (!ready && !watchdogStreak && !__atomic_load_n(&gPenDirty, __ATOMIC_ACQUIRE)) {
+                    const bool active = pointerId || gPrevTouchCount || gPenActive || waitForLift || dtwDown;
+                    if (!active || t-lastRead < 50000000ull) {
+                        IOSleep(active ? 1 : 3);
+                        continue;
+                    }
+                }
+                lastRead=t;
+            }
+        }
+        if (asleep) {
             if (pointerId != 0u) {
                 pointer_submit(0, pointerX, pointerY, true);
                 pointerId = 0u;
@@ -1580,12 +1604,9 @@ void touch_loop(void)
                         }
                         if (secondMatch) {
                             dtwHaveFirst = false;
-                            waitForLift = true;
+                            waitForLift = false;
+                            __atomic_store_n(&gTapWakePending, 1u, __ATOMIC_RELEASE);
                             const uint32_t wakes = __atomic_add_fetch(&gDtwWakes, 1u, __ATOMIC_RELAXED);
-                            (void)tb710fu_backlight_power(true);
-                            if (IOPMrootDomain *root = ::IOService::getPMRootDomain()) {
-                                root->requestUserActive(gKeysDevice, "DoubleTap");
-                            }
                             TB710FU_LOG("touch: double-tap wake at (%u,%u) wakes=%u\n",
                                         (unsigned)dtwDownX, (unsigned)dtwDownY, wakes);
                         } else {
@@ -1601,7 +1622,7 @@ void touch_loop(void)
                     dtwHaveFirst = false;
                 }
             }
-            IOSleep(25);
+            IOSleep(4);
             continue;
         }
         dtwDown = false;
@@ -1624,8 +1645,6 @@ void touch_loop(void)
         if (!firstEventDump) {
             firstEventDump = true;
             log_touch_hex("first", gChip.event_buf, reportBuf, reportBytes);
-            touch_probe_buffers("first");
-            touch_history("history-boot");
         }
         if (!firstRawLogged) {
             bool allSame = true;
@@ -1706,7 +1725,6 @@ void touch_loop(void)
                                 (unsigned)((now_ns() - reloadStart) / 1000000ull));
                     if (!postReloadDumped) {
                         postReloadDumped = true;
-                        touch_probe_buffers("post-reload");
                     }
                     continue;
                 }
@@ -1840,7 +1858,7 @@ void touch_loop(void)
         } else {
             // A following tap can arrive before the next display frame. Return to the
             // ordinary idle poll after the gesture burst ends.
-            IOSleep(lastContact && now - lastContact < warmPollTicks ? 8 : 16);
+            IOSleep(gTouchIrq.va ? 4 : (lastContact && now - lastContact < warmPollTicks ? 8 : 16));
         }
     }
     TB710FU_LOG("touch: loop ended\n");
@@ -1941,7 +1959,6 @@ void touch_start(void)
         }
     }
 
-    touch_probe_buffers("start");
     if (!ensure_hid_family()) return;
     gHidResource = wait_for_hid_resource(5000u);
     if (!gHidResource) {
@@ -2191,11 +2208,26 @@ void keys_loop(void)
     uint64_t pwrSleepDeadlineNs = 0u;
     uint64_t sysSleepDeadlineNs = 0u;
     bool pwrSwallowed = false;
+    bool wasDark = false;
+    uint64_t tapWakeUntil = 0;
     bool releasingWake = false;
     uint64_t holdUntilNs = 0;
 
     while (!gStop) {
-        lapis_ktz_sync(lapis_display_blank());
+        // Send System Wake Up through the same HID worker as a physical wake.
+        if (__atomic_exchange_n(&gTapWakePending, 0u, __ATOMIC_ACQ_REL)) {
+            __atomic_store_n(&gManualBlank, 0u, __ATOMIC_RELEASE);
+            if (auto *root = ::IOService::getPMRootDomain())
+                root->requestUserActive(gKeysDevice, "DoubleTap");
+            tapWakeUntil = now_ns() + 120000000ull;
+        }
+        // Once macOS blanks the scanout it owns the next display wake.
+        const bool blank = lapis_display_blank();
+        if (blank) __atomic_store_n(&gManualBlank, 0u, __ATOMIC_RELEASE);
+        lapis_ktz_sync(blank || __atomic_load_n(&gManualBlank, __ATOMIC_ACQUIRE));
+        const bool dark = tb710fu_backlight_is_off();
+        if (dark && !wasDark) __atomic_add_fetch(&gKeySleeps, 1u, __ATOMIC_RELAXED);
+        wasDark = dark;
         uint8_t pressed = 0u;
         const uint64_t now = now_ns();
 
@@ -2207,17 +2239,11 @@ void keys_loop(void)
             tb710fu_key_filter_reset(&gKeyFilter);
             keys_submit(0);
         }
-        if (pwrSleepDeadlineNs != 0u && now >= pwrSleepDeadlineNs) {
-            pwrSleepDeadlineNs = 0u;
-            if (!tb710fu_backlight_is_off()) {
-                TB710FU_LOG("keys: power short-press -> backlight OFF\n");
-                if (tb710fu_backlight_power(false)) {
-                    TB710FU_LOG("keys: backlight OFF\n");
-                    __atomic_add_fetch(&gKeySleeps, 1u, __ATOMIC_RELAXED);
-                    if (__atomic_load_n(&tb710fu_wake_ready, __ATOMIC_ACQUIRE)) {
-                        sysSleepDeadlineNs = now + 1500000000ull;
-                    }
-                }
+        if (pwrSleepDeadlineNs && now >= pwrSleepDeadlineNs) {
+            pwrSleepDeadlineNs = 0;
+            if (!lapis_display_blank() && !tb710fu_backlight_is_off()) {
+                __atomic_store_n(&gManualBlank, 1u, __ATOMIC_RELEASE);
+                TB710FU_LOG("keys: short press requested KTZ off\n");
             }
         }
         if (sysSleepDeadlineNs != 0u && now >= sysSleepDeadlineNs) {
@@ -2256,10 +2282,11 @@ void keys_loop(void)
                 __atomic_add_fetch(&gKeyPowerPresses, 1u, __ATOMIC_RELAXED);
                 pwrSleepDeadlineNs = 0u;
                 sysSleepDeadlineNs = 0u;
-                if (lapis_display_blank() || tb710fu_backlight_is_off()) {
+                if (lapis_display_blank() || tb710fu_backlight_is_off() ||
+                    __atomic_load_n(&gManualBlank, __ATOMIC_ACQUIRE)) {
+                    __atomic_store_n(&gManualBlank, 0u, __ATOMIC_RELEASE);
                     pwrSwallowed = true;
                     TB710FU_LOG("keys: power down (asleep) -> request wake\n");
-                    (void)tb710fu_backlight_power(true);
                     if (auto *root = ::IOService::getPMRootDomain()) {
                         root->requestUserActive(gKeysDevice, "PowerButton");
                     }
@@ -2279,9 +2306,8 @@ void keys_loop(void)
                             (unsigned long long)heldMs, pwrSwallowed ? 1u : 0u,
                             tb710fu_backlight_is_off() ? 1u : 0u);
                 if (!pwrSwallowed && heldMs > 0ull && heldMs < 1500ull && !tb710fu_backlight_is_off()) {
-                    /* Give macOS 600 ms to act on CONSUMER_POWER via Display PM;
-                     * if the backlight is still on after that, extinguish it directly. */
-                    pwrSleepDeadlineNs = now + 600000000ull;
+                    // Let the HID release finish before switching off both LED controllers.
+                    pwrSleepDeadlineNs = (now > holdUntilNs ? now : holdUntilNs) + 100000000ull;
                 }
                 pwrSwallowed = false;
                 pwrDownNs = 0u;
@@ -2290,7 +2316,7 @@ void keys_loop(void)
             uint8_t hidSample = cur;
             if (now < holdUntilNs && !pwrSwallowed) hidSample |= TB710FU_KEY_SAMPLE_POWER;
             if (pwrSwallowed) hidSample = (uint8_t)(hidSample & ~TB710FU_KEY_SAMPLE_POWER);
-            const uint8_t physBits = (uint8_t)(tb710fu_keys_hid_bits(hidSample) | (pwrSwallowed ? 8u : 0u));
+            const uint8_t physBits = (uint8_t)(tb710fu_keys_hid_bits(hidSample) | ((pwrSwallowed || now < tapWakeUntil) ? 8u : 0u));
             const uint8_t mediaBits = (uint8_t)__atomic_load_n(&gPogoMediaBits, __ATOMIC_ACQUIRE);
             keys_submit((uint8_t)(physBits | mediaBits));
             prevStable = cur;
@@ -2299,7 +2325,7 @@ void keys_loop(void)
             const uint8_t mediaBits = (uint8_t)__atomic_load_n(&gPogoMediaBits, __ATOMIC_ACQUIRE);
             if (mediaBits != sPrevMedia) {
                 sPrevMedia = mediaBits;
-                const uint8_t physBits = (uint8_t)(tb710fu_keys_hid_bits(prevStable) | (pwrSwallowed ? 8u : 0u));
+                const uint8_t physBits = (uint8_t)(tb710fu_keys_hid_bits(prevStable) | ((pwrSwallowed || now < tapWakeUntil) ? 8u : 0u));
                 keys_submit((uint8_t)(physBits | mediaBits));
             }
         }

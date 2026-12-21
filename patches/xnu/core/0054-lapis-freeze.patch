@@ -1,0 +1,43 @@
+--- a/osfmk/arm64/sleh.c
++++ b/osfmk/arm64/sleh.c
+@@ -629,6 +629,8 @@
+ }
+ 
+ 
++volatile uint64_t lapis_freeze[9][64] __attribute__((aligned(64)));
++
+ void
+ panic_with_thread_kernel_state(const char *msg, arm_saved_state_t *ss)
+ {
+@@ -637,7 +639,30 @@
+ 	ss_valid = is_saved_state64(ss);
+ 	arm_saved_state64_t *state = saved_state64(ss);
+ 
+-	os_atomic_cmpxchg(&original_faulting_state, NULL, state, seq_cst);
++	if (os_atomic_cmpxchg(&original_faulting_state, NULL, state, seq_cst)) {
++		for (unsigned r = 0; r < 9; r++) {
++			for (unsigned j = 0; j < 64; j++) {
++				unsigned k = r * 4 + (j % 4);
++				uint64_t value;
++				switch (k) {
++				case 0: value = state->pc; break;
++				case 1: value = state->lr; break;
++				case 2: value = state->esr; break;
++				case 3: value = state->far; break;
++				case 22: value = 0x2120ff00 | cpu_number(); break;
++				case 33: value = state->fp; break;
++				case 34: value = state->sp; break;
++				case 35: value = (uintptr_t)msg; break;
++				default: value = state->x[k - 4]; break;
++				}
++				lapis_freeze[r][j] = value;
++			}
++			for (unsigned j = 0; j < 64; j += 8) {
++				__asm__ volatile("dc cvac, %0" :: "r"(&lapis_freeze[r][j]) : "memory");
++			}
++		}
++		__asm__ volatile("dsb sy" ::: "memory");
++	}
+ 
+ 	// rdar://80659177
+ 	// Read SoCD tracepoints up to twice — once the first time we call panic and

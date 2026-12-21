@@ -25,11 +25,11 @@ if 'nw_mhi_pre_load' not in s:
     s=s.replace(mark,'\t{ extern void nw_mhi_pre_load(struct mhi_controller *); nw_mhi_pre_load(mhi_cntrl); }\n'+mark,1)
 open(p,'w').write(s)
 PY
-# The refill ring of the receive buffers is the largest user of the endpoint's DMA window; the copy of dp.h makes it 512 buffers instead of 4096.
+# The refill ring of the receive buffers is the largest user of the endpoint's DMA window; the copy of dp.h makes it 1024 buffers instead of 4096.
 # The firmware spreads those buffers over one ring per radio MAC, and the ring of the MAC that receives nothing keeps what it gets: at 2048
-# entries it ends up holding all 512 and the other MAC stops receiving after some hundred frames. At 128 entries it can hold at most a quarter.
-rm -f $O/dp.h; sed -e 's/^#define DP_RXDMA_BUF_RING_SIZE\t\t4096/#define DP_RXDMA_BUF_RING_SIZE\t\t512/' -e 's/^#define DP_RX_MAC_BUF_RING_SIZE\t\t2048/#define DP_RX_MAC_BUF_RING_SIZE\t\t128/' $A/dp.h > $O/dp.h
-grep -q 'DP_RXDMA_BUF_RING_SIZE.*512' $O/dp.h && grep -q 'DP_RX_MAC_BUF_RING_SIZE.*128' $O/dp.h || { echo "dp.h patch missed" >&2; exit 1; }
+# entries it ends up holding all 1024 and the other MAC stops receiving after some hundred frames. At 128 entries it can hold at most an eighth.
+rm -f $O/dp.h; sed -e 's/^#define DP_RXDMA_BUF_RING_SIZE\t\t4096/#define DP_RXDMA_BUF_RING_SIZE\t\t1024/' -e 's/^#define DP_RX_MAC_BUF_RING_SIZE\t\t2048/#define DP_RX_MAC_BUF_RING_SIZE\t\t128/' $A/dp.h > $O/dp.h
+grep -q 'DP_RXDMA_BUF_RING_SIZE.*1024' $O/dp.h && grep -q 'DP_RX_MAC_BUF_RING_SIZE.*128' $O/dp.h || { echo "dp.h patch missed" >&2; exit 1; }
 # Sending a command is the condition of the wait in ath12k_wmi_cmd_send: that wait must evaluate it once per round and never after it has succeeded.
 rm -f $O/wmi.c; sed '/^int ath12k_wmi_cmd_send(/,/^}/ s/wait_event_timeout(/wait_event_timeout_once(/' $A/wmi.c > $O/wmi.c
 grep -q 'wait_event_timeout_once' $O/wmi.c || { echo "wmi.c patch missed" >&2; exit 1; }
@@ -218,12 +218,6 @@ for name, marker, addition in [
     dst = p.with_name(name)
     s = dst.read_text()
     before(marker, addition)
-    if name == 'mac.c':
-        before('\treturn vht_cap;', """
-	vht_cap.cap &= ~(IEEE80211_VHT_CAP_SUPP_CHAN_WIDTH_MASK |
-			 IEEE80211_VHT_CAP_EXT_NSS_BW_MASK |
-			 IEEE80211_VHT_CAP_SHORT_GI_160);
-""")
     if dst.is_symlink():
         dst.unlink()
     dst.write_text(s)

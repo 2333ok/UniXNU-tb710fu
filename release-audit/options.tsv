@@ -1,0 +1,184 @@
+﻿参数	E226 显式值	解析位置（候选）
+-no_slto_panic	有	
+acm_fastsim	1	
+adsp	2	package/Tb710fuAdsp/Tb710fuAdsp.cpp:726 | package/Tb710fuAdsp/Tb710fuAdsp.cpp:863
+adsp-fw	未指定	package/Tb710fuAdsp/Tb710fuAdsp.cpp:627 | package/Tb710fuAdsp/Tb710fuAdsp.cpp:867
+aks	未指定	package/AppleKeyStoreHooks.cpp:25
+aks-sls	未指定	package/AppleKeyStoreHooks.cpp:31
+apfs-boot-shim	1	
+armcpu-diagnostics	未指定	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:661
+armcpu-edge	1	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:913
+armcpu-idle-latency-us	未指定	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:668
+armcpu-psci-idle	未指定	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:705
+armcpu-self-ipi	1	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:655
+armcpu-skip-gic	未指定	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:652
+armcpu-spi-cpu	未指定	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:671
+armcpu-spi-ipi	1	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:658
+audio	4	.work/lapis/early180/Tb710fuAudio.cpp:1193 | .work/lapis/early180/Tb710fuAudioService.cpp:442
+audio-acf	未指定	.work/lapis/early180/Tb710fuAudio.cpp:1213
+audio-amp-mute	未指定	.work/lapis/early180/Tb710fuAudio.cpp:1205
+audio-amp-volume	未指定	.work/lapis/early180/Tb710fuAudio.cpp:1206
+audio-capture	未指定	.work/lapis/early180/Tb710fuAudio.cpp:1200
+audio-capture-bits	未指定	.work/lapis/early180/Tb710fuAudio.cpp:1201
+audio-capture-channels	未指定	.work/lapis/early180/Tb710fuAudio.cpp:1203
+audio-gpr-dst	未指定	.work/lapis/early180/Tb710fuAudio.cpp:1211
+audio-gpr-src	未指定	.work/lapis/early180/Tb710fuAudio.cpp:1212
+audio-pa	未指定	.work/lapis/early180/Tb710fuAudio.cpp:878
+audio-rate	未指定	.work/lapis/early180/Tb710fuAudio.cpp:1195
+audio-speaker-bits	未指定	.work/lapis/early180/Tb710fuAudio.cpp:1196
+audio-speaker-channels	未指定	.work/lapis/early180/Tb710fuAudio.cpp:1198
+audio-tdm-intf	未指定	.work/lapis/early180/Tb710fuAudio.cpp:1207
+audio-tdm-param	未指定	.work/lapis/early180/Tb710fuAudio.cpp:1210
+audio-tdm-sd	未指定	.work/lapis/early180/Tb710fuAudio.cpp:1208
+audio-tdm-ws	未指定	.work/lapis/early180/Tb710fuAudio.cpp:1209
+battery	1	package/Tb710fuPower/Tb710fuBattery.cpp:526
+boot-payload-release	未指定	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:412
+bt	0	.work/lapis/perf01/BootWatchdogPolicy.c:1119 | .work/lapis/perf01/BootWatchdogPolicy.c:1366 | package/Tb710fuBluetooth/Tb710fuBluetooth.cpp:754
+data-fua	未指定	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:113
+data-persist	2	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1561
+data-reset	未指定	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:213
+diag	未指定	.work/Adreno740/NativeAdrenoService.cpp:453 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:664
+disable-jobs	未指定	.work/lapis/perf01/BootWatchdogPolicy.c:1200
+disable-watchdogd	1	.work/lapis/early214/core/0015-tb710fu-watchdogd-critical-exit.patch:103 | .work/lapis/perf01/BootWatchdogPolicy.c:1199
+dpu	2	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:755 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1402 | .work/lapis/perf01/display.py:1312
+dpu-scanout	2	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:305 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:752 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1403
+early-retire	未指定	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:705 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:1608
+en0	未指定	package/Tb710fuEthernet.cpp:400
+fb-diff	未指定	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:749 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:1717 | .work/lapis/perf01/display.py:1231 | .work/lapis/perf01/display.py:1232
+fb-gamma	未指定	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:60 | .work/lapis/perf01/display.py:1069
+fb-gpu	未指定	.work/UniXNU/drivers/GopFramebuffer/NativeGOPPresenter.cpp:107
+fb-half	2	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:137 | .work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:273 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:341 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:483
+fips_mode	未指定	.work/UniXNU/patches/xnu-12377/source-corecrypto14-bootstrap.patch:108
+gop-direct-pipeline	1	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:799 | .work/lapis/perf01/display.py:1336
+gop-fence-irq	未指定	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:801 | .work/lapis/perf01/display.py:1338
+gop-surface-fence	未指定	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:803 | .work/lapis/perf01/display.py:1340
+gop-timed-present	未指定	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:805 | .work/lapis/perf01/display.py:1342
+gpu-addon	1	.work/UniXNU/patches/xnu-12377/zzy-native-gpu-addon-mount.patch:301
+gpu-asid	未指定	.work/Adreno740/NativeAdrenoService.cpp:325
+gpu-audit	未指定	.work/Adreno740/NativeAdrenoSubmit.cpp:36 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:36
+gpu-bank	未指定	.work/Adreno740/NativeAdrenoService.cpp:324
+gpu-bo-contig	未指定	.work/Adreno740/NativeAdrenoMemory.cpp:232
+gpu-bringup	未指定	.work/Adreno740/NativeAdrenoService.cpp:310
+gpu-cmddb-version	未指定	.work/Adreno740/NativeAdrenoService.cpp:379
+gpu-dcvs	未指定	package/Tb710fuA750/Tb710fuA750Driver.cpp:2018
+gpu-fence-wake	未指定	.work/Adreno740/NativeAdrenoPublish.cpp:1983 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:1978
+gpu-import-rw-coherent	未指定	.work/lapis/early220/NativeAdrenoUserClient.cpp:19
+gpu-maint-all	未指定	.work/Adreno740/NativeAdrenoVm.cpp:27
+gpu-metal	1	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:653 | .work/lapis/perf01/display.py:1520 | package/Tb710fuA750/Tb710fuA750Driver.cpp:390
+gpu-metal-opens	未指定	.work/Adreno740/NativeAdrenoAccelerator.cpp:31
+gpu-pool	未指定	.work/Adreno740/NativeAdrenoPool.cpp:152
+gpu-power	9	package/Tb710fuA750/Tb710fuA750Driver.cpp:391
+gpu-preempt-aging-us	未指定	.work/Adreno740/NativeAdrenoSubmit.cpp:748 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:748
+gpu-sid	未指定	.work/Adreno740/NativeAdrenoService.cpp:326
+gpu-slot	未指定	.work/Adreno740/NativeAdrenoService.cpp:327
+gpu-status-page	未指定	.work/Adreno740/NativeAdrenoPublish.cpp:2007 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:2002
+gpu-stock-dvfs	1	package/Tb710fuA750/Tb710fuA750Driver.cpp:1785 | package/Tb710fuA750/Tb710fuA750Driver.cpp:972
+gpu-system-cache	未指定	package/Tb710fuA750/Tb710fuA750Driver.cpp:1242
+gpu-timeline	未指定	.work/Adreno740/NativeAdrenoService.cpp:455
+gpu-trace	未指定	.work/Adreno740/NativeGpuTrace.inc:16
+gpu-ttbr	未指定	.work/Adreno740/NativeAdrenoPublish.cpp:269 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:268
+kc-segment-release	0	
+kt_fixed_zones	120	
+lapis-telemetry	未指定	.work/lapis/perf01/BootWatchdogPolicy.c:2060
+legacy-frame-info	未指定	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:1863 | .work/lapis/perf01/display.py:2336
+legacy-relbuf-info	未指定	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:1858 | .work/lapis/perf01/display.py:2331
+legacy-swap-time	未指定	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:1853 | .work/lapis/perf01/display.py:2326
+log	0	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1804
+log-reserve	未指定	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1550
+log-video	未指定	package/Tb710fuIris/Tb710fuIrisVideo.cpp:720
+log-wifi	未指定	.work/lapis/early197/src/package/Tb710fuWifi/Tb710fuWifiApple80211.cpp:1045 | .work/lapis/early197/src/package/Tb710fuWifi/Tb710fuWifiApple80211.cpp:1136
+native-source-storage	1	.work/lapis/perf03/CdcXnu.c:1843 | package/SourceStorage.cpp:57
+native-ufs-diagnostics	未指定	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:2884
+native-ufs-probe	0	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:2875
+native-ufs-root	1	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:2876
+native-ufs-root-delay	未指定	patches/ufs/0011-root-settle-and-stage.patch:15 | patches/ufs/0013-tb710fu-sm8650-ufs4-irq-zerocopy.patch:108
+native-ufs-spin-us	未指定	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1136
+native-ufs-stats-delay	未指定	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:2962
+native-ufs-wait	未指定	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1135
+native-vroot-cache	未指定	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:2157
+no-lc	未指定	.work/UniXNU/patches/xnu-12377/zzyc-owner-skip-launch-constraints.patch:26 | .work/lapis/early214/core/0021-tb710fu-adhoc-library-validation.patch:26 | .work/lapis/early214/core/0021-tb710fu-adhoc-library-validation.patch:44
+offline-air-init	未指定	.work/UniXNU/patches/xnu-12377/offline-owner-z-air-init.patch:11
+offline-apfs-load	未指定	.work/UniXNU/patches/xnu-12377/offline-component-load-probes.patch:25
+offline-iogpu-load	未指定	.work/UniXNU/patches/xnu-12377/offline-component-load-probes.patch:53
+offline-legacy-cpu-present	1	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:796 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:1775 | .work/lapis/perf01/display.py:2201 | .work/lapis/perf01/display.py:2224
+offline-legacy-gop	1	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:993 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:2068 | .work/lapis/perf01/display.py:488 | .work/lapis/perf01/display.py:490
+offline-legacy-phase	4	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:533 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:1391 | .work/lapis/early111/GopDisplayStart.cpp:522
+offline-legacy-pm	1	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:531 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:1389
+offline-legacy-register	1	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:561 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:1422 | .work/UniXNU/patches/xnu-12377/offline-component-load-probes.patch:80
+offline-legacy-retire	未指定	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:795 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:1774 | .work/lapis/perf01/display.py:2200 | .work/lapis/perf01/display.py:2223
+offline-legacy-transfer	1	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:603 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:1466
+offline-legacy-validate	1	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:912 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:1961
+offline-mobile-graphics-client	未指定	.work/UniXNU/patches/xnu-12377/offline-component-load-probes.patch:87
+offline-mobile-graphics-load	未指定	.work/UniXNU/patches/xnu-12377/offline-component-load-probes.patch:72
+offline-owner-root-check	未指定	.work/UniXNU/patches/xnu-12377/offline-owner-root-crypto-probe.patch:13
+platform-panic	未指定	.work/UniXNU/drivers/ArmDTPlatform/ArmDTPlatform.cpp:302
+platform-sleep	0	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:696 | .work/lapis/early226/probe.cpp:2134 | scripts/build-tb710fu-armcpu.py:96 | scripts/build-tb710fu-armcpu.py:98
+platform-sleep-wake-after	未指定	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:698
+platform-stage	未指定	.work/UniXNU/drivers/ArmDTPlatform/ArmDTPlatform.cpp:235
+sheng-dpu	未指定	patches/ufs/0002-transactional-handoff.patch:124
+sheng-dpu-scanout	未指定	patches/ufs/0002-transactional-handoff.patch:125
+sheng-wifi	未指定	patches/ufs/0002-transactional-handoff.patch:123
+smp	1	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:478 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:739
+smp-gic	未指定	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:742
+staged-apps	未指定	.work/UniXNU/patches/xnu-12377/zzy-staged-system-apps.patch:256
+tb710fu-144hz	未指定	.work/lapis/perf01/support.cpp:1175
+tb710fu-als	未指定	.work/lapis/early226/probe.cpp:2975 | package/Tb710fuAdsp/Tb710fuAdsp.cpp:739 | package/Tb710fuSensors/Tb710fuSensors.cpp:819
+tb710fu-backlight	0	.work/lapis/early224/backlight.cpp:1011 | .work/lapis/early224/backlight.cpp:1045 | .work/lapis/early226/probe.cpp:3055 | .work/lapis/perf01/support.cpp:695 | .work/lapis/perf01/support.cpp:783
+tb710fu-bt-bdaddr	未指定	package/Tb710fuBluetooth/Tb710fuBluetooth.cpp:779
+tb710fu-bt-fw	未指定	package/Tb710fuBluetooth/Tb710fuBluetooth.cpp:762
+tb710fu-bt-log	未指定	package/Tb710fuBluetooth/Tb710fuBluetooth.cpp:757
+tb710fu-bt-sleep	未指定	package/Tb710fuBluetooth/Tb710fuBluetooth.cpp:624
+tb710fu-bt-speed	未指定	package/Tb710fuBluetooth/Tb710fuBluetooth.cpp:758
+tb710fu-cam	0	package/Tb710fuCamera/Tb710fuCamera.cpp:1829
+tb710fu-cdc	0	.work/lapis/perf03/CdcXnu.c:2113
+tb710fu-cpufreq	4	.work/lapis/perf02/Tb710fuCpuFreq.cpp:791
+tb710fu-cpufreq-cap	未指定	.work/lapis/perf02/Tb710fuCpuFreq.cpp:792
+tb710fu-cpufreq-frame-ms	未指定	.work/lapis/perf02/Tb710fuCpuFreq.cpp:794
+tb710fu-cpufreq-frame-pct	未指定	.work/lapis/perf02/Tb710fuCpuFreq.cpp:795
+tb710fu-cpufreq-min	未指定	.work/lapis/perf02/Tb710fuCpuFreq.cpp:793
+tb710fu-data-partition	未指定	patches/ufs/0014-tb710fu-split-root-data-partition.patch:27
+tb710fu-dpu-scanout	未指定	patches/ufs/0012-tb710fu-dpu-scanout.patch:140
+tb710fu-edid-120hz	1	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:2284 | .work/lapis/perf01/display.py:635
+tb710fu-fb-norot	未指定	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:2115 | .work/lapis/perf01/display.py:1491
+tb710fu-gop	1	.work/lapis/early111/GopDisplayStart.cpp:600
+tb710fu-gop-dpi	未指定	.work/lapis/early111/GopDisplayStart.cpp:476
+tb710fu-gop-fence-wait	未指定	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:654 | .work/lapis/perf01/display.py:1521
+tb710fu-gop-frame	1	.work/lapis/perf01/support.cpp:176
+tb710fu-gop-sample	未指定	.work/lapis/perf01/support.cpp:728
+tb710fu-gop-settle	4000	.work/lapis/perf03/CdcXnu.c:2116
+tb710fu-input-frames	未指定	.work/lapis/early226/probe.cpp:3082
+tb710fu-input-verbose	未指定	.work/lapis/early226/probe.cpp:3079
+tb710fu-iris33	1	package/Tb710fuIris/Tb710fuIrisVideo.cpp:752 | package/Tb710fuIris/Tb710fuIrisVideo.cpp:895
+tb710fu-keys	1	.work/lapis/early226/probe.cpp:3070
+tb710fu-lapis-hz	120	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:2415 | .work/lapis/perf01/display.py:554 | .work/lapis/perf01/support.cpp:1168
+tb710fu-otg	0	package/Tb710fuOtg/Tb710fuOtg.cpp:1780
+tb710fu-otg-usb3	未指定	package/Tb710fuOtg/Tb710fuOtg.cpp:328
+tb710fu-root-partition	未指定	patches/ufs/0008-runtime-root-partition.patch:24 | patches/ufs/0013-tb710fu-sm8650-ufs4-irq-zerocopy.patch:96
+tb710fu-touch	3	.work/lapis/early226/probe.cpp:3067
+tb710fu-touch-fuse	未指定	.work/lapis/early226/probe.cpp:3073
+tb710fu-touch-irq	未指定	.work/lapis/early226/probe.cpp:3076
+tb710fu-touch-pointer	2	.work/lapis/early226/probe.cpp:1970
+tb710fu-ucsi	0	package/Tb710fuPower/Tb710fuBattery.cpp:447
+timebase-hz	24000000	
+timebase-user	1	
+usb-sdp-ma	500	package/Tb710fuPower/Tb710fuBattery.cpp:444
+use_contiguous_hint	0	
+vm_idle_compress_batch_pages	未指定	.work/lapis/early214/core/0019-tb710fu-macos-idle-compressor.patch:265
+vm_idle_compress_interval_sec	未指定	.work/lapis/early214/core/0019-tb710fu-macos-idle-compressor.patch:263
+vm_idle_compress_max_comp_mb	未指定	.work/lapis/early214/core/0019-tb710fu-macos-idle-compressor.patch:267
+vm_idle_compress_startup_delay_sec	未指定	.work/lapis/early214/core/0019-tb710fu-macos-idle-compressor.patch:269
+vm_idle_compress_target_mb	未指定	.work/lapis/early214/core/0019-tb710fu-macos-idle-compressor.patch:261
+vmm-hide	未指定	.work/lapis/early214/core/0017-tb710fu-vmm-present-proc-filter.patch:74 | .work/lapis/early214/core/0017-tb710fu-vmm-present-proc-filter.patch:79
+vpu	未指定	.work/lapis/early180/Macos27Services.cpp:391
+vsync	120	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:1048 | .work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:1144 | .work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:115 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:319 | .work/lapis/perf01/display.py:618 | .work/lapis/perf01/display.py:675 | .work/lapis/perf01/support.cpp:1732
+vsync-fixed	1	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:579 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:1442 | .work/lapis/perf01/display.py:838 | .work/lapis/perf01/display.py:847
+vt-direct	未指定	package/Tb710fuIris/qcom-iris/kernel/VtHost.cpp:724
+vt-hevc	未指定	package/Tb710fuIris/qcom-iris/kernel/VtHost.cpp:2289
+vt-order	未指定	package/Tb710fuIris/qcom-iris/kernel/VtHost.cpp:2602
+vt-paravirt	未指定	package/Tb710fuIris/qcom-iris/kernel/VtParavirt.cpp:385
+wdt	-1	
+wifi	4	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1280 | .work/lapis/early197/src/package/Tb710fuWifi/Tb710fuWifiDriver.cpp:1869 | .work/lapis/early197/src/package/Tb710fuWifi/Tb710fuWifiDriver.cpp:1977 | .work/lapis/perf01/BootWatchdogPolicy.c:1356 | .work/lapis/perf01/BootWatchdogPolicy.c:308 | .work/lapis/perf01/BootWatchdogPolicy.c:53 | .work/lapis/perf01/BootWatchdogPolicy.c:638 | .work/lapis/perf01/BootWatchdogPolicy.c:977 | package/Tb710fuEthernet.cpp:405
+wifi-aj	0	.work/lapis/early197/src/package/Tb710fuWifi/Tb710fuWifiApple80211.cpp:1084 | .work/lapis/early197/src/package/Tb710fuWifi/Tb710fuWifiApple80211.cpp:1162 | .work/lapis/early197/src/package/Tb710fuWifi/Tb710fuWifiApple80211.cpp:1189
+wifi-attr	未指定	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1345
+wifi-dma-mib	未指定	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1291
+wifi-smmu-bank	未指定	.work/lapis/early197/src/package/Tb710fuWifi/Tb710fuWifiDriver.cpp:310

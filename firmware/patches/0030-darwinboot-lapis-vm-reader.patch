@@ -1,0 +1,174 @@
+--- a/DarwinBootPkg/Driver/DarwinBoot.c
++++ b/DarwinBootPkg/Driver/DarwinBoot.c
+@@ -1144,137 +1144,36 @@
+     Status = EFI_BAD_BUFFER_SIZE;
+     goto Fail;
+   }
+-  // This word belongs to the pinned diagnostic kernel, inside our allocated span.
++  // E19: read only the two diagnostic words in the allocated kernel span.
+   if ((Address == 0x8C0004000ULL) && (Kernel.Entry == 0xFFFFFFF00BB9E488ULL) &&
+       (Used >= 0x59CC988ULL) && (Allocated >= Used)) {
+-    volatile UINT64 *Marker = (volatile UINT64 *)(UINTN)(Address + 0x59CC980ULL);
+-    UINT64 Word = *Marker;
+-    UINT32 Step = (UINT32)((Word >> 16) & 0xFFFF);
+-    if ((Word >> 32) == 0x54423532U && ((Word & 0xFFFF) == (Step ^ 0xFFFFU)) &&
+-        (Step >= 1) && (Step <= 19)) {
+-      DEBUG ((DEBUG_ERROR, "\nE18 last XNU stage=%u/19 (prior boot)\n", Step));
+-      if ((Step == 19) && (Used >= 0x8928000ULL)) {
+-        STATIC CONST CHAR8 Names[][33] = { "vm_page_bootstrap", "zone_bootstrap", "vm_object_bootstrap", "vm_map_init", "kmem_init", "vm_fault_init", "vm_page_buckets", "vm_page_bucket_locks", "pmap_startup", "vm_page_bootstrap complete", "page_frame_init", "kernel_startup_bootstrap",
+-          "vm_mem_bootstrap",
+-          "atm_init",
+-          "UBSan minimal runtime init",
+-          "kasan_late_init",
+-          "trap_telemetry_init",
+-          "console_init",
+-          "stackshot_init",
+-          "mac_policy_init",
+-          "PMAP_ACTIVATE_KERNEL",
+-          "mapping_free_prime",
+-          "machine_init",
+-          "thread_machine_init_template",
+-          "clock_init",
+-          "thread_group_init",
+-          "coalitions_init",
+-          "code_signing_init",
+-          "task_init",
+-          "thread_init",
+-          "restartable_init",
+-          "workq_init",
+-          "turnstiles_init",
+-          "page_worker_init",
+-          "mach_init_activity_id",
+-          "exception_init",
+-          "sfi_init",
+-          "kernel_thread_create",
+-          "load_context - done",
+-          "idle_thread_create",
+-          "sched_startup",
+-          "thread_daemon_init",
+-          "thread_bind",
+-          "mapping_adjust",
+-          "clock_service_create",
+-          "kdp_init",
+-          "hv_support_init",
+-          "PE_init_iokit",
+-          "mac_policy_initmach",
+-          "vnguard_policy_init",
+-          "dtrace_early_init",
+-          "code-signing-monitor lockdown mo",
+-          "provisioning_profile_init",
+-          "trust_cache_init",
+-          "OSKextRemoveKextBootstrap",
+-          "machine_lockdown",
+-          "kernel_do_post - done",
+-          "PE_lockdown_iokit" };
+-        CONST UINTN Base = (UINTN)Address - 0x7004000ULL;
+-        UINT32 Phase = *(volatile UINT32 *)(Base + 0x7DCD9B8);
+-        UINT32 Count = *(volatile UINT32 *)(Base + 0x7E0EB3C);
+-        UINT32 Limit = Count <= 256 ? Count : 0;
+-        UINT32 Extra = 0;
+-        UINT32 Slot = 0;
+-        UINT32 Seen = 0;
+-        CONST CHAR8 *Tail = "none";
+-        UINT32 Hits = 0;
+-        UINTN Event;
+-        UINTN Id;
+-        CONST CHAR8 *Last = "none";
+-        CONST CHAR8 *Prev = "none";
+-        // The window is already allocated. Never dereference any retained pointer.
+-        for (Event = 0; Event < 256; Event++) {
+-          UINTN Record = Base + 0xF928000 + Event * 64;
+-          if (*(volatile UINT32 *)(Record + 48) != 0x07020010) {
+-            continue;
+-          }
+-          if (Event < Limit) {
+-            Seen++;
+-          } else {
+-            Extra++;
+-          }
+-          for (Id = 0; Id < ARRAY_SIZE (Names); Id++) {
+-            if (CompareMem ((CONST VOID *)(Record + 8), Names[Id], 32) == 0) {
+-              if (Event >= Limit) {
+-                Tail = Names[Id];
+-                break;
+-              }
+-              Slot = (UINT32)Event + 1;
+-              Prev = Last;
+-              Last = Names[Id];
+-              Hits++;
+-              break;
+-            }
+-          }
+-        }
+-        {
+-          UINT64 Pages = *(volatile UINT64 *)(Base + 0x7DD74C8);
+-          UINT64 End = *(volatile UINT64 *)(Base + 0x7DD74D0);
+-          UINT32 First = *(volatile UINT32 *)(Base + 0x7DD74D8);
+-          UINT32 Initialized = *(volatile UINT32 *)(Base + 0x7DD74DC);
+-          UINT32 Total = *(volatile UINT32 *)(Base + 0xC94737C);
+-          UINT32 Free = *(volatile UINT32 *)(Base + 0xC9431C0);
+-          UINT32 Excluded = *(volatile UINT32 *)(Base + 0xC947378);
+-          UINT32 Buckets = *(volatile UINT32 *)(Base + 0x7DD7490);
+-          // E14 RAM window is at most 6 GiB. Do not print retained addresses.
+-          DEBUG ((DEBUG_ERROR, "E18 memMB=%u buckets=%u array=%u span=%u first=%u init=%u\n",
+-            (UINT32)(*(volatile UINT64 *)(Base + 0xC949000) == 0x80000000ULL ? 2048 : (*(volatile UINT64 *)(Base + 0xC949000) == 0x180000000ULL ? 6144 : 0)),
+-            Buckets <= 0x400000U ? Buckets : 9999999U, (UINT32)(Pages != 0),
+-            (UINT32)(Pages != 0 && End > Pages && End - Pages <= 0x18000000ULL),
+-            (UINT32)(First != 0), Initialized <= 0x180000U ? Initialized : 9999999U));
+-          DEBUG ((DEBUG_ERROR, "E18 total=%u free=%u excl=%u KD=%u last=%a\n",
+-            Total <= 0x180000U ? Total : 9999999U, Free <= 0x180000U ? Free : 9999999U,
+-            Excluded <= 0x180000U ? Excluded : 9999999U, Count <= 256 ? Count : 999U, Last));
+-        }
+-        DEBUG ((DEBUG_ERROR, "E18 phase=%u map=%u task=%u panic=%u KD=%u strings=%u hits=%u\n",
+-          Phase <= 18 ? Phase : (Phase == 0xFFFFFFFFU ? 255U : 99U),
+-          (UINT32)(*(volatile UINT64 *)(Base + 0x7DD6F38) != 0),
+-          (UINT32)(*(volatile UINT64 *)(Base + 0x7DD1020) != 0),
+-          (UINT32)(*(volatile UINT64 *)(Base + 0xC8D8FD0) != 0),
+-          Count <= 256 ? Count : 999U, Seen, Hits));
+-        DEBUG ((DEBUG_ERROR, "E18 prior=%a last=%a slot=%u\n", Prev, Last, Slot));
+-        DEBUG ((DEBUG_ERROR, "E18 outside=%u unverified=%a\n", Extra, Tail));
+-      }
++    volatile UINT64 *Arm = (volatile UINT64 *)(UINTN)(Address + 0x59CC980ULL);
++    volatile UINT64 *Vm = (volatile UINT64 *)(UINTN)(Address + 0x59C9E00ULL);
++    UINT64 A = *Arm;
++    UINT64 V = *Vm;
++    UINT32 Step = (UINT32)((A >> 16) & 0xFFFF);
++    UINT32 Data = (UINT32)(V >> 16);
++    UINT32 Phase = Data >> 24;
++    UINT32 Count = Data & 0xFFFFFFU;
++    if ((A >> 32) == 0x54423532U && ((A & 0xFFFF) == (Step ^ 0xFFFFU)) &&
++        Step >= 1 && Step <= 19) {
++      DEBUG ((DEBUG_ERROR, "\nE19 prior ARM=%u/19\n", Step));
+     } else {
+-      DEBUG ((DEBUG_ERROR, "\nE18 no retained stage (expected on first boot)\n"));
+-    }
+-    *Marker = 0;
+-    __asm__ volatile ("dc cvac, %0" : : "r" (Marker) : "memory");
++      DEBUG ((DEBUG_ERROR, "\nE19 no valid ARM marker\n"));
++    }
++    if ((V >> 48) == 0x564DU && (UINT16)V == (UINT16)~(Data ^ (Data >> 16)) &&
++        Phase >= 1 && Phase <= 22) {
++      DEBUG ((DEBUG_ERROR, "E19 prior VM=%u/22 count=%u\n", Phase, Count));
++    } else {
++      DEBUG ((DEBUG_ERROR, "E19 no valid VM marker\n"));
++    }
++    *Arm = 0;
++    *Vm = 0;
++    __asm__ volatile ("dc cvac, %0" : : "r" (Arm) : "memory");
++    __asm__ volatile ("dc cvac, %0" : : "r" (Vm) : "memory");
+     __asm__ volatile ("dsb sy" ::: "memory");
+   } else {
+-    DEBUG ((DEBUG_ERROR, "\nE18 skipped: layout mismatch\n"));
++    DEBUG ((DEBUG_ERROR, "\nE19 skipped: layout mismatch\n"));
+   }
+   DEBUG ((DEBUG_ERROR, "Photo now. Continuing in 12 seconds.\n"));
+   gBS->Stall (12000000);
+@@ -1399,7 +1298,7 @@
+   DEBUG ((DEBUG_ERROR, "ID_AA64MMFR0_EL1 0x%lx  (PARange %lu, 4 KiB granule %a)\n", READ_SYSREG (id_aa64mmfr0_el1),
+           READ_SYSREG (id_aa64mmfr0_el1) & 0xF, (((READ_SYSREG (id_aa64mmfr0_el1) >> 28) & 0xF) == 0xF) ? "NOT supported" : "supported"));
+   DEBUG ((DEBUG_ERROR, "ID_AA64PFR0_EL1  0x%lx\n", READ_SYSREG (id_aa64pfr0_el1)));
+-  DEBUG ((DEBUG_ERROR, "\nE18: blue=exit call, purple=returned, green=DarwinEnter\norange/yellow=cache, cyan=MMU off, white=pre-branch\n"));
++  DEBUG ((DEBUG_ERROR, "\nE19: blue=exit call, purple=returned, green=DarwinEnter\norange/yellow=cache, cyan=MMU off, white=pre-branch\n"));
+   for (Attempt = 0; Attempt < 3; Attempt++) {
+     MapSize = Capacity;
+     Status = gBS->GetMemoryMap (&MapSize, Map, &Key, &Stride, &Version);

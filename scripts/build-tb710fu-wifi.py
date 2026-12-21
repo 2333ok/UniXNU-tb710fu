@@ -359,6 +359,8 @@ def main():
         target.check_object(output.read_bytes(), source.name)
         objects.append(output)
 
+    import runpy
+    relocate = runpy.run_path(str(DEVICE / 'scripts/build-tb710fu-input.py'))['relocate_text_rodata']
     for source in CPP_SOURCES:
         output = OUT / (source.stem + '.o')
         command = adapter.compile_command(cpp_record, source, output, includes, [])
@@ -373,6 +375,8 @@ def main():
         if result.returncode:
             raise SystemExit(f'{source.name}:\nCMD: {" ".join(command)}\n'
                              f'RECORD: {cpp_record["arguments"]}\n{result.stdout[-6000:]}')
+        if source.name in ('Tb710fuWifiApple80211.cpp', 'Tb710fuWifiDriver.cpp'):
+            relocate(output)
         if source.name == 'Tb710fuWifiNet.cpp':
             late = OUT / (source.stem + '.late.o')
             defer_constructor(output, late, '__GLOBAL__sub_I_Tb710fuWifiNet.cpp')

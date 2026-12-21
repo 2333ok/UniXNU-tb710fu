@@ -1,0 +1,32 @@
+/dts-v1/;
+/ {
+    model = "Qualcomm Technologies, Inc. Lapis QRD";
+    compatible = "qcom,lapis-qrd", "qcom,lapis", "qcom,qrd";
+    #address-cells = <2>;
+    #size-cells = <2>;
+    // Candidate 6 GiB within UEFI RAM_High. DarwinBoot selects final placement.
+    memory@8c0000000 { device_type = "memory"; reg = <8 0xc0000000 1 0x80000000>; };
+    cpus {
+        #address-cells = <1>;
+        #size-cells = <0>;
+        timebase-frequency = <19200000>;
+        cpu@0 { unixnu,cluster-type = "E"; device_type = "cpu"; compatible = "qcom,kryo"; reg = <0x0>; };
+        cpu@100 { unixnu,cluster-type = "E"; device_type = "cpu"; compatible = "qcom,kryo"; reg = <0x100>; };
+        cpu@200 { unixnu,cluster-type = "P"; device_type = "cpu"; compatible = "qcom,kryo"; reg = <0x200>; };
+        cpu@300 { unixnu,cluster-type = "P"; device_type = "cpu"; compatible = "qcom,kryo"; reg = <0x300>; };
+        cpu@400 { unixnu,cluster-type = "P"; device_type = "cpu"; compatible = "qcom,kryo"; reg = <0x400>; };
+        cpu@500 { unixnu,cluster-type = "P"; device_type = "cpu"; compatible = "qcom,kryo"; reg = <0x500>; };
+        cpu@600 { unixnu,cluster-type = "P"; device_type = "cpu"; compatible = "qcom,kryo"; reg = <0x600>; };
+        cpu@700 { unixnu,cluster-type = "P"; device_type = "cpu"; compatible = "qcom,kryo"; reg = <0x700>; };
+    };
+    psci { compatible = "arm,psci-1.0"; method = "smc"; };
+    interrupt-controller@17100000 {
+        unixnu,adt-name = "intc";
+        compatible = "arm,gic-v3";
+        #address-cells = <0>;
+        #interrupt-cells = <3>;
+        interrupt-controller;
+        reg = <0 0x17100000 0 0x10000>, <0 0x17180000 0 0x200000>;
+        redistributor-stride = <0 0x40000>;
+    };
+};

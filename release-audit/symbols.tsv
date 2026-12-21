@@ -1,0 +1,1203 @@
+﻿命名分类	E226 Mach-O 符号	同名源码引用（路径:行号）
+诊断相关命名	__Z18tb710fu_audio_notePKcz	
+诊断相关命名	__Z21NativeAdrenoNotePhasejm	
+诊断相关命名	__Z21tb710fu_wcn_pmu_statsPiS_	
+诊断相关命名	__Z22NativeAdrenoNoteHolderPA4_Vjix	
+诊断相关命名	__Z22tb710fu_iris_scan_smmuPFjPvjES_R14IrisSmmuReport	
+诊断相关命名	__Z24NativeAdrenoPoolNoteViewP21NativeAdrenoPoolGrantb	
+诊断相关命名	__Z24tb710fu_iris_clock_cycleRK11IrisClockIoR15IrisClockReport	
+诊断相关命名	__ZN14NativeUfsBlock15reportBlockSizeEPy	
+诊断相关命名	__ZN14NativeUfsBlock16reportMediaStateEPbS0_	
+诊断相关命名	__ZN14NativeUfsBlock18reportEjectabilityEPb	
+诊断相关命名	__ZN14NativeUfsBlock18reportRemovabilityEPb	
+诊断相关命名	__ZN14NativeUfsBlock19reportMaxValidBlockEPy	
+诊断相关命名	__ZN14NativeUfsBlock21reportWriteProtectionEPb	
+诊断相关命名	__ZN14Tb710fuBattery10reportUcsiEv	
+诊断相关命名	__ZN16NativeAdrenoRing12emitPrologueEjbbPjj	
+诊断相关命名	__ZN18NativeAdrenoSubmit11noteJobTimeERKNS_3JobEjyy	
+诊断相关命名	__ZN18NativeAdrenoSubmit8snapshotEjjyyP16NativeAdrenoRing	
+诊断相关命名	__ZN18NativeAdrenoSubmit9noteFenceEjh	
+诊断相关命名	__ZN18NativeAdrenoSubmit9noteStallEjPK21NativeAdrenoRingClockj	
+诊断相关命名	__ZN19NativeAdrenoPreempt11noteTimeoutEPKj	
+诊断相关命名	__ZN19NativeLegacyDisplay13noteFlipDelayEPK25OriginalLegacySwapRequest	
+诊断相关命名	__ZN19NativeLegacyDisplay13noteScanTakenEPK25OriginalLegacySwapRequestPKv	
+诊断相关命名	__ZN19NativeLegacyDisplay18tbProbeDirectPipesEv	
+诊断相关命名	__ZN19NativeLegacyDisplay4noteEjiPK25OriginalLegacySwapRequest	
+诊断相关命名	__ZN19NativeLegacyDisplay7traceIdEPK25OriginalLegacySwapRequest	
+诊断相关命名	__ZN22NativeAdrenoGpuContext11probeBufferEP21NativeAdrenoProcessVmPyS2_Pm	
+诊断相关命名	__ZN22NativeAdrenoGpuContext7bringUpEPK11ArmSmmu4KIojjPKjPKtPFvjEP28NativeAdrenoGmuContextReport	
+诊断相关命名	__ZN29AppleARMCPUPerformanceArbiter12updateReportEP19IOReportChannelListjPvS2_	
+诊断相关命名	__ZN29AppleARMCPUPerformanceArbiter15configureReportEP19IOReportChannelListjPvS2_	
+诊断相关命名	__ZN29AppleARMCPUPerformanceArbiter5probeEP9IOServicePi	
+诊断相关命名	__ZN6ArmCpu5probeEP9IOServicePi	
+诊断相关命名	__ZN9NativeUfs16dumpFirmwareListEv	
+诊断相关命名	__ZN9NativeUfs5probeEP9IOServicePi	
+诊断相关命名	__ZNK19NativeAdrenoPreempt8snapshotEPVjj	
+诊断相关命名	__ZZ14lapis_ktz_syncE6probed	
+诊断相关命名	__ZZN12_GLOBAL__N_119pogo_uart_write_rawEPNS_18tb710fu_pogo_stateEPKhmE11txLogBudget	
+诊断相关命名	__ZZN18Tb710fuAudioDevice8tickOnceEvE12reportedStep	
+诊断相关命名	__ZZN19NativeLegacyDisplay16opaque417_260115EPK25OriginalLegacySwapRequestE9rotLogged	
+诊断相关命名	__ZZN19NativeLegacyDisplay18tbProbeDirectPipesEvE6kSspps	
+诊断相关命名	__ZZN22NativeAdrenoGpuContext7bringUpEPK11ArmSmmu4KIojjPKjPKtPFvjEP28NativeAdrenoGmuContextReportE8oas_bits	
+诊断相关命名	___startup_SYSCTL_entry_sysctl__kern__tb710fu_perf_dump	
+关联符号	_armcpu_boot_mpidr	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:50,691
+关联符号	_armcpu_boot_sys	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:52
+关联符号	_armcpu_core_sgi	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:37,1207,1215,1763,1842
+关联符号	_armcpu_core_timer	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:37,1199,1842
+关联符号	_armcpu_cpu_init_completed	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:56,917,1767
+关联符号	_armcpu_gic_boot	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:36,636,637,638,639,640,641,642,643
+诊断相关命名	_armcpu_gic_diag	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:1300
+诊断相关命名	_armcpu_gic_diag_stage	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:1299,1303,1306,1310,1311,1312,1313,1314,1315,1316,1318,1324
+关联符号	_armcpu_gic_ready	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:29,645,838,877,1050,1652,1701,1730 | .work/lapis/perf03/CdcXnu.c:124,1835,2143
+关联符号	_armcpu_gic_stride	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:360,513
+诊断相关命名	_armcpu_gic_typer_probe	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:360,576,578
+关联符号	_armcpu_halt_calls	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:46,1584,1594
+关联符号	_armcpu_install_lpi_handler	scripts/build-tb710fu-armcpu.py:41,149
+关联符号	_armcpu_ipi_interrupts	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:31,1196,1206,1214
+关联符号	_armcpu_ipi_selftest	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:1383
+关联符号	_armcpu_ipi_selftest_sent	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:33,1386
+关联符号	_armcpu_ipi_sent	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:32,1249
+关联符号	_armcpu_irq_drain_most	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:45,1191
+关联符号	_armcpu_irq_id	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:40,1187 | scripts/build-tb710fu-armcpu.py:156,160
+关联符号	_armcpu_irq_long_drains	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:44,1190
+关联符号	_armcpu_irq_phase	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:40,1184,1189,1202,1204,1210,1212,1218,1220,1225,1235,1584 | scripts/build-tb710fu-armcpu.py:168,178,184,196,202
+关联符号	_armcpu_psci	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:60,920,1623,1624,1626,1627,1628,1771,1773,1774,1776
+关联符号	_armcpu_psci_idle_control	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:1030
+关联符号	_armcpu_psci_set_parked_mask	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:1039
+关联符号	_armcpu_quiesce_calls	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:46,1577
+关联符号	_armcpu_registered	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:28,761
+诊断相关命名	_armcpu_sgi_selfprobe	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:1330
+关联符号	_armcpu_sleep_last_cpu_off_rc	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:64,1411
+关联符号	_armcpu_sleep_register	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:1396 | .work/lapis/early226/probe.cpp:40,2162
+诊断相关命名	_armcpu_sleep_stats	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:63,1412,1454,1565 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpuSleep.h:39 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/tests/armcpu_sleep_host.c:151 | .work/lapis/early226/probe.cpp:41,2104,2111,2918,2919,2920,2921,2922,2923,2924,2925
+关联符号	_armcpu_smp_conduit	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:49,1616
+关联符号	_armcpu_smp_fail	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:50,782,796,947,948
+关联符号	_armcpu_smp_mpidr	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:50,681
+关联符号	_armcpu_smp_psci_rc	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:53,931,1615,1639
+关联符号	_armcpu_smp_requested	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:49,744
+关联符号	_armcpu_smp_running	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:49,957
+关联符号	_armcpu_smp_seen_mpidr	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:50,945
+关联符号	_armcpu_smp_step	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:50,679,798,904,942,949,956,1637
+关联符号	_armcpu_smp_sys	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:52
+关联符号	_armcpu_spi_attach	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1017,1133,1137 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:1687 | .work/lapis/perf01/support.cpp:1302,1544,1668 | .work/lapis/perf03/CdcXnu.c:126 | package/Tb710fuA750/Tb710fuA750Driver.cpp:64,824,828,1085,1986 | package/Tb710fuAdsp/Tb710fuAdsp.cpp:52,561,564,569 | package/Tb710fuIris/Tb710fuIrisVideo.cpp:35,681,683,726 | package/Tb710fuOtg/Tb710fuOtg.cpp:37,991,994
+诊断相关命名	_armcpu_spi_count	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:1737
+关联符号	_armcpu_spi_mask	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1018,1133,1139 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:1728 | .work/lapis/perf01/support.cpp:1303,1545,1591,1634,1646 | .work/lapis/perf03/CdcXnu.c:128 | package/Tb710fuA750/Tb710fuA750Driver.cpp:66,436,1660,1674,1680 | package/Tb710fuAdsp/Tb710fuAdsp.cpp:53,154,155,167,168,292,304,573 | package/Tb710fuIris/Tb710fuIrisVideo.cpp:36,489,490,507,726,730 | package/Tb710fuOtg/Tb710fuOtg.cpp:39,836,991
+关联符号	_armcpu_spi_park_to_boot	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:1048
+关联符号	_armcpu_spi_retargeted	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:397,870,1675,1768
+关联符号	_armcpu_spi_share	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:1699
+关联符号	_armcpu_spi_target_mask	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:396,847,883,897,1085,1087,1768
+关联符号	_armcpu_spi_unhandled	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:461,1228 | scripts/build-tb710fu-armcpu.py:171,191
+关联符号	_armcpu_spi_unhandled_id	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:462,1229 | scripts/build-tb710fu-armcpu.py:172,192
+诊断相关命名	_armcpu_stats_row	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:1754 | .work/lapis/perf03/CdcXnu.c:95,1102,1108
+关联符号	_armcpu_timer_interrupts	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:30,1196,1198,1584 | .work/lapis/perf03/CdcXnu.c:125,1835,2143
+关联符号	_cdc_active_controls	.work/lapis/perf03/CdcXnu.c:1287,1485,1548
+关联符号	_cdc_bcm_vote	.work/lapis/perf03/CdcXnu.c:327,435,437,439,441
+关联符号	_cdc_branch_on	.work/lapis/perf03/CdcXnu.c:1187,1247,1248,1249,1250,1251
+诊断相关命名	_cdc_commit_log	.work/lapis/perf03/CdcXnu.c:730,1620
+关联符号	_cdc_delay	.work/lapis/perf03/CdcXnu.c:250,269,471,574,620,661,672,676,683,1163,1197,1214,1225,1233,1261,1594,1596,1598,1618,2066,2297,2332
+关联符号	_cdc_display_thread	.work/lapis/perf03/CdcXnu.c:1700,1746
+关联符号	_cdc_dwc_read	.work/lapis/perf03/CdcXnu.c:594,1617
+关联符号	_cdc_dwc_write	.work/lapis/perf03/CdcXnu.c:599,1617
+关联符号	_cdc_lane_op	.work/lapis/perf03/CdcXnu.c:200,1553,1620,1704,2069,2076
+诊断相关命名	_cdc_log	.work/lapis/perf03/CdcXnu.c:207,208,231,814,874,876,878,880,897,906,930,944,951,952,953,954,955,956,957,958,959,960,961,962,963,964,965,966,967,968,969,970,971,972,981,984,986,989,992,994,1004,1008,1010,1015,1017,1022,1024,1028,1032,1035,1037,1041,1044,1047,1050,1059,1060,1066,1068,1072,1074,1078,1080,1083,1085,1088,1090,1091,1093,1097,1103,1116,1120,1125,1127,1131,1137,1138,1139,1141,1143,1144,1145,1147,1149,1150,1153,1610,1637,1647,1656,1705,1716,1723,1725,1728,1731,1742,1748,1753,1800,1805,1811,1818,1834,1849,1856,1858,1863,1867,1882,1889,1898,1900,1903,1907,1913,1934,1938,1947,1950,1952,2020,2034,2039,2046,2050,2077,2090,2124,2136,2142
+关联符号	_cdc_on_rx	.work/lapis/perf03/CdcXnu.c:820,1621
+关联符号	_cdc_phy_initialize.write_stages	
+关联符号	_cdc_rcg_set	.work/lapis/perf03/CdcXnu.c:1202,1241,1242
+诊断相关命名	_cdc_read_log	.work/lapis/perf03/CdcXnu.c:724,1619
+关联符号	_cdc_route	.work/lapis/perf03/CdcXnu.c:1355,1512,1548
+关联符号	_cdc_rpmh_issue	.work/lapis/perf03/CdcXnu.c:252,346,415,416,417,429,2201
+诊断相关命名	_cdc_sample_controls	.work/lapis/perf03/CdcXnu.c:1272,1484,1547
+关联符号	_cdc_spmi_write	.work/lapis/perf03/CdcXnu.c:476,549,551,553,555,557,558,942
+关联符号	_cdc_sync_cpu	.work/lapis/perf03/CdcXnu.c:707,1618
+关联符号	_cdc_sync_device	.work/lapis/perf03/CdcXnu.c:712,1619
+关联符号	_cdc_worker	.work/lapis/perf03/CdcXnu.c:1828,2133
+关联符号	_lapis_attach	.work/lapis/perf01/BootWatchdogPolicy.c:1194,1195,2042,2175
+关联符号	_lapis_attach.bc	
+关联符号	_lapis_attach.mac	
+关联符号	_lapis_busy	.work/lapis/perf01/BootWatchdogPolicy.c:2118,2124,2136
+关联符号	_lapis_commit	.work/lapis/perf01/BootWatchdogPolicy.c:2044,2150 | .work/lapis/perf03/CdcXnu.c:722,733
+关联符号	_lapis_display_blank	.work/lapis/early226/probe.cpp:2202,2225,2244,2285 | .work/lapis/perf01/support.cpp:773
+诊断相关命名	_lapis_freeze	.work/lapis/early214/core/0054-lapis-freeze.patch:7,33,36
+关联符号	_lapis_ifp	.work/lapis/perf01/BootWatchdogPolicy.c:2047,2160,2164,2169,2198
+关联符号	_lapis_ioctl	.work/lapis/perf01/BootWatchdogPolicy.c:2171,2183
+关联符号	_lapis_ktz_panel_get	.work/lapis/early224/backlight.cpp:913,1113
+关联符号	_lapis_ktz_panel_set	.work/lapis/early224/backlight.cpp:922,1122
+关联符号	_lapis_ktz_start_native	.work/lapis/early224/backlight.cpp:930,1228
+关联符号	_lapis_ktz_submit_sy_level	.work/lapis/early224/backlight.cpp:939,1235
+关联符号	_lapis_ktz_sync	.work/lapis/early224/backlight.cpp:946 | .work/lapis/early226/probe.cpp:2203,2227
+诊断相关命名	_lapis_live	.work/lapis/perf01/BootWatchdogPolicy.c:2052,2055 | .work/lapis/perf03/CdcXnu.c:2002,2003
+诊断相关命名	_lapis_live.enabled	
+诊断相关命名	_lapis_live.log_socket	
+诊断相关命名	_lapis_live.polls	
+诊断相关命名	_lapis_live.text	
+诊断相关命名	_lapis_live.ufs	
+关联符号	_lapis_online	.work/lapis/perf01/BootWatchdogPolicy.c:2053,2067,2210
+关联符号	_lapis_output	.work/lapis/perf01/BootWatchdogPolicy.c:2120,2181
+关联符号	_lapis_q	.work/lapis/perf01/BootWatchdogPolicy.c:2117,2126,2148
+关联符号	_lapis_qup1_i2c_read16	.work/lapis/early180/Tb710fuAudio.cpp:198,199,391 | .work/lapis/early180/Tb710fuAudioService.h:45 | .work/lapis/early224/backlight.cpp:849
+关联符号	_lapis_qup1_i2c_write16	.work/lapis/early180/Tb710fuAudio.cpp:186,187,391 | .work/lapis/early180/Tb710fuAudioService.h:44 | .work/lapis/early224/backlight.cpp:836
+关联符号	_lapis_rd	.work/lapis/perf01/BootWatchdogPolicy.c:2118,2128,2144,2152
+诊断相关命名	_lapis_read_dump	.work/lapis/early195/lapis_sfr.h:2,36,45,56
+关联符号	_lapis_read_video	.work/lapis/early148/Tb710fuAdspFirmware.c:223,224 | .work/lapis/early148/Tb710fuIrisVfsFirmware.c:26,29
+关联符号	_lapis_rx	.work/lapis/perf01/BootWatchdogPolicy.c:2045,2166 | .work/lapis/perf03/CdcXnu.c:723,823
+关联符号	_lapis_scan.0	
+关联符号	_lapis_scan.1	
+关联符号	_lapis_scan.2	
+关联符号	_lapis_scan.3	
+关联符号	_lapis_scan.4	
+关联符号	_lapis_scan.5	
+关联符号	_lapis_scan.6	
+关联符号	_lapis_scan.7	
+关联符号	_lapis_tx	.work/lapis/perf01/BootWatchdogPolicy.c:2043,2142 | .work/lapis/perf03/CdcXnu.c:721,727
+关联符号	_lapis_wr	.work/lapis/perf01/BootWatchdogPolicy.c:2118,2125,2132,2145
+关联符号	_native_adreno_accelerator_allocate	.work/Adreno740/NativeAdrenoAccelerator.cpp:49 | package/Tb710fuA750/Tb710fuA750Driver.cpp:76,1962
+关联符号	_native_adreno_accelerator_instance_size	.work/Adreno740/NativeAdrenoAccelerator.cpp:50 | package/Tb710fuA750/Tb710fuA750Driver.cpp:77,1960
+关联符号	_native_adreno_arm_display_watch	.work/Adreno740/NativeAdrenoSubmit.cpp:324 | .work/Adreno740/NativeAdrenoSubmit.h:29 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:324 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:1072,1077 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/OriginalLegacyFramebufferABI.h:50 | .work/lapis/perf01/display.py:274,1936,1941 | .work/lapis/perf01/support.cpp:2439 | scripts/check-gop-display-layout.py:58
+关联符号	_native_adreno_audit_mode	.work/Adreno740/NativeAdrenoSubmit.cpp:32,35,37,39 | .work/Adreno740/NativeAdrenoSubmit.h:39 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:32,35,37,39
+关联符号	_native_adreno_bo_contig	.work/Adreno740/NativeAdrenoMemory.cpp:20,242,244
+关联符号	_native_adreno_bo_hook	.work/Adreno740/NativeAdrenoPublish.cpp:218,1201 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:217,1196
+关联符号	_native_adreno_bo_memory	.work/Adreno740/NativeAdrenoMemory.cpp:18,69,209,338,343,416 | .work/Adreno740/NativeAdrenoPublish.cpp:221,1151,1190 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:220,1150,1189 | package/Tb710fuA750/Tb710fuA750Driver.cpp:86,2175
+关联符号	_native_adreno_bo_owners	.work/Adreno740/NativeAdrenoMemory.cpp:24,77
+关联符号	_native_adreno_bo_sizes	.work/Adreno740/NativeAdrenoMemory.cpp:24,72,74,75
+诊断相关命名	_native_adreno_cache_stats	.work/Adreno740/NativeAdrenoCpu.cpp:22,47,48,49,50,51,288,289
+关联符号	_native_adreno_cached_read32	.work/Adreno740/NativeAdrenoVm.cpp:5,1566,1644,1649 | .work/Adreno740/NativeAdrenoVm.h:35
+诊断相关命名	_native_adreno_call_count	.work/Adreno740/NativeAdrenoPublish.cpp:204,1227 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:203,1222
+关联符号	_native_adreno_call_ring	.work/Adreno740/NativeAdrenoPublish.cpp:204,1225 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:203,1220
+关联符号	_native_adreno_client_bytes	.work/lapis/early220/NativeAdrenoUserClient.cpp:239,292,412
+诊断相关命名	_native_adreno_client_log	.work/Adreno740/NativeAdrenoPublish.cpp:238,694 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:237,693
+诊断相关命名	_native_adreno_client_stats	.work/lapis/early220/NativeAdrenoUserClient.cpp:237,241
+关联符号	_native_adreno_client_text	.work/Adreno740/NativeAdrenoPublish.cpp:241,1698 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:240,1693
+关联符号	_native_adreno_coherence	.work/Adreno740/NativeAdrenoSubmit.cpp:15,946,976,977,979,980,982 | .work/Adreno740/NativeAdrenoSubmit.h:34 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:15,946,976,977,979,980,982
+关联符号	_native_adreno_coherent_skips	.work/Adreno740/NativeAdrenoVm.cpp:13,438,504,641,661,688,703,785,836,915,959,976
+关联符号	_native_adreno_cp_aperture	.work/Adreno740/NativeAdrenoPublish.cpp:255,268,2000,2004 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:254,267,1995,1999 | package/Tb710fuA750/Tb710fuA750Driver.cpp:83,1994,1995,2028
+关联符号	_native_adreno_cp_check	.work/Adreno740/NativeAdrenoPublish.cpp:263,1843,1847,1853,1854,1859,1864,1895 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:262,1838,1842,1848,1849,1854,1859,1890 | package/Tb710fuA750/Tb710fuA750Driver.cpp:85
+关联符号	_native_adreno_cp_image	.work/Adreno740/NativeAdrenoPublish.cpp:258,1840,1872,1876,1878 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:257,1835,1867,1871,1873
+诊断相关命名	_native_adreno_diag	.work/Adreno740/NativeAdrenoService.cpp:51,454 | .work/Adreno740/NativeAdrenoSubmit.cpp:192,403,1002 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:192,403,1002
+关联符号	_native_adreno_disarm_display_watch	.work/Adreno740/NativeAdrenoSubmit.cpp:320 | .work/Adreno740/NativeAdrenoSubmit.h:30 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:320 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:609,1092 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/OriginalLegacyFramebufferABI.h:51 | .work/lapis/perf01/display.py:275,1763,1956 | .work/lapis/perf01/support.cpp:2448
+关联符号	_native_adreno_display_fence_wait	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:1046,1065 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/OriginalLegacyFramebufferABI.h:52 | .work/lapis/perf01/display.py:276,1910,1929 | .work/lapis/perf01/support.cpp:2452 | package/Tb710fuA750/Tb710fuA750Driver.cpp:2145 | scripts/check-gop-display-layout.py:42
+关联符号	_native_adreno_dram_read32	.work/Adreno740/NativeAdrenoVm.cpp:5,1562,1644,1649,1691,1694 | .work/Adreno740/NativeAdrenoVm.h:33
+诊断相关命名	_native_adreno_export_stats	.work/Adreno740/NativeAdrenoPublish.cpp:130,1277,1278,1279 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:129,1272,1273,1274
+关联符号	_native_adreno_fence_pending	.work/Adreno740/NativeAdrenoSubmit.cpp:169,1115 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:169,1115
+关联符号	_native_adreno_fence_wait	.work/Adreno740/NativeAdrenoSubmit.cpp:43,1290,1294,1297,1300,1301,1309,1312,1313 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:43,1290,1294,1297,1300,1301,1309,1312,1313
+关联符号	_native_adreno_fence_wake	.work/Adreno740/NativeAdrenoPublish.cpp:277,412,413,414,424,425,1081,1116 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:276,411,412,413,423,424,1080,1115
+关联符号	_native_adreno_fences	.work/Adreno740/NativeAdrenoPublish.cpp:1944 | .work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:62,229,382,386 | .work/UniXNU/drivers/GopFramebuffer/Test/check-fence-wait.py:42 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:1939 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:266,438,990,1002 | .work/lapis/perf01/display.py:1810,1814,1854,1866,2769 | .work/lapis/perf01/support.cpp:2396 | .work/lapis/perf02/Tb710fuCpuFreq.cpp:30,464,503 | package/Tb710fuA750/Tb710fuA750Driver.cpp:74,1790,1824,2158
+关联符号	_native_adreno_fences_detail	.work/Adreno740/NativeAdrenoPublish.cpp:1930,1946 | .work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:63,382,385 | .work/UniXNU/drivers/GopFramebuffer/Test/check-fence-wait.py:41 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:1925,1941 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:267,990,1001 | .work/lapis/perf01/display.py:1810,1813,1854,1865,2769 | .work/lapis/perf01/support.cpp:2403
+关联符号	_native_adreno_free_user_mapped	.work/Adreno740/NativeAdrenoMemory.cpp:454,483,484
+关联符号	_native_adreno_freed_outside	.work/Adreno740/NativeAdrenoPublish.cpp:220,1199 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:219,1194
+关联符号	_native_adreno_global_fault	.work/Adreno740/NativeAdrenoGpuContext.cpp:196,206 | .work/Adreno740/NativeAdrenoVm.cpp:108,112 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoGpuContext.cpp:210,220 | package/Tb710fuA750/Tb710fuA750Driver.cpp:82,426,427
+关联符号	_native_adreno_gpu_interrupt	.work/Adreno740/NativeAdrenoPublish.cpp:422 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:421 | package/Tb710fuA750/Tb710fuA750Driver.cpp:72,1683
+诊断相关命名	_native_adreno_ib_log	.work/Adreno740/NativeAdrenoSubmit.cpp:177,1003,1004,1005 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:177,1003,1004,1005
+诊断相关命名	_native_adreno_ib_log_count	.work/Adreno740/NativeAdrenoSubmit.cpp:177,1001,1006 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:177,1001,1006
+诊断相关命名	_native_adreno_import_diag	.work/lapis/early220/NativeAdrenoUserClient.cpp:30,52,53,54,55,300
+关联符号	_native_adreno_import_fail_offset	.work/Adreno740/NativeAdrenoMemory.cpp:15,402,407
+关联符号	_native_adreno_import_fail_pa	.work/Adreno740/NativeAdrenoMemory.cpp:15,402,407
+诊断相关命名	_native_adreno_import_live	.work/lapis/early220/NativeAdrenoUserClient.cpp:36,41,318,321,322,385,414
+关联符号	_native_adreno_import_memory	.work/Adreno740/NativeAdrenoMemory.cpp:29,83,84,85 | .work/Adreno740/NativeAdrenoMemory.h:71 | package/Tb710fuA750/Tb710fuA750Driver.cpp:87,2175
+关联符号	_native_adreno_import_owners	.work/Adreno740/NativeAdrenoMemory.cpp:29,86
+关联符号	_native_adreno_import_persistent	.work/Adreno740/NativeAdrenoMemory.cpp:350,357,359
+关联符号	_native_adreno_import_rw_coherent	.work/lapis/early220/NativeAdrenoUserClient.cpp:13,17,20,22
+关联符号	_native_adreno_import_stage	.work/Adreno740/NativeAdrenoMemory.cpp:15,364,366,369,372,376,378,392,394,402,407,413 | .work/lapis/early220/NativeAdrenoUserClient.cpp:32,310
+关联符号	_native_adreno_impw_seed_skip	.work/Adreno740/NativeAdrenoVm.cpp:16,43,46,48 | .work/Adreno740/NativeAdrenoVm.h:73
+关联符号	_native_adreno_io_coherent	.work/Adreno740/NativeAdrenoVm.cpp:13,14,582 | .work/lapis/early220/NativeAdrenoUserClient.cpp:13,14,43,368 | package/Tb710fuA750/Tb710fuA750Driver.cpp:80,1646,1980
+关联符号	_native_adreno_job_time	.work/Adreno740/NativeAdrenoSubmit.cpp:199,223,224,225,226,227,228,229,230,239,241 | .work/Adreno740/NativeAdrenoSubmit.h:48 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:199,223,224,225,226,227,228,229,230,239,241
+关联符号	_native_adreno_kernel_alloc_fail	.work/Adreno740/NativeAdrenoMemory.cpp:176,179
+关联符号	_native_adreno_line_audit	.work/Adreno740/NativeAdrenoVm.cpp:6,1614,1622,1658,1681 | .work/Adreno740/NativeAdrenoVm.h:39
+关联符号	_native_adreno_long_jobs	.work/Adreno740/NativeAdrenoSubmit.cpp:199,236,237 | .work/Adreno740/NativeAdrenoSubmit.h:49 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:199,236,237
+关联符号	_native_adreno_maint_all	.work/Adreno740/NativeAdrenoVm.cpp:16,26,28,30 | .work/Adreno740/NativeAdrenoVm.h:67
+关联符号	_native_adreno_maint_kind	.work/Adreno740/NativeAdrenoVm.cpp:15,56,57,642,644,663,753,767,787 | .work/Adreno740/NativeAdrenoVm.h:53
+关联符号	_native_adreno_maint_phase	.work/Adreno740/NativeAdrenoCpu.cpp:25,28,29
+关联符号	_native_adreno_maint_scoped	.work/Adreno740/NativeAdrenoVm.cpp:16,34,37,39 | .work/Adreno740/NativeAdrenoVm.h:69
+关联符号	_native_adreno_maint_walk	.work/Adreno740/NativeAdrenoVm.cpp:15,625,631,632,635,651,682,684,695,711,712,713,807,808,913,914,957,958,974,975,1578,1590 | .work/Adreno740/NativeAdrenoVm.h:57
+关联符号	_native_adreno_map_fail	.work/lapis/early220/NativeAdrenoUserClient.cpp:45,714,715,718,719
+关联符号	_native_adreno_map_met	.work/lapis/early220/NativeAdrenoUserClient.cpp:48,725,726,727
+关联符号	_native_adreno_metal_askers	.work/Adreno740/NativeAdrenoPublish.cpp:246,1822 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:245,1817
+诊断相关命名	_native_adreno_metal_diag	.work/Adreno740/NativeAdrenoPublish.cpp:81,683,787,828,877,1009,1010,1011,1013,1017,1018,1214,1215,1216,1217,1322,1323,1324,1325,1335,1339,1340,1341,1342,1384,1385,1394,1397,1400,1403,1404,1405,1407,1412,1671,1689,1690,1692,1703,1705,1708,1709,1711,1712,1713,1717,1722,1737,1746,1747,1748,1763,1773,1774,1787,1801,1810,1817,1818,1827,1828 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:80,682,786,827,876,1008,1009,1010,1012,1016,1017,1209,1210,1211,1212,1317,1318,1319,1320,1330,1334,1335,1336,1337,1379,1380,1389,1392,1395,1398,1399,1400,1402,1407,1666,1684,1685,1687,1698,1700,1703,1704,1706,1707,1708,1712,1717,1732,1741,1742,1743,1758,1768,1769,1782,1796,1805,1812,1813,1822,1823 | package/Tb710fuA750/Tb710fuA750Driver.cpp:103,2169,2170,2171,2172,2173,2174,2177,2178,2179
+关联符号	_native_adreno_metal_rows	.work/Adreno740/NativeAdrenoPublish.cpp:68,1678,1682 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:67,1673,1677
+关联符号	_native_adreno_metal_rows_seq	.work/Adreno740/NativeAdrenoPublish.cpp:68,1679 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:67,1674
+诊断相关命名	_native_adreno_method_stats	.work/lapis/early220/NativeAdrenoUserClient.cpp:45,46,665,666,667,668
+关联符号	_native_adreno_mount_fail	.work/Adreno740/NativeAdrenoPublish.cpp:243,716,742 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:242,715,741
+关联符号	_native_adreno_new_user_client	.work/Adreno740/NativeAdrenoAccelerator.cpp:12,32 | .work/Adreno740/NativeAdrenoPublish.cpp:1663,1833 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:1658,1828
+诊断相关命名	_native_adreno_note_property_read	.work/Adreno740/NativeAdrenoAccelerator.cpp:14,36,41,46 | .work/Adreno740/NativeAdrenoPublish.cpp:1814 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:1809
+关联符号	_native_adreno_now_us	.work/Adreno740/NativeAdrenoPublish.cpp:1911 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:1906 | .work/lapis/early220/NativeAdrenoUserClient.cpp:424,444
+诊断相关命名	_native_adreno_obs3_stats	.work/Adreno740/NativeAdrenoVm.cpp:16,789,790,793,794,796,797,838,839,917,918,1422,1480,1481,1483,1484 | .work/Adreno740/NativeAdrenoVm.h:83
+诊断相关命名	_native_adreno_open_log	.work/Adreno740/NativeAdrenoPublish.cpp:233,1750 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:232,1745
+诊断相关命名	_native_adreno_open_log_count	.work/Adreno740/NativeAdrenoPublish.cpp:234,1750,1753 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:233,1745,1748
+关联符号	_native_adreno_owned_coherent	.work/lapis/early220/NativeAdrenoUserClient.cpp:13,14 | package/Tb710fuA750/Tb710fuA750Driver.cpp:81,1645,1980
+诊断相关命名	_native_adreno_pass_count	.work/Adreno740/NativeAdrenoPublish.cpp:1240,1302 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:1235,1297
+诊断相关命名	_native_adreno_pass_log	.work/Adreno740/NativeAdrenoPublish.cpp:1240,1303 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:1235,1298
+诊断相关命名	_native_adreno_pipe_count	.work/Adreno740/NativeAdrenoPublish.cpp:1241,1302 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:1236,1297
+诊断相关命名	_native_adreno_pipe_log	.work/Adreno740/NativeAdrenoPublish.cpp:1241,1303 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:1236,1298
+关联符号	_native_adreno_pool_add	.work/Adreno740/NativeAdrenoPool.cpp:160 | .work/Adreno740/NativeAdrenoPool.h:44
+关联符号	_native_adreno_pool_fallbacks	.work/Adreno740/NativeAdrenoPool.cpp:6,34 | .work/Adreno740/NativeAdrenoPool.h:57
+关联符号	_native_adreno_pool_scrubbing	.work/Adreno740/NativeAdrenoCpu.cpp:326,341
+关联符号	_native_adreno_pool_state	.work/Adreno740/NativeAdrenoPool.cpp:6,70,151,153,155,158,168,199,202,204,208,268,269,284,285,294,297 | .work/Adreno740/NativeAdrenoPool.h:57
+诊断相关命名	_native_adreno_pool_stats_uncached	.work/Adreno740/NativeAdrenoMemory.cpp:352,415
+关联符号	_native_adreno_pool_views	.work/Adreno740/NativeAdrenoPool.cpp:7,298,309,315 | .work/Adreno740/NativeAdrenoPool.h:57 | .work/Adreno740/NativeAdrenoPublish.cpp:588 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:587
+关联符号	_native_adreno_pool_zero	.work/Adreno740/NativeAdrenoPool.cpp:7,256,257,260,261 | .work/Adreno740/NativeAdrenoPool.h:58
+关联符号	_native_adreno_preempt_irq	.work/Adreno740/NativeAdrenoPublish.cpp:1915 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:1910
+关联符号	_native_adreno_preempt_nudges	.work/Adreno740/NativeAdrenoSubmit.cpp:61,539 | .work/Adreno740/NativeAdrenoSubmit.h:58 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:61,539
+诊断相关命名	_native_adreno_preempt_stats	.work/Adreno740/NativeAdrenoPublish.cpp:1892 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:1887
+诊断相关命名	_native_adreno_prio_count	.work/lapis/early220/NativeAdrenoUserClient.cpp:423,441,445
+诊断相关命名	_native_adreno_prio_log	.work/lapis/early220/NativeAdrenoUserClient.cpp:423,442
+关联符号	_native_adreno_publish	.work/Adreno740/NativeAdrenoPublish.cpp:1964 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:1959 | package/Tb710fuA750/Tb710fuA750Driver.cpp:68,1997
+诊断相关命名	_native_adreno_publish_stats	.work/Adreno740/NativeAdrenoPublish.cpp:2053 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:2048 | package/Tb710fuA750/Tb710fuA750Driver.cpp:73,2159
+关联符号	_native_adreno_published_service	.work/Adreno740/NativeAdrenoPublish.cpp:2058 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:2053
+关联符号	_native_adreno_reassert_ticks	.work/Adreno740/NativeAdrenoCpu.cpp:24,307
+诊断相关命名	_native_adreno_recover_log	.work/Adreno740/NativeAdrenoPublish.cpp:261,520 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:260,519
+诊断相关命名	_native_adreno_recover_log_count	.work/Adreno740/NativeAdrenoPublish.cpp:261,520,525 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:260,519,524
+诊断相关命名	_native_adreno_recover_trace	.work/Adreno740/NativeAdrenoSubmit.cpp:185,777,1606,1614,1623,1628,1631,1632,1653,1655,1658,1660,1673,1677,1683,1688 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:185,777,1606,1614,1623,1628,1631,1632,1653,1655,1658,1660,1673,1677,1683,1688
+关联符号	_native_adreno_recovery	.work/Adreno740/NativeAdrenoPublish.cpp:432,472,473,512,513,514,515,516,517 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:431,471,472,511,512,513,514,515,516
+关联符号	_native_adreno_recovery_fault	.work/Adreno740/NativeAdrenoPublish.cpp:435,495,496 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:434,494,495
+关联符号	_native_adreno_register_display_wake	.work/Adreno740/NativeAdrenoSubmit.cpp:307 | .work/Adreno740/NativeAdrenoSubmit.h:28 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:307 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:807,812,1326 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/OriginalLegacyFramebufferABI.h:49 | .work/lapis/perf01/display.py:273,1344,1349,2124 | .work/lapis/perf01/support.cpp:2433
+关联符号	_native_adreno_retire_unlocked	.work/Adreno740/NativeAdrenoPublish.cpp:321,325,333,391,394,395 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:320,324,332,390,393,394
+诊断相关命名	_native_adreno_ring_log	.work/Adreno740/NativeAdrenoRing.cpp:101,638
+诊断相关命名	_native_adreno_ring_log_count	.work/Adreno740/NativeAdrenoRing.cpp:101,636,641
+关联符号	_native_adreno_set_restart	.work/Adreno740/NativeAdrenoPublish.cpp:448 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:447 | package/Tb710fuA750/Tb710fuA750Driver.cpp:71,1993
+关联符号	_native_adreno_slow_jobs	.work/Adreno740/NativeAdrenoSubmit.cpp:199,240 | .work/Adreno740/NativeAdrenoSubmit.h:49 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:199,240
+关联符号	_native_adreno_stall	.work/Adreno740/NativeAdrenoPublish.cpp:436,479,484 | .work/Adreno740/NativeAdrenoSubmit.cpp:52,1205,1206,1258,1259,1260 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:435,478,483 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:52,1205,1206,1258,1259,1260
+关联符号	_native_adreno_stall_capture_status	.work/Adreno740/NativeAdrenoPublish.cpp:437,479 | .work/Adreno740/NativeAdrenoSubmit.cpp:44,1208 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:436,478 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:44,1208
+关联符号	_native_adreno_stall_fault	.work/Adreno740/NativeAdrenoSubmit.cpp:126,164,1230 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:126,164,1230
+关联符号	_native_adreno_stall_find	.work/Adreno740/NativeAdrenoSubmit.cpp:85,118 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:85,118
+关联符号	_native_adreno_stall_hang	.work/Adreno740/NativeAdrenoSubmit.cpp:88,1203,1565,1569,1581,1583 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:88,1203,1565,1569,1581,1583
+关联符号	_native_adreno_stall_kick	.work/Adreno740/NativeAdrenoSubmit.cpp:200,220,221,1147,1156,1157,1158,1159,1160,1161,1162 | .work/Adreno740/NativeAdrenoSubmit.h:56 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:200,220,221,1147,1156,1157,1158,1159,1160,1161,1162
+诊断相关命名	_native_adreno_stall_log	.work/Adreno740/NativeAdrenoSubmit.cpp:197,1104,1211 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:197,1104,1211
+诊断相关命名	_native_adreno_stall_log_count	.work/Adreno740/NativeAdrenoSubmit.cpp:197,1104,1109,1211,1216 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:197,1104,1109,1211,1216
+关联符号	_native_adreno_stall_mem	.work/Adreno740/NativeAdrenoSubmit.cpp:52,1219,1224,1225,1226,1227,1228,1236,1237,1238,1239 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:52,1219,1224,1225,1226,1227,1228,1236,1237,1238,1239
+关联符号	_native_adreno_stall_ring	.work/Adreno740/NativeAdrenoSubmit.cpp:60,1247,1248,1249,1250,1251,1252,1253,1255,1256 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:60,1247,1248,1249,1250,1251,1252,1253,1255,1256
+诊断相关命名	_native_adreno_submit_count	.work/lapis/early220/NativeAdrenoUserClient.cpp:46
+关联符号	_native_adreno_submit_ibs	.work/Adreno740/NativeAdrenoSubmit.cpp:17,850,851,852,954 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:17,850,851,852,954
+关联符号	_native_adreno_submit_rejected	.work/Adreno740/NativeAdrenoPublish.cpp:42 | .work/Adreno740/NativeAdrenoSubmitDiagnostic.h:23,31,32 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:41
+诊断相关命名	_native_adreno_submit_rejection_count	.work/Adreno740/NativeAdrenoPublish.cpp:40,46,51 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:39,45,50
+关联符号	_native_adreno_submit_rejections	.work/Adreno740/NativeAdrenoPublish.cpp:39,50 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:38,49
+关联符号	_native_adreno_submit_us	.work/Adreno740/NativeAdrenoSubmit.cpp:182,1062,1063,1064 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:182,1062,1063,1064
+关联符号	_native_adreno_surface_fence	.work/Adreno740/NativeAdrenoPublish.cpp:1949 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:1944 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:990,995,997 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/OriginalLegacyFramebufferABI.h:48 | .work/lapis/perf01/display.py:272,1854,1859,1861 | .work/lapis/perf01/support.cpp:2424 | scripts/check-gop-display-layout.py:57
+诊断相关命名	_native_adreno_switch_count	.work/Adreno740/NativeAdrenoPreempt.cpp:32,124,131 | .work/Adreno740/NativeAdrenoPreempt.h:62
+诊断相关命名	_native_adreno_switch_log	.work/Adreno740/NativeAdrenoPreempt.cpp:32,125 | .work/Adreno740/NativeAdrenoPreempt.h:61
+关联符号	_native_adreno_switch_timeout	.work/Adreno740/NativeAdrenoSubmit.cpp:61,517 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:61,517
+关联符号	_native_adreno_switch_timeouts	.work/Adreno740/NativeAdrenoSubmit.cpp:61,513,524 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:61,513,524
+关联符号	_native_adreno_sync_audit	.work/Adreno740/NativeAdrenoSubmit.cpp:954,958,959,960,961,962,963 | .work/Adreno740/NativeAdrenoVm.cpp:16,53,582 | .work/Adreno740/NativeAdrenoVm.h:63 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:954,958,959,960,961,962,963
+关联符号	_native_adreno_sync_skips	.work/Adreno740/NativeAdrenoVm.cpp:16,440,507 | .work/Adreno740/NativeAdrenoVm.h:59
+关联符号	_native_adreno_table_pages	.work/Adreno740/NativeAdrenoSmmuMemory.cpp:12,40,49,50,55,61,96
+关联符号	_native_adreno_table_switches	.work/Adreno740/NativeAdrenoGpuContext.cpp:87,108,113,117,125,129,133,143,146,147,148,164,167,168 | .work/Adreno740/NativeAdrenoPublish.cpp:66,1994 | .work/Adreno740/NativeAdrenoRing.cpp:104,651 | .work/Adreno740/NativeAdrenoSubmit.cpp:183,434,449 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoGpuContext.cpp:101,122,127,131,139,143,147,157,160,161,162,178,181,182 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:65,1989 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:183,434,449 | package/Tb710fuA750/Tb710fuA750Driver.cpp:84
+关联符号	_native_adreno_tl	.work/Adreno740/NativeAdrenoSubmit.cpp:193,403,406,792 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:193,403,406,792
+关联符号	_native_adreno_tl_cap	.work/Adreno740/NativeAdrenoSubmit.cpp:193,406,791,792 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:193,406,791,792
+诊断相关命名	_native_adreno_tl_count	.work/Adreno740/NativeAdrenoSubmit.cpp:193,792,799 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:193,792,799
+诊断相关命名	_native_adreno_trace_stage	.work/Adreno740/NativeAdrenoMemory.cpp:5,458,491,493,497,499 | .work/Adreno740/NativeAdrenoPublish.cpp:229 | .work/Adreno740/NativeAdrenoVm.cpp:4,494,500,528,531,537 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:228 | .work/lapis/early220/NativeAdrenoUserClient.cpp:8,389,396,400,402
+关联符号	_native_adreno_unstick	.work/Adreno740/NativeAdrenoSubmit.cpp:173,1121,1122,1183,1192,1195,1290 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:173,1121,1122,1183,1192,1195,1290
+诊断相关命名	_native_adreno_view_diag	.work/Adreno740/NativeAdrenoPublish.cpp:84,885,887,894,907,920,956,964 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:83,884,886,893,906,919,955,963
+关联符号	_native_adreno_view_kept	.work/Adreno740/NativeAdrenoPublish.cpp:84,1291 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:83,1286
+关联符号	_native_adreno_view_owners	.work/Adreno740/NativeAdrenoPublish.cpp:89,779,904,917,947 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:88,778,903,916,946
+关联符号	_native_adreno_vm_fail	.work/Adreno740/NativeAdrenoVm.cpp:146,149,150
+关联符号	_native_adreno_vm_kind_us	.work/Adreno740/NativeAdrenoVm.cpp:87,485,486,487,547,548,549
+关联符号	_native_adreno_vm_now_us	.work/Adreno740/NativeAdrenoService.cpp:198,202 | .work/Adreno740/NativeAdrenoVm.cpp:84,90,92,93,95,97,98 | .work/lapis/early220/NativeAdrenoUserClient.cpp:45,674
+关联符号	_native_adreno_vm_phase_us	.work/Adreno740/NativeAdrenoVm.cpp:84,93,99,100
+关联符号	_native_adreno_wait_outer	.work/Adreno740/NativeAdrenoPublish.cpp:969,1071,1072,1119,1120 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:968,1070,1071,1118,1119
+关联符号	_native_adreno_walk_coherent	.work/Adreno740/NativeAdrenoSmmuMemory.cpp:10,104,106,109
+关联符号	_native_adreno_wc_audit	.work/Adreno740/NativeAdrenoSubmit.cpp:23,925,938,939,940,941,942 | .work/Adreno740/NativeAdrenoSubmit.h:36 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:23,925,938,939,940,941,942
+关联符号	_native_adreno_wc_distrusted	.work/Adreno740/NativeAdrenoSubmit.cpp:19,946 | .work/Adreno740/NativeAdrenoSubmit.h:37 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:19,946
+关联符号	_native_adreno_wc_enabled	.work/lapis/early220/NativeAdrenoUserClient.cpp:13,24 | package/Tb710fuA750/Tb710fuA750Driver.cpp:79,1977
+关联符号	_native_adreno_window_overflow	.work/lapis/early220/NativeAdrenoUserClient.cpp:60,344,345,346
+关联符号	_native_adreno_wptr_fence	.work/Adreno740/NativeAdrenoRing.cpp:113,116,123,127,131
+关联符号	_native_aes_allocate	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-macos27-services/NativeAES.cpp:110 | .work/lapis/early114/services.py:187 | .work/lapis/early180/Macos27Services.cpp:40,339
+关联符号	_native_aes_bytes	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-macos27-services/NativeAES.cpp:26,277
+关联符号	_native_aes_completed	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-macos27-services/NativeAES.cpp:19,276 | .work/lapis/perf01/BootWatchdogPolicy.c:1338,1388
+关联符号	_native_aes_fairplay_key_uses	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-macos27-services/NativeAES.cpp:23,238 | .work/lapis/early114/services.py:200,294
+关联符号	_native_aes_interface_status	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-macos27-services/NativeAES.cpp:18,199 | .work/lapis/early180/Macos27Services.cpp:51,344
+关联符号	_native_aes_kat_status	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-macos27-services/NativeAES.cpp:16,212,213 | .work/lapis/early180/Macos27Services.cpp:49,344 | .work/lapis/perf01/BootWatchdogPolicy.c:1336,1386
+关联符号	_native_aes_last_unsupported_selector	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-macos27-services/NativeAES.cpp:21,242 | .work/lapis/early114/services.py:198,298
+关联符号	_native_aes_nonce_key_uses	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-macos27-services/NativeAES.cpp:22,234 | .work/lapis/early114/services.py:194,199,274,290 | .work/lapis/perf01/BootWatchdogPolicy.c:1339,1389
+关联符号	_native_aes_registered	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-macos27-services/NativeAES.cpp:17,215 | .work/lapis/early180/Macos27Services.cpp:50,344 | .work/lapis/perf01/BootWatchdogPolicy.c:1337,1387
+关联符号	_native_aes_ticks	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-macos27-services/NativeAES.cpp:26,278
+关联符号	_native_aes_unsupported_key	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-macos27-services/NativeAES.cpp:20,243 | .work/lapis/early114/services.py:193,197,278,299
+关联符号	_native_aks_call	.work/UniXNU/drivers/AppleKeyStoreState/NativeKeyStoreEvents.cpp:26,274 | .work/UniXNU/drivers/AppleKeyStoreState/test_closed_boundary.py:93 | package/AppleKeyStoreHooks.cpp:35
+关联符号	_native_aks_device_id	.work/UniXNU/drivers/AppleKeyStoreState/NativeKeyStoreEvents.cpp:28,109 | .work/UniXNU/drivers/AppleKeyStoreState/test_closed_boundary.py:95 | package/AppleKeyStoreHooks.cpp:47
+关联符号	_native_aks_lock_state	.work/UniXNU/drivers/AppleKeyStoreState/NativeKeyStoreEvents.cpp:25,259 | .work/UniXNU/drivers/AppleKeyStoreState/test_closed_boundary.py:90 | package/AppleKeyStoreHooks.cpp:28
+关联符号	_native_aks_opened	.work/UniXNU/drivers/AppleKeyStoreState/NativeKeyStoreEvents.cpp:27,291 | .work/UniXNU/drivers/AppleKeyStoreState/test_closed_boundary.py:92 | package/AppleKeyStoreHooks.cpp:42
+关联符号	_native_aks_state_enabled	.work/UniXNU/drivers/AppleKeyStoreState/NativeKeyStoreEvents.cpp:24,284 | .work/UniXNU/drivers/AppleKeyStoreState/test_closed_boundary.py:89 | package/AppleKeyStoreHooks.cpp:22
+关联符号	_native_apfs_load_status	.work/UniXNU/patches/xnu-12377/offline-component-load-probes.patch:11,28
+诊断相关命名	_native_apfs_probe_checkpoint	.work/UniXNU/patches/xnu-12377/offline-component-load-probes.patch:16,38
+关联符号	_native_apfs_registered	.work/UniXNU/patches/xnu-12377/offline-component-load-probes.patch:12,32
+关联符号	_native_apfs_vfsops	.work/UniXNU/patches/xnu-12377/offline-component-load-probes.patch:13,33
+关联符号	_native_battery_raw	package/Tb710fuPower/Tb710fuBattery.cpp:57,234,235,236,237
+诊断相关命名	_native_battery_stats	.work/lapis/perf01/BootWatchdogPolicy.c:1349,1350 | package/Tb710fuPower/Tb710fuBattery.cpp:53,143,154,309,310,311,312,313,321,328,329,330,331,332,359,459,462,469,472,536,541
+关联符号	_native_bindfs_boot_mount	.work/UniXNU/patches/xnu-12377/zzy-native-gpu-addon-mount.patch:15,45,47,345,358,366,399 | .work/UniXNU/patches/xnu-12377/zzyb-native-cryptex-os-view.patch:30,32 | patches/xnu/gpu-abi/0003-tb710fu-bindfs-rootless-label.patch:26
+关联符号	_native_boot_watchdog_policy_apply	.work/lapis/perf01/BootWatchdogPolicy.c:1192
+关联符号	_native_cryptex_os_bind	.work/UniXNU/patches/xnu-12377/zzyb-native-cryptex-os-view.patch:20,49,54,59
+关联符号	_native_cryptex_os_stage	.work/UniXNU/patches/xnu-12377/zzyb-native-cryptex-os-view.patch:17,48,53,58,63,68
+关联符号	_native_cryptex_os_status	.work/UniXNU/patches/xnu-12377/zzyb-native-cryptex-os-view.patch:18,45,50,55,60,70
+关联符号	_native_data_flush_blocks	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:60,129
+关联符号	_native_data_flush_ticks	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:60,128
+关联符号	_native_data_flushes	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:60,127
+关联符号	_native_data_io_gate_ticks	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:59,460,543
+关联符号	_native_data_io_max_ticks	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:59,461,462,544,545
+关联符号	_native_data_io_read_bytes	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:57,457,540
+关联符号	_native_data_io_read_ticks	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:57,458,541
+关联符号	_native_data_io_reads	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:57,456,539 | .work/lapis/perf01/BootWatchdogPolicy.c:2090,2101
+关联符号	_native_data_io_write_bytes	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:58,457,536
+关联符号	_native_data_io_write_ticks	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:58,458,537
+关联符号	_native_data_io_writes	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:58,456,535 | .work/lapis/perf01/BootWatchdogPolicy.c:2090,2101
+关联符号	_native_data_persist_errors	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:63,135,205,576 | .work/lapis/perf01/BootWatchdogPolicy.c:2089,2097
+关联符号	_native_data_persist_first_lba	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:63,230 | .work/lapis/perf01/BootWatchdogPolicy.c:2089,2099
+关联符号	_native_data_persist_gpt	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:52,225 | .work/lapis/perf01/BootWatchdogPolicy.c:2086,2098
+关联符号	_native_data_persist_gpt_after	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:52,308 | .work/lapis/perf01/BootWatchdogPolicy.c:2087,2098
+关联符号	_native_data_persist_header	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:52,237 | .work/lapis/perf01/BootWatchdogPolicy.c:2086,2094
+关联符号	_native_data_persist_loaded	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:62,109,267 | .work/lapis/perf01/BootWatchdogPolicy.c:2088,2095
+关联符号	_native_data_persist_pages	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:62,224 | .work/lapis/perf01/BootWatchdogPolicy.c:2088,2095
+关联符号	_native_data_persist_present	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:64,131,307,517,581 | .work/lapis/perf01/BootWatchdogPolicy.c:2090,2097
+关联符号	_native_data_persist_state	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:52,134,205,227,239,242,244,249,254,272,277,575 | .work/lapis/perf01/BootWatchdogPolicy.c:2086,2094
+关联符号	_native_data_persist_syncs	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:63,516,580 | .work/lapis/perf01/BootWatchdogPolicy.c:2089,2096
+关联符号	_native_data_persist_writes	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:62,515,579 | .work/lapis/perf01/BootWatchdogPolicy.c:2088,2096
+关联符号	_native_data_timer_flushes	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:60,130
+关联符号	_native_data_write_back	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:61,290 | .work/lapis/perf01/BootWatchdogPolicy.c:2087,2099
+关联符号	_native_deny_exec	
+关联符号	_native_exec_denied	
+关联符号	_native_exec_stand_in	
+关联符号	_native_gestalt_cache_status	.work/UniXNU/patches/xnu-12377/zzyb-native-cryptex-os-view.patch:74,86
+关联符号	_native_gop_handoff_call	.work/Adreno740/NativeAdrenoPublish.cpp:124,1267 | .work/UniXNU/drivers/GopFramebuffer/NativeGOPPresenter.cpp:291 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:123,1262 | package/Tb710fuA750/Tb710fuA750Driver.cpp:110
+关联符号	_native_gop_handoff_memory	.work/Adreno740/NativeAdrenoPublish.cpp:131,857 | .work/UniXNU/drivers/GopFramebuffer/NativeGOPPresenter.cpp:294 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:130,856 | package/Tb710fuA750/Tb710fuA750Driver.cpp:117
+关联符号	_native_gpu_addon2_stage	.work/UniXNU/patches/xnu-12377/zzy-native-gpu-addon-mount.patch:18,313
+关联符号	_native_gpu_addon2_status	.work/UniXNU/patches/xnu-12377/zzy-native-gpu-addon-mount.patch:19,313
+关联符号	_native_gpu_addon3_stage	.work/UniXNU/patches/xnu-12377/zzy-native-gpu-addon-mount.patch:20,323
+关联符号	_native_gpu_addon3_status	.work/UniXNU/patches/xnu-12377/zzy-native-gpu-addon-mount.patch:21,323
+关联符号	_native_gpu_addon_equal.__startup_ZALLOC_entry___zone_site_register_8377	
+关联符号	_native_gpu_addon_equal.site	
+关联符号	_native_gpu_addon_error	.work/UniXNU/patches/xnu-12377/zzy-native-gpu-addon-mount.patch:118,218,224,233,245,250,257,290
+关联符号	_native_gpu_addon_failed	.work/UniXNU/patches/xnu-12377/zzy-native-gpu-addon-mount.patch:117,289
+关联符号	_native_gpu_addon_files	.work/UniXNU/patches/xnu-12377/zzy-native-gpu-addon-mount.patch:114,260
+关联符号	_native_gpu_addon_install	.work/UniXNU/patches/xnu-12377/zzy-native-gpu-addon-mount.patch:208,304
+关联符号	_native_gpu_addon_install.__startup_ZALLOC_entry___zone_site_register_8628	
+关联符号	_native_gpu_addon_install.site	
+关联符号	_native_gpu_addon_parents	.work/UniXNU/patches/xnu-12377/zzy-native-gpu-addon-mount.patch:185,279 | .work/UniXNU/patches/xnu-12377/zzyb-native-cryptex-os-view.patch:42
+关联符号	_native_gpu_addon_release	
+关联符号	_native_gpu_addon_released	
+关联符号	_native_gpu_addon_same	.work/UniXNU/patches/xnu-12377/zzy-native-gpu-addon-mount.patch:116,287
+关联符号	_native_gpu_addon_stage	.work/UniXNU/patches/xnu-12377/zzy-native-gpu-addon-mount.patch:16,309
+关联符号	_native_gpu_addon_status	.work/UniXNU/patches/xnu-12377/zzy-native-gpu-addon-mount.patch:17,310
+关联符号	_native_gpu_addon_write	.work/UniXNU/patches/xnu-12377/zzy-native-gpu-addon-mount.patch:146,278,280 | .work/UniXNU/patches/xnu-12377/zzyb-native-cryptex-os-view.patch:161
+关联符号	_native_gpu_addon_written	.work/UniXNU/patches/xnu-12377/zzy-native-gpu-addon-mount.patch:115,292
+关联符号	_native_gpu_addon_zalloc	.work/UniXNU/patches/xnu-12377/zzy-native-gpu-addon-mount.patch:78,101
+关联符号	_native_gpu_addon_zalloc.__startup_ZALLOC_entry___zone_site_register_8328	
+关联符号	_native_gpu_addon_zalloc.site	
+关联符号	_native_gpu_addon_zfree	.work/UniXNU/patches/xnu-12377/zzy-native-gpu-addon-mount.patch:89,102
+关联符号	_native_gpu_bundle_class	
+关联符号	_native_gpu_bundle_protect_error	
+关联符号	_native_gpu_bundle_protect_one	
+关联符号	_native_gpu_bundle_protected	
+关联符号	_native_gpu_bundle_system_view	
+关联符号	_native_gpu_dcvs	.work/Adreno740/NativeAdrenoSubmit.cpp:198,1047 | .work/Adreno740/NativeAdrenoSubmit.h:109 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoSubmit.cpp:198,1047 | package/Tb710fuA750/Tb710fuA750Driver.cpp:105,1745,1746,1792,1920,1926,1983,2182,2183
+关联符号	_native_gpu_role_thread	.work/Adreno740/NativeGpuTrace.inc:5
+关联符号	_native_gpu_shader_cache_view	
+诊断相关命名	_native_gpu_trace_enabled	.work/Adreno740/NativeGpuTrace.h:36 | .work/Adreno740/NativeGpuTrace.inc:24,27,53 | .work/UniXNU/drivers/GopFramebuffer/NativeGpuTrace.h:36 | .work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:215 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:424 | .work/lapis/perf01/support.cpp:2411
+诊断相关命名	_native_gpu_trace_record	.work/Adreno740/NativeAdrenoPublish.cpp:445,1262,2031 | .work/Adreno740/NativeGpuTrace.h:37,43,46 | .work/Adreno740/NativeGpuTrace.inc:25 | .work/UniXNU/drivers/GopFramebuffer/NativeGpuTrace.h:37,43,46 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-a750/NativeAdrenoPublish.cpp:444,1257,2026 | .work/lapis/perf01/support.cpp:2416
+诊断相关命名	_native_gpu_trace_snapshot	.work/Adreno740/NativeGpuTrace.h:38 | .work/Adreno740/NativeGpuTrace.inc:51 | .work/UniXNU/drivers/GopFramebuffer/NativeGpuTrace.h:38
+关联符号	_native_iogpu_load_status	.work/UniXNU/patches/xnu-12377/offline-component-load-probes.patch:41,56
+诊断相关命名	_native_iogpu_probe_checkpoint	.work/UniXNU/patches/xnu-12377/offline-component-load-probes.patch:44,57
+关联符号	_native_keyevents_allocate	.work/UniXNU/drivers/AppleKeyStoreState/NativeKeyStoreEvents.cpp:315 | .work/UniXNU/drivers/AppleKeyStoreState/test_closed_boundary.py:131 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-macos27-services/NativeKeyStoreEvents.cpp:2698 | .work/lapis/early180/Macos27Services.cpp:39,317 | package/Tb710fuKeyStore.cpp:2698
+关联符号	_native_keyevents_open_refused	.work/UniXNU/drivers/AppleKeyStoreState/NativeKeyStoreEvents.cpp:23,284 | .work/UniXNU/drivers/AppleKeyStoreState/test_closed_boundary.py:91 | package/AppleKeyStoreHooks.cpp:17
+诊断相关命名	_native_legacy_api_power_observed	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:2460 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/OriginalLegacyFramebufferABI.h:42 | .work/lapis/perf01/display.py:266,388 | .work/lapis/perf01/support.cpp:708
+关联符号	_native_legacy_backend_guard	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:28,562,1223 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:205,1423,2476 | .work/lapis/perf01/support.cpp:493
+关联符号	_native_legacy_blank_power	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:1125,1235,1502,1587,1660,1677,1693 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/OriginalLegacyFramebufferABI.h:28 | .work/lapis/perf01/display.py:252,931,1486,1989,2158,2173,2565,2582,2598,2617 | .work/lapis/perf01/support.cpp:778,808
+诊断相关命名	_native_legacy_c2_stats	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:260,1880,1881,1912,1913,1916,1921,1922,2046 | .work/lapis/perf01/display.py:1646,2353,2354,2385,2386,2389,2394,2395,2419 | .work/lapis/perf01/support.cpp:445,2058,2059,2060,2061
+关联符号	_native_legacy_center_half	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:72,675,676 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:276,1566,1567
+关联符号	_native_legacy_clean_direct_descriptor	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:515,859 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/OriginalLegacyFramebufferABI.h:46 | .work/lapis/perf01/display.py:270,1398,2637 | .work/lapis/perf01/support.cpp:465
+关联符号	_native_legacy_client_enter	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:33,987 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:210,2062 | .work/lapis/perf01/support.cpp:843
+诊断相关命名	_native_legacy_client_observed	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:34,989 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:211,2064 | .work/lapis/perf01/support.cpp:853
+诊断相关命名	_native_legacy_copy_timing_observed	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:47,726,767 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:236,1637,1661,1678,1694,1736 | .work/lapis/perf01/display.py:983,984,1014,1016,2566,2583,2599 | .work/lapis/perf01/support.cpp:1794
+关联符号	_native_legacy_direct	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:61,354,356,366,369,397,398,399,403,407,422,424,425,435,687,693 | .work/UniXNU/drivers/GopFramebuffer/Test/check-fence-wait.py:27,90,92,94 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:258,955,957,967,974,1048,1049,1050,1063,1068,1126,1194,1216,1217,1236,1588,1595 | .work/lapis/perf01/display.py:1643,1644,1796,1802,1825,1826,1827,1831,1835,1912,1913,1914,1927,1932,1990,2053,2055,2056,2071,2093,2094,2159,2174 | .work/lapis/perf01/support.cpp:443,2051,2052,2053,2054
+诊断相关命名	_native_legacy_direct_snapshot	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:189,324,1228 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:393,828,2494
+关联符号	_native_legacy_display_allocate	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:29,1229 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:206,2495 | .work/lapis/early111/GopDisplayStart.cpp:149,702 | .work/lapis/perf01/display.py:354,359
+诊断相关命名	_native_legacy_e1_stats	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:264,1013,1014,1016,1017,1018,1053,1057,1058 | .work/lapis/perf01/display.py:1650,1877,1878,1880,1881,1882,1917,1921,1922 | .work/lapis/perf01/support.cpp:449,2073,2074,2075,2076
+关联符号	_native_legacy_early_failures	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:103,782 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:307,1755
+关联符号	_native_legacy_early_retires	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:103,707 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:307,1610
+关联符号	_native_legacy_fixed_gop	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:217,1345,2165,2347,2414 | .work/lapis/perf01/display.py:401,553,695,764,784 | .work/lapis/perf01/support.cpp:1155,1156,1164,1516 | scripts/check-gop-display-layout.py:30,31
+关联符号	_native_legacy_formats	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:79,80,939 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:283,284,2002 | .work/lapis/perf01/support.cpp:442,2031,2032,2033,2034
+诊断相关命名	_native_legacy_frame_colors_observed	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:41,639 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:227,1514 | .work/lapis/perf01/display.py:508,509 | .work/lapis/perf01/support.cpp:895
+关联符号	_native_legacy_frame_lag	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:262,1212 | .work/lapis/perf01/display.py:1648,2089 | .work/lapis/perf01/support.cpp:447,2063,2064,2065
+诊断相关命名	_native_legacy_frame_observed	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:40,637 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:226,1512 | .work/lapis/perf01/support.cpp:883
+关联符号	_native_legacy_gop_frame_abort	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:243,1730 | .work/lapis/perf01/display.py:991,1010,1623,1625 | .work/lapis/perf01/support.cpp:1888 | scripts/check-gop-display-layout.py:79
+关联符号	_native_legacy_gop_frame_begin	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:241,1705 | .work/lapis/perf01/display.py:989,1000 | .work/lapis/perf01/support.cpp:1867 | scripts/check-gop-display-layout.py:77
+关联符号	_native_legacy_gop_frame_end	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:244,1739 | .work/lapis/perf01/display.py:992,1019 | .work/lapis/perf01/support.cpp:1894 | scripts/check-gop-display-layout.py:82
+诊断相关命名	_native_legacy_gop_mapping_observed	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:30,1010 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:207,2104 | .work/lapis/perf01/support.cpp:721
+诊断相关命名	_native_legacy_gop_sample_begin	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:237,1702 | .work/lapis/perf01/display.py:985,997 | .work/lapis/perf01/support.cpp:1805 | scripts/check-gop-display-layout.py:76
+诊断相关命名	_native_legacy_gop_sample_end	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:239,1737 | .work/lapis/perf01/display.py:987,1017 | .work/lapis/perf01/support.cpp:1830 | scripts/check-gop-display-layout.py:81
+关联符号	_native_legacy_gpu_complete	.work/UniXNU/drivers/GopFramebuffer/NativeGOPPresenter.cpp:28,228,250 | .work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:1230 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:2496
+诊断相关命名	_native_legacy_gpu_fallback_observed	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:101,782,789 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:305,1755,1762 | .work/lapis/perf01/support.cpp:2131
+关联符号	_native_legacy_gpu_offer	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:52,697 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:249,1600 | .work/lapis/perf01/display.py:2536,2537 | .work/lapis/perf01/support.cpp:2117
+关联符号	_native_legacy_hotplug_notify	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:177,1020 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:381,2116 | .work/lapis/perf01/display.py:1489,1492 | .work/lapis/perf01/support.cpp:2252
+关联符号	_native_legacy_ioav_color	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:180,1056 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:384,2154 | .work/lapis/perf01/support.cpp:2330
+关联符号	_native_legacy_ioav_timing	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:174,1055 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:378,2153,2163,2170 | .work/lapis/perf01/display.py:693,700 | .work/lapis/perf01/support.cpp:2271
+关联符号	_native_legacy_ioav_timing_colors	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:175,1070 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:379,2183,2188,2194 | .work/lapis/perf01/display.py:708,712,717,723 | .work/lapis/perf01/support.cpp:2311
+诊断相关命名	_native_legacy_mode_observed	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:230,2413,2420,2423,2426,2434,2447,2449,2450,2451,2453 | .work/lapis/perf01/display.py:512,552,559,562,565,573,587,589,591,593,595 | .work/lapis/perf01/support.cpp:862
+关联符号	_native_legacy_pages_uncached	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:973 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/OriginalLegacyFramebufferABI.h:45 | .work/lapis/perf01/display.py:269,1801 | .work/lapis/perf01/support.cpp:452 | scripts/check-gop-display-layout.py:52
+关联符号	_native_legacy_panel_off	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/Tb710fuArmCpu/ArmCpu.cpp:71,1103 | scripts/build-tb710fu-armcpu.py:84,90
+关联符号	_native_legacy_parent_apply_state_request	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:2459 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/OriginalLegacyFramebufferABI.h:40 | .work/lapis/early111/GopDisplayStart.cpp:362 | .work/lapis/perf01/display.py:264,387
+关联符号	_native_legacy_parent_complete_current_swap	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:1800,2457 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/OriginalLegacyFramebufferABI.h:38 | .work/lapis/early111/GopDisplayStart.cpp:337 | .work/lapis/perf01/display.py:262,373,385,2206,2249
+关联符号	_native_legacy_parent_create_default_surface	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:2464 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/OriginalLegacyFramebufferABI.h:41 | .work/lapis/early111/GopDisplayStart.cpp:368 | .work/lapis/perf01/display.py:265,392
+关联符号	_native_legacy_parent_display_dimensions	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:2456 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/OriginalLegacyFramebufferABI.h:39 | .work/lapis/early111/GopDisplayStart.cpp:343 | .work/lapis/perf01/display.py:263,384
+关联符号	_native_legacy_parent_free	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:1322 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/OriginalLegacyFramebufferABI.h:32 | .work/lapis/early111/GopDisplayStart.cpp:294 | .work/lapis/perf01/display.py:256,365,1555,1556
+关联符号	_native_legacy_parent_new_user_client	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:2063 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/OriginalLegacyFramebufferABI.h:36 | .work/lapis/early111/GopDisplayStart.cpp:318 | .work/lapis/perf01/display.py:260,375
+关联符号	_native_legacy_parent_refresh_attributes	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:1438 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/OriginalLegacyFramebufferABI.h:37 | .work/lapis/early111/GopDisplayStart.cpp:331 | .work/lapis/perf01/display.py:261,371
+关联符号	_native_legacy_parent_set_power_state	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:1412,1415 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/OriginalLegacyFramebufferABI.h:35 | .work/lapis/early111/GopDisplayStart.cpp:312 | .work/lapis/perf01/display.py:259,369,537,539
+关联符号	_native_legacy_parent_start	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:1371 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/OriginalLegacyFramebufferABI.h:33 | .work/lapis/early111/GopDisplayStart.cpp:300 | .work/lapis/perf01/display.py:257,367,439,442
+关联符号	_native_legacy_parent_stop	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:1337,1395,1404,1408 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/OriginalLegacyFramebufferABI.h:34 | .work/lapis/early111/GopDisplayStart.cpp:306 | .work/lapis/perf01/display.py:258,366,483,487
+关联符号	_native_legacy_parent_swap_submit	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:2472 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/OriginalLegacyFramebufferABI.h:29 | .work/lapis/early111/GopDisplayStart.cpp:349 | .work/lapis/perf01/display.py:253,418
+诊断相关命名	_native_legacy_pipe_stats	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:263,632,847,856,860,1089,1093,1127,1180 | .work/lapis/perf01/display.py:1386,1395,1399,1649,1786,1953,1957,1991,2044 | .work/lapis/perf01/support.cpp:448,2068,2069,2070,2071
+诊断相关命名	_native_legacy_pm_observed	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:35,535,544,546,547,553,554,556 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:212,1395,1404,1406,1407,1413,1414,1417 | .work/lapis/perf01/display.py:483,487,538,541 | .work/lapis/perf01/support.cpp:876
+关联符号	_native_legacy_power_transition	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:1416,2461 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/OriginalLegacyFramebufferABI.h:43 | .work/lapis/perf01/display.py:267,389,540 | .work/lapis/perf01/support.cpp:801,879
+关联符号	_native_legacy_prepare_scanout	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:45,628,662,719,737 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:234,1498,1552,1630,1648 | .work/lapis/perf01/display.py:905,911,1595,1596,1612,1620,2545,2553 | .work/lapis/perf01/support.cpp:1060 | scripts/check-gop-display-layout.py:96,110,111
+关联符号	_native_legacy_publish_brightness	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:1428 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/OriginalLegacyFramebufferABI.h:30 | .work/lapis/perf01/display.py:254,410 | .work/lapis/perf01/support.cpp:621
+关联符号	_native_legacy_refresh_hz	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:114,460,565,577 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:318,1288,1426,1439 | .work/lapis/perf01/display.py:836,844
+诊断相关命名	_native_legacy_registration_observed	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:31,567 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:208,1429 | .work/lapis/perf01/display.py:406 | .work/lapis/perf01/support.cpp:824
+关联符号	_native_legacy_relbufinfo_notify_dispatch	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:1874 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/OriginalLegacyFramebufferABI.h:44 | .work/lapis/perf01/display.py:268,2347 | .work/lapis/perf01/support.cpp:2225 | scripts/check-gop-display-layout.py:55
+诊断相关命名	_native_legacy_report_panel_timing	.work/lapis/perf01/support.cpp:1727,2014
+诊断相关命名	_native_legacy_report_vblank	.work/lapis/perf01/support.cpp:1714,2013
+关联符号	_native_legacy_request_layout	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:179 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:383 | .work/lapis/perf01/support.cpp:902,938,939,940,941,942
+诊断相关命名	_native_legacy_retirement_observed	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:48,802 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:245,1803 | .work/lapis/perf01/display.py:2207,2252 | .work/lapis/perf01/support.cpp:1982
+关联符号	_native_legacy_ring	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:73,231,252,525,528 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:277,440,461,1383,1386
+关联符号	_native_legacy_ring_cap	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:73,230,231,248,252,528 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:277,439,440,457,461,1386
+诊断相关命名	_native_legacy_ring_count	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:73,231,234,249 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:277,440,443,458
+关联符号	_native_legacy_scan_return	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:261,590,591,594 | .work/lapis/perf01/display.py:1647,1744,1745,1748 | .work/lapis/perf01/support.cpp:446,2062
+关联符号	_native_legacy_scanout_hz	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:218,2145,2284,2410 | .work/lapis/perf01/display.py:549,635,672,678,785 | .work/lapis/perf01/support.cpp:1162
+关联符号	_native_legacy_set_refresh_properties	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:118,566 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:322,1427,2433 | .work/lapis/perf01/display.py:572 | .work/lapis/perf01/support.cpp:2161
+关联符号	_native_legacy_snap	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:73,252 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:277,461
+诊断相关命名	_native_legacy_snap_count	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:73,248,254 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:277,457,463
+关联符号	_native_legacy_surface_allocation	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:38,226,650,935,942 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:215,435,1163,1535,1996,2005 | .work/lapis/perf01/display.py:781,782,892,895,971,973,2027,2462,2494,2499,2514 | .work/lapis/perf01/support.cpp:587,931
+关联符号	_native_legacy_surface_base_offset	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:216,834,1162,1534,1997 | .work/lapis/perf01/display.py:783,894,964,974,2026,2463,2495,2498,2513 | .work/lapis/perf01/support.cpp:572 | scripts/check-gop-display-layout.py:64
+关联符号	_native_legacy_surface_descriptor	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:36,218,645,927 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:213,427,1148,1520,1988 | .work/lapis/perf01/display.py:2012,2454,2486 | .work/lapis/perf01/support.cpp:500,589
+关联符号	_native_legacy_surface_format	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:39,225,653,665,930,941 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:225,434,1164,1540,1548,1738,1739,1990,2004 | .work/lapis/perf01/display.py:908,909,1018,1019,2028,2457,2488 | .work/lapis/perf01/support.cpp:593,928,948
+关联符号	_native_legacy_surface_height	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:37,225,652,931,940 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:214,434,1169,1539,1984,1992,2003 | .work/lapis/perf01/display.py:2033,2458,2482,2490,2502,2518 | .work/lapis/perf01/support.cpp:511,927,947
+关联符号	_native_legacy_surface_planes	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:39,653,665,930,941 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:225,1164,1540,1548,1990,2004 | .work/lapis/perf01/display.py:908,909,2028,2457,2488 | .work/lapis/perf01/support.cpp:598,929,949
+关联符号	_native_legacy_surface_rejected	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:44,940 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:233,2003 | .work/lapis/perf01/support.cpp:965
+关联符号	_native_legacy_surface_stride	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:38,225,649,934,941 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:215,434,1161,1533,1995,1998,2004 | .work/lapis/perf01/display.py:781,782,891,893,970,972,975,2025,2461,2464,2493,2496,2497,2512 | .work/lapis/perf01/support.cpp:516,930
+关联符号	_native_legacy_surface_width	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:37,224,652,931,940 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:214,433,1169,1539,1984,1992,2003 | .work/lapis/perf01/display.py:2033,2458,2482,2490,2502,2518 | .work/lapis/perf01/support.cpp:506,926,946
+关联符号	_native_legacy_surfaces	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:55,86,88,89,99 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:252,290,292,293,303 | .work/lapis/perf01/support.cpp:444,2055
+关联符号	_native_legacy_swap_info_dispatch	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:168,858,859 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:372,1891,1892 | .work/lapis/perf01/display.py:2290,2291,2364,2365 | .work/lapis/perf01/support.cpp:2190
+关联符号	_native_legacy_swap_stage	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:32,685,699 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:209,1122,1584,1602 | .work/lapis/perf01/display.py:925,929,1986,2156,2171,2527,2533 | .work/lapis/perf01/support.cpp:832
+关联符号	_native_legacy_swap_timeouts	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:105,821 | .work/UniXNU/drivers/GopFramebuffer/Test/check-fence-wait.py:28 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:309,1822 | .work/lapis/perf01/display.py:2261,2267
+诊断相关命名	_native_legacy_swap_validation_observed	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:42,966 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:231,2029 | .work/lapis/perf01/support.cpp:913
+关联符号	_native_legacy_swapstat	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:73,213,244,245,964 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:277,422,453,454,2027 | .work/lapis/perf01/support.cpp:441,2023,2024,2025,2026,2027,2028
+诊断相关命名	_native_legacy_transfer_observed	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:46,626,628,632,640,657,662,715,719,723,728,735,738,762,769,781,786 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:235,1496,1498,1507,1515,1544,1553,1619,1625,1630,1634,1639,1646,1649,1657,1663,1674,1680,1690,1696,1731,1742,1754,1759 | .work/lapis/perf01/display.py:905,912,934,939,945,1006,1011,1572,1578,1585,1591,1595,1596,1599,1603,1610,1613,1618,1621,1624,1626,2150,2152,2187,2190,2193,2196,2543,2546,2551,2554,2562,2568,2579,2585,2595,2601 | .work/lapis/perf01/support.cpp:1772
+关联符号	_native_legacy_vblank_active	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:224,1246,1256 | .work/lapis/perf01/display.py:791,802,810 | .work/lapis/perf01/support.cpp:1697
+关联符号	_native_legacy_vblank_edge	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:223,1263 | .work/lapis/perf01/display.py:790,868 | .work/lapis/perf01/support.cpp:1709
+关联符号	_native_legacy_vblank_hz	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:222,1258,2339,2411 | .work/lapis/early226/probe.cpp:1298,1309 | .work/lapis/perf01/display.py:550,756,789,863 | .work/lapis/perf01/support.cpp:1704
+关联符号	_native_legacy_vblank_start	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:220,1297 | .work/lapis/perf01/display.py:787,855 | .work/lapis/perf01/support.cpp:1652
+关联符号	_native_legacy_vblank_stop	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:221,1306 | .work/lapis/perf01/display.py:788,824 | .work/lapis/perf01/support.cpp:1685
+关联符号	_native_legacy_vsync_notify	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:111,453 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:315,1275 | .work/lapis/perf01/display.py:857,880 | .work/lapis/perf01/support.cpp:2136 | scripts/check-gop-display-layout.py:38
+诊断相关命名	_native_legacy_vsync_observed	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:119,445,451,454,456,468,584 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:323,1248,1257,1265,1276,1296,1447 | .work/lapis/perf01/display.py:805,811,843,852,853,854,858,860,870,881 | .work/lapis/perf01/support.cpp:2184
+诊断相关命名	_native_lookup_count	.work/UniXNU/patches/xnu-12377/native-lookup-trace.patch:14,39,45
+诊断相关命名	_native_lookup_log	.work/UniXNU/patches/xnu-12377/native-lookup-trace.patch:13,41,47
+关联符号	_native_ls_store_drop.__startup_ZALLOC_entry___zone_site_register_8763	
+关联符号	_native_ls_store_drop.site	
+关联符号	_native_ls_store_status	.work/UniXNU/patches/xnu-12377/zzyb-native-cryptex-os-view.patch:93,104,109,148,162
+关联符号	_native_mobile_graphics_abstract_null_mask	.work/UniXNU/patches/xnu-12377/offline-component-load-probes.patch:136,158
+诊断相关命名	_native_mobile_graphics_client_checkpoint	.work/UniXNU/patches/xnu-12377/offline-component-load-probes.patch:146,184
+关联符号	_native_mobile_graphics_client_init	.work/UniXNU/patches/xnu-12377/offline-component-load-probes.patch:141,170,171
+关联符号	_native_mobile_graphics_client_meta	.work/UniXNU/patches/xnu-12377/offline-component-load-probes.patch:139,168
+关联符号	_native_mobile_graphics_client_object	.work/UniXNU/patches/xnu-12377/offline-component-load-probes.patch:137,166
+诊断相关命名	_native_mobile_graphics_client_probe	.work/UniXNU/patches/xnu-12377/offline-component-load-probes.patch:88,89,152
+关联符号	_native_mobile_graphics_client_released	.work/UniXNU/patches/xnu-12377/offline-component-load-probes.patch:143,182
+关联符号	_native_mobile_graphics_client_results	.work/UniXNU/patches/xnu-12377/offline-component-load-probes.patch:142,176
+关联符号	_native_mobile_graphics_client_size	.work/UniXNU/patches/xnu-12377/offline-component-load-probes.patch:140,169
+关联符号	_native_mobile_graphics_client_vptr	.work/UniXNU/patches/xnu-12377/offline-component-load-probes.patch:138,167
+关联符号	_native_mobile_graphics_load_status	.work/UniXNU/patches/xnu-12377/offline-component-load-probes.patch:60,75,79,86
+诊断相关命名	_native_mobile_graphics_probe_checkpoint	.work/UniXNU/patches/xnu-12377/offline-component-load-probes.patch:63,76
+关联符号	_native_modload_kext_waits	.work/UniXNU/patches/xnu-12377/native-modload-lock-order.patch:25,33,35
+关联符号	_native_owner_addon_sbin_status	
+关联符号	_native_owner_apfs_rosp	
+关联符号	_native_owner_app_cryptex_stage	
+关联符号	_native_owner_app_cryptex_status	
+关联符号	_native_owner_boot_manifest_hash	.work/UniXNU/patches/xnu-12377/offline-owner-boot-manifest.patch:18,62
+关联符号	_native_owner_boot_manifest_status	.work/UniXNU/patches/xnu-12377/offline-owner-boot-manifest.patch:17,31,43,47,67
+关联符号	_native_owner_boot_shim_stage	
+关联符号	_native_owner_boot_shim_status	
+关联符号	_native_owner_cache_actual_mount_flags	.work/UniXNU/patches/xnu-12377/offline-owner-systemos-mount.patch:28,123
+关联符号	_native_owner_cache_authorized	.work/UniXNU/patches/xnu-12377/offline-owner-systemos-mount.patch:26,165
+诊断相关命名	_native_owner_cache_checkpoint	.work/UniXNU/patches/xnu-12377/offline-owner-systemos-mount.patch:35,37,167
+关联符号	_native_owner_cache_current_root	.work/UniXNU/patches/xnu-12377/offline-owner-systemos-mount.patch:30,124
+关联符号	_native_owner_cache_device_path	.work/UniXNU/patches/xnu-12377/offline-owner-systemos-mount.patch:34,96
+关联符号	_native_owner_cache_dyld_flags	.work/UniXNU/patches/xnu-12377/offline-owner-systemos-mount.patch:19,162
+关联符号	_native_owner_cache_mount_status	.work/UniXNU/patches/xnu-12377/offline-owner-systemos-mount.patch:24,111
+关联符号	_native_owner_cache_mounted_device	.work/UniXNU/patches/xnu-12377/offline-owner-systemos-mount.patch:33,120
+关联符号	_native_owner_cache_native_union	.work/UniXNU/patches/xnu-12377/offline-owner-systemos-mount.patch:31,127
+关联符号	_native_owner_cache_original_root	.work/UniXNU/patches/xnu-12377/offline-owner-systemos-mount.patch:29,61
+关联符号	_native_owner_cache_readonly	.work/UniXNU/patches/xnu-12377/offline-owner-systemos-mount.patch:25,122
+关联符号	_native_owner_cache_root_recheck	.work/UniXNU/patches/xnu-12377/offline-owner-systemos-mount.patch:27,149
+关联符号	_native_owner_cache_selected_device	.work/UniXNU/patches/xnu-12377/offline-owner-systemos-mount.patch:32,97
+关联符号	_native_owner_cache_stage	.work/UniXNU/patches/xnu-12377/offline-owner-systemos-mount.patch:22,93,98,109,113,134,145
+关联符号	_native_owner_cache_status	.work/UniXNU/patches/xnu-12377/offline-owner-systemos-mount.patch:23,166
+关联符号	_native_owner_data_device	.work/UniXNU/patches/xnu-12377/offline-owner-systemos-mount.patch:187,246
+关联符号	_native_owner_data_device_path	.work/UniXNU/patches/xnu-12377/offline-owner-systemos-mount.patch:190,220
+关联符号	_native_owner_data_firmlinks	
+关联符号	_native_owner_data_firmlinks.__startup_ZALLOC_entry___zone_site_register_9248	
+关联符号	_native_owner_data_firmlinks.__startup_ZALLOC_entry___zone_site_register_9255	
+关联符号	_native_owner_data_firmlinks.site	
+关联符号	_native_owner_data_firmlinks.site.244	
+关联符号	_native_owner_data_readonly	.work/UniXNU/patches/xnu-12377/offline-owner-systemos-mount.patch:186,247
+关联符号	_native_owner_data_seed_base	.work/UniXNU/patches/xnu-12377/offline-owner-systemos-mount.patch:188,217
+关联符号	_native_owner_data_seed_sha256	.work/UniXNU/patches/xnu-12377/offline-owner-systemos-mount.patch:189,205,215
+关联符号	_native_owner_data_seed_size	.work/UniXNU/patches/xnu-12377/offline-owner-systemos-mount.patch:188,218
+关联符号	_native_owner_data_stage	.work/UniXNU/patches/xnu-12377/offline-owner-systemos-mount.patch:185,219,236,239,250
+关联符号	_native_owner_data_status	.work/UniXNU/patches/xnu-12377/offline-owner-systemos-mount.patch:184,253
+诊断相关命名	_native_owner_firmlink_count	
+关联符号	_native_owner_firmlink_skipped	
+关联符号	_native_owner_firmlink_status	
+关联符号	_native_owner_hardware_volume_status	
+关联符号	_native_owner_macos_addon_sbin	
+关联符号	_native_owner_macos_app_cryptex	
+关联符号	_native_owner_macos_boot_shims	
+关联符号	_native_owner_macos_boot_shims.point	
+关联符号	_native_owner_macos_boot_shims.source	
+关联符号	_native_owner_macos_cryptex_view	
+关联符号	_native_owner_macos_gpu_addon	
+关联符号	_native_owner_macos_gpu_addon.empty	
+关联符号	_native_owner_macos_gpu_shader_cache.cache	
+关联符号	_native_owner_macos_gpu_shader_cache.covered_point	
+关联符号	_native_owner_macos_gpu_shader_cache.point	
+关联符号	_native_owner_macos_hardware_volume	
+关联符号	_native_owner_macos_vm_volume	
+关联符号	_native_owner_publish_boot_manifest	.work/UniXNU/patches/xnu-12377/offline-owner-boot-manifest.patch:15,22 | .work/UniXNU/patches/xnu-12377/offline-owner-systemos-mount.patch:15,153
+关联符号	_native_owner_root_accepted	.work/UniXNU/patches/xnu-12377/offline-owner-root-binding-audit.patch:39,41,58
+诊断相关命名	_native_owner_root_accepted_checkpoint	.work/UniXNU/patches/xnu-12377/offline-owner-root-binding-audit.patch:40,42,64,66
+关联符号	_native_owner_root_apple_autherr	.work/UniXNU/patches/xnu-12377/offline-owner-root-binding-audit.patch:14,25,59
+关联符号	_native_owner_root_authenticated_opens	
+诊断相关命名	_native_owner_root_checkpoint	.work/UniXNU/patches/xnu-12377/offline-owner-root-binding-audit.patch:16,31,70,72
+关联符号	_native_owner_root_decision	.work/UniXNU/patches/xnu-12377/offline-owner-root-binding-audit.patch:14,26,60
+关联符号	_native_owner_root_mount_device	.work/UniXNU/patches/xnu-12377/offline-owner-root-binding-audit.patch:15,23,62
+关联符号	_native_owner_root_readonly	.work/UniXNU/patches/xnu-12377/offline-owner-root-binding-audit.patch:14,27,61
+关联符号	_native_owner_root_selected_device	.work/UniXNU/patches/xnu-12377/offline-owner-root-binding-audit.patch:15,24,63
+关联符号	_native_owner_root_trust_enabled	.work/UniXNU/patches/xnu-12377/offline-owner-root-binding-audit.patch:54,56
+关联符号	_native_owner_rosv_state	
+关联符号	_native_owner_vm_volume_status	
+关联符号	_native_pac_keys	
+关联符号	_native_pmap_user_mappings	.work/Adreno740/NativeAdrenoMemory.cpp:455,476,482
+关联符号	_native_pt_attr	
+关联符号	_native_pt_ops	
+关联符号	_native_ram_block_bytes	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:31,418 | .work/lapis/perf01/BootWatchdogPolicy.c:2091,2100
+关联符号	_native_ram_block_failures	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:34,463,490,532 | .work/lapis/perf01/BootWatchdogPolicy.c:2092,2103
+关联符号	_native_ram_block_gpu_addon	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:693 | .work/UniXNU/patches/xnu-12377/zzy-native-gpu-addon-mount.patch:74,212 | .work/lapis/early148/Tb710fuAdspFirmware.c:59,124,127 | package/Tb710fuWifi/Tb710fuWifiFirmware.c:27,161,166
+关联符号	_native_ram_block_reads	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:32,459,488,522,526 | .work/lapis/perf01/BootWatchdogPolicy.c:2091,2102
+关联符号	_native_ram_block_ready	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:30,432
+关联符号	_native_ram_block_resident_bytes	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:35,273,420,523 | .work/lapis/perf01/BootWatchdogPolicy.c:2091,2100
+关联符号	_native_ram_block_seed_released	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:37,415
+关联符号	_native_ram_block_seed_sha256	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:38,417
+关联符号	_native_ram_block_sparse	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:36,419 | .work/lapis/perf01/BootWatchdogPolicy.c:2087,2099
+关联符号	_native_ram_block_volume_device	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:29,688
+关联符号	_native_ram_block_volume_seed	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:712 | .work/UniXNU/patches/xnu-12377/offline-owner-systemos-mount.patch:180,204
+关联符号	_native_ram_block_writes	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:33,459,521,529 | .work/lapis/perf01/BootWatchdogPolicy.c:2091,2102
+关联符号	_native_request	.work/lapis/early197/src/drivers/Ath12kWifi/src/nw_cfg80211_control.c:386,474
+关联符号	_native_root_data_space	
+关联符号	_native_source_root_policies_load	package/SourceRootPolicies.cpp:57 | package/SourceStorage.cpp:18,79
+关联符号	_native_source_storage_parent	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-source-storage/IOBlockStorageDevice.cpp:29,32 | package/SourceStorage.cpp:46 | scripts/build-tb710fu-source-storage.py:205,208
+关联符号	_native_source_storage_start	package/SourceStorage.cpp:54
+关联符号	_native_staged_apps_dirs	.work/UniXNU/patches/xnu-12377/zzy-staged-system-apps.patch:20,183
+关联符号	_native_staged_apps_error	.work/UniXNU/patches/xnu-12377/zzy-staged-system-apps.patch:24,33,276
+关联符号	_native_staged_apps_failed	.work/UniXNU/patches/xnu-12377/zzy-staged-system-apps.patch:23,32,292
+关联符号	_native_staged_apps_files	.work/UniXNU/patches/xnu-12377/zzy-staged-system-apps.patch:21,188
+关联符号	_native_staged_apps_mib	.work/UniXNU/patches/xnu-12377/zzy-staged-system-apps.patch:22,189
+关联符号	_native_staged_apps_path	.work/UniXNU/patches/xnu-12377/zzy-staged-system-apps.patch:26,70,71
+关联符号	_native_staged_apps_prepare.__startup_ZALLOC_entry___zone_site_register_9123	
+关联符号	_native_staged_apps_prepare.__startup_ZALLOC_entry___zone_site_register_9124	
+关联符号	_native_staged_apps_prepare.site	
+关联符号	_native_staged_apps_prepare.site.236	
+关联符号	_native_staged_apps_stage	.work/UniXNU/patches/xnu-12377/zzy-staged-system-apps.patch:19,263,277,284,301,305
+关联符号	_native_staged_apps_walk.__startup_ZALLOC_entry___zone_site_register_9056	
+关联符号	_native_staged_apps_walk.__startup_ZALLOC_entry___zone_site_register_9057	
+关联符号	_native_staged_apps_walk.__startup_ZALLOC_entry___zone_site_register_9059	
+关联符号	_native_staged_apps_walk.site	
+关联符号	_native_staged_apps_walk.site.238	
+关联符号	_native_staged_apps_walk.site.239	
+诊断相关命名	_native_tb710fu_adsp_stats	.work/lapis/perf01/BootWatchdogPolicy.c:1347,1348 | package/Tb710fuAdsp/Tb710fuAdsp.cpp:59,88,89,151,176,243,244,250,253,255,305,329,330,461,489,490,491,492,494,495,570,639,641,655,693,795,815,863 | package/Tb710fuAdsp/Tb710fuQrtrAls.c:620
+关联符号	_native_tb710fu_adsp_text	package/Tb710fuAdsp/Tb710fuAdsp.cpp:59,92,93,94,493 | package/Tb710fuAdsp/Tb710fuQrtrAls.c:621
+关联符号	_native_tb710fu_aes_parent	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-macos27-services/NativeAES.cpp:99,107 | .work/lapis/early114/services.py:176,184 | .work/lapis/early180/Macos27Services.cpp:247
+关联符号	_native_tb710fu_audio_client	.work/lapis/early180/Tb710fuAudio.cpp:62,1155,1156,1157,1263,1264,1265,1266,1267,1268,1269,1270,1271 | .work/lapis/early180/Tb710fuAudioService.cpp:71,79,96,107,114,120,135,159 | .work/lapis/early180/Tb710fuAudioService.h:53
+关联符号	_native_tb710fu_audio_hal	.work/lapis/early180/Tb710fuAudio.cpp:68,1159,1160,1277,1278,1279,1280,1283 | .work/lapis/early180/Tb710fuAudioService.h:56
+关联符号	_native_tb710fu_audio_owner	.work/lapis/early180/Tb710fuAudio.cpp:63,1272 | .work/lapis/early180/Tb710fuAudioService.cpp:55 | .work/lapis/early180/Tb710fuAudioService.h:59
+关联符号	_native_tb710fu_audio_pins	.work/lapis/early180/Tb710fuAudio.cpp:55,1240 | .work/lapis/early180/Tb710fuAudioService.h:48
+诊断相关命名	_native_tb710fu_audio_stats	.work/lapis/early180/Tb710fuAudio.cpp:54,121,126,149,189,190,201,202,469,496,497,498,970,971,1050,1051,1075,1076,1085,1121,1135,1136,1137,1138,1139,1140,1141,1167,1251,1252,1253,1254,1255,1256,1257,1282,1293,1313 | .work/lapis/early180/Tb710fuAudioService.cpp:458 | .work/lapis/early180/Tb710fuAudioService.h:47
+关联符号	_native_tb710fu_audio_text	.work/lapis/early180/Tb710fuAudio.cpp:56,82,960,1257 | .work/lapis/early180/Tb710fuAudioService.cpp:168 | .work/lapis/early180/Tb710fuAudioService.h:49
+诊断相关命名	_native_tb710fu_bt_stats	.work/lapis/perf01/BootWatchdogPolicy.c:1367,1368 | package/Tb710fuBluetooth/Tb710fuBluetooth.cpp:72,275,393,394,414,423,433,434,449,450,451,462,463,464,465,467,473,510,511,556,557,558,566,575,576,590,591,644,655,667,675,698,700,863,865,866,867,869,997,1000,1001,1060,1075,1079,1081
+关联符号	_native_tb710fu_bt_text	package/Tb710fuBluetooth/Tb710fuBluetooth.cpp:73,786,787,1074
+关联符号	_native_tb710fu_gop_adopt	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:2495 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/OriginalLegacyFramebufferABI.h:26 | .work/lapis/early111/GopDisplayStart.cpp:248 | .work/lapis/perf01/display.py:250,360
+关联符号	_native_tb710fu_gop_display_start	.work/lapis/early111/GopDisplayStart.cpp:594 | .work/lapis/early180/Macos27Services.cpp:41,464 | .work/lapis/perf01/display.py:20,431,2795 | .work/lapis/perf03/CdcXnu.c:81,1727,1730,1740
+关联符号	_native_tb710fu_legacy_parent	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:2489,2491 | .work/lapis/early111/GopDisplayStart.cpp:240 | .work/lapis/perf01/display.py:347,349,2795
+关联符号	_native_tb710fu_services_start	.work/lapis/early180/Macos27Services.cpp:255
+诊断相关命名	_native_tb710fu_wifi_stats	.work/lapis/early197/src/package/Tb710fuWifi/Tb710fuWifiDriver.cpp:61,68,160,398,399,400,406,412,430,444,487,585,650,651,652,653,656,1715,1767,1771,1796,1803,1876,1887,1891,1892,1897,1901,1914,1983,1988 | .work/lapis/perf01/BootWatchdogPolicy.c:1357,1358 | package/Tb710fuWifi/Tb710fuWifiNet.cpp:35,637
+关联符号	_native_tb710fu_wifi_text	.work/lapis/early197/src/package/Tb710fuWifi/Tb710fuWifiDriver.cpp:62,69,102
+关联符号	_native_timebase_trap_total	
+关联符号	_native_timebase_traps	
+关联符号	_native_ufs_block_authenticates	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:2447 | package/SourceRootBinding.cpp:20,159
+关联符号	_native_ufs_block_failures	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:2032,2046,2057,2564,2847 | .work/lapis/perf01/BootWatchdogPolicy.c:2078,2081
+关联符号	_native_ufs_block_reads	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:2031,2045,2056,2546,2815,2847
+关联符号	_native_ufs_blocks_published	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:2030,2044,2055,2750,2847,2976 | .work/lapis/early226/probe.cpp:2939,2945,2947
+关联符号	_native_ufs_cap	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:72
+关联符号	_native_ufs_dme_get	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1874
+关联符号	_native_ufs_dpu_check	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:307,362,1708
+诊断相关命名	_native_ufs_dpu_live	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1710
+关联符号	_native_ufs_dpu_map	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:81,306,365 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:285,518,768,770,966 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1717 | .work/lapis/perf01/display.py:1309,1325,1327,2640 | patches/ufs/0012-tb710fu-dpu-scanout.patch:45
+关联符号	_native_ufs_dpu_smmu	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:305,1409,1411,1418,1426,1430,1436,1437,1438,1439,1703 | .work/lapis/perf01/BootWatchdogPolicy.c:2072,2073 | .work/lapis/perf03/CdcXnu.c:107,1871,1872,1884,1885,1894,1895,1896 | patches/ufs/0012-tb710fu-dpu-scanout.patch:154
+关联符号	_native_ufs_dpu_state	.work/UniXNU/drivers/GopFramebuffer/NativeLegacyDisplay.cpp:82,306 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:286,753,770 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:306,337,372,392,1441,1706 | .work/lapis/perf01/display.py:1309,1310,1327 | .work/lapis/perf03/CdcXnu.c:112,1885 | package/Tb710fuSourceStorage/Tb710fuDpuTables.inc:52,63,70,86 | patches/ufs/0012-tb710fu-dpu-scanout.patch:90,152
+关联符号	_native_ufs_export_blocks	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1854
+关联符号	_native_ufs_export_write	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1856
+关联符号	_native_ufs_extra_atos	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:304,1371,1374,1379,1380,1699
+关联符号	_native_ufs_extra_bytes	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:303,1391,1698
+关联符号	_native_ufs_extra_fault	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1787
+关联符号	_native_ufs_extra_iova	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:303,1392,1698
+关联符号	_native_ufs_extra_stream	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:300,1397,1694
+关联符号	_native_ufs_extra_uncached	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:302,1390,1697
+关联符号	_native_ufs_extra_va	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:301,1389,1696
+关联符号	_native_ufs_hce	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:75
+关联符号	_native_ufs_hcs	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:74
+关联符号	_native_ufs_integrity_failures	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:2131,2530
+关联符号	_native_ufs_irq_mode	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1023,1141
+关联符号	_native_ufs_irq_sleeps	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1022,1076,2627
+关联符号	_native_ufs_irqs	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1022,1105,2627
+关联符号	_native_ufs_list_mode	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1149,1196,1203
+诊断相关命名	_native_ufs_log_open	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1811
+诊断相关命名	_native_ufs_log_panic	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1909
+诊断相关命名	_native_ufs_log_sync	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1903
+诊断相关命名	_native_ufs_log_write	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1840
+关联符号	_native_ufs_mapped	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:67
+关联符号	_native_ufs_matched	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:65,135,155
+关联符号	_native_ufs_part_find	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1733
+关联符号	_native_ufs_part_read	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1773
+诊断相关命名	_native_ufs_probe_calls	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:64,130
+诊断相关命名	_native_ufs_probe_requested	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:66,2877
+诊断相关命名	_native_ufs_progress_text	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:2041
+关联符号	_native_ufs_query_desc	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1679
+关联符号	_native_ufs_read_ticks	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:2129,2513
+关联符号	_native_ufs_root_failure	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:71,2053 | package/SourceStorage.cpp:20,146
+关联符号	_native_ufs_root_step	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:70,2995,3001,3009 | package/SourceStorage.cpp:19,145
+关联符号	_native_ufs_rpmb_scsi	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1684
+关联符号	_native_ufs_set_spin	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1129
+关联符号	_native_ufs_set_zero_copy	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1128
+诊断相关命名	_native_ufs_slot_stats	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1898
+关联符号	_native_ufs_slots	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:938,1206,1269
+关联符号	_native_ufs_source_create	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:2023 | package/SourceStorage.cpp:17,118
+诊断相关命名	_native_ufs_stats_text	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:2594 | .work/lapis/perf01/BootWatchdogPolicy.c:2077,2080
+关联符号	_native_ufs_status	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:68
+关联符号	_native_ufs_store_gpt_check	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:48,221,225,308 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1916
+关联符号	_native_ufs_store_max_ticks	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1604,1613,1615
+关联符号	_native_ufs_store_mode	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:41,219 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1568
+关联符号	_native_ufs_store_open	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:42,220,226 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1571
+关联符号	_native_ufs_store_rd_ops	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1602,1635
+关联符号	_native_ufs_store_rd_ticks	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1602,1635
+关联符号	_native_ufs_store_read	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:43,109,220 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1622
+关联符号	_native_ufs_store_sync	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:47,111,221 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1670
+关联符号	_native_ufs_store_sync_ops	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1603,1675
+关联符号	_native_ufs_store_sync_ticks	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1603,1675
+关联符号	_native_ufs_store_wr_ops	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1602,1653
+关联符号	_native_ufs_store_wr_ticks	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1603,1653
+关联符号	_native_ufs_store_write	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:44,110,220 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1658 | package/SourceStorage.cpp:21
+关联符号	_native_ufs_store_write_cached	.work/UniXNU/drivers/RamBlock/NativeRamBlock.cpp:46,110,282 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:1665
+关联符号	_native_ufs_uic_result	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:78
+关联符号	_native_ufs_uic_status	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:77
+关联符号	_native_ufs_utrl_ready	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:76
+关联符号	_native_ufs_verified_blocks	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:2096,2533,2600
+关联符号	_native_ufs_verify_ticks	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:2129,2526
+关联符号	_native_ufs_version	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:73
+关联符号	_native_ufs_vroot_wired_bytes	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/refer/ShengUfsPort/NativeUfs.cpp:2140,2183,2232,2256,2262,2350,2604,2643,2648,2653
+关联符号	_native_union_below_absent	
+关联符号	_native_union_below_ns	
+关联符号	_native_union_below_path	
+关联符号	_native_union_below_root	
+关联符号	_native_union_below_timed	
+关联符号	_native_union_identity	
+关联符号	_native_union_visflags	
+关联符号	_native_verified_block_manifest_sha384	.work/UniXNU/patches/xnu-12377/offline-owner-boot-manifest.patch:14,29,30 | package/SourceRootBinding.cpp:22,215
+关联符号	_native_verified_block_root_authorized	.work/UniXNU/patches/xnu-12377/offline-owner-root-binding-audit.patch:13,21 | .work/UniXNU/patches/xnu-12377/offline-owner-systemos-mount.patch:21,91,129,148 | package/SourceRootBinding.cpp:21,210
+关联符号	_native_verified_block_volume_device	.work/UniXNU/patches/xnu-12377/offline-owner-systemos-mount.patch:13,94 | package/SourceRootBinding.cpp:23,223
+关联符号	_native_vmm_hide_hits	.work/lapis/early214/core/0017-tb710fu-vmm-present-proc-filter.patch:33,93
+诊断相关命名	_native_wi_count	.work/UniXNU/patches/xnu-12377/native-work-interval-trace.patch:14,20,22
+关联符号	_native_wi_instance_ops	
+诊断相关命名	_native_wi_log	.work/UniXNU/patches/xnu-12377/native-work-interval-trace.patch:13,21
+诊断相关命名	_native_wi_note	.work/UniXNU/patches/xnu-12377/native-work-interval-trace.patch:16,32,40
+诊断相关命名	_native_wi_stats	
+诊断相关命名	_native_wifi_logf	.work/lapis/early197/src/package/Tb710fuWifi/Tb710fuWifiApple80211.cpp:52,193 | .work/lapis/early197/src/package/Tb710fuWifi/Tb710fuWifiDriver.cpp:1996
+关联符号	_native_wiphy_release	
+关联符号	_nw_board_mac.have	
+关联符号	_nw_board_mac.made	
+关联符号	_nw_channels	
+关联符号	_nw_config	
+关联符号	_nw_control_begin	
+关联符号	_nw_control_decode	
+关联符号	_nw_control_get	
+关联符号	_nw_control_get_u32	
+关联符号	_nw_control_put	
+关联符号	_nw_control_put_u32	
+关联符号	_nw_mhi_pre_load.done	
+诊断相关命名	_nw_wifi_bss_count	
+关联符号	_nw_wifi_bss_get	
+关联符号	_nw_wifi_buffer_pool_configure	
+关联符号	_nw_wifi_buffer_pool_trim	
+诊断相关命名	_nw_wifi_buffer_stats_get	
+关联符号	_nw_wifi_connect	
+关联符号	_nw_wifi_control_attach	
+关联符号	_nw_wifi_control_detach	
+关联符号	_nw_wifi_control_receive	
+诊断相关命名	_nw_wifi_control_stats_get	
+关联符号	_nw_wifi_control_transport_set	
+关联符号	_nw_wifi_control_writable	
+关联符号	_nw_wifi_disconnect	
+关联符号	_nw_wifi_irq_mode	
+关联符号	_nw_wifi_irq_pending	
+关联符号	_nw_wifi_link_state	
+关联符号	_nw_wifi_poll	
+关联符号	_nw_wifi_power	
+关联符号	_nw_wifi_scan	
+关联符号	_nw_wifi_set_events	
+关联符号	_nw_wifi_set_platform	
+关联符号	_nw_wifi_start	
+诊断相关命名	_nw_wifi_stats	
+关联符号	_nw_wifi_status_get	
+关联符号	_nw_wifi_step	
+关联符号	_nw_wifi_step.last_frames	
+关联符号	_nw_wifi_step.next_signal	
+关联符号	_nw_wifi_stop	
+关联符号	_nw_wifi_tx	
+关联符号	_nw_wifi_tx_packet	
+关联符号	_nw_wifi_tx_reasons	
+关联符号	_nw_wifi_wait_ms	
+关联符号	_nw_wifi_where	
+关联符号	_sysctl__kern_tb710fu_accel	
+关联符号	_sysctl__kern_tb710fu_als_lux	
+关联符号	_sysctl__kern_tb710fu_als_start	
+关联符号	_sysctl__kern_tb710fu_als_status	
+关联符号	_sysctl__kern_tb710fu_auto_brightness	
+关联符号	_sysctl__kern_tb710fu_brightness	
+关联符号	_sysctl__kern_tb710fu_cam_af	
+关联符号	_sysctl__kern_tb710fu_cam_enable	
+关联符号	_sysctl__kern_tb710fu_cam_focus	
+关联符号	_sysctl__kern_tb710fu_cam_orient	
+关联符号	_sysctl__kern_tb710fu_cam_status	
+关联符号	_sysctl__kern_tb710fu_cam_test	
+关联符号	_sysctl__kern_tb710fu_cover_closed	
+关联符号	_sysctl__kern_tb710fu_double_tap_wake	
+关联符号	_sysctl__kern_tb710fu_gravity	
+关联符号	_sysctl__kern_tb710fu_gyro	
+关联符号	_sysctl__kern_tb710fu_iris33_start	
+关联符号	_sysctl__kern_tb710fu_orientation	
+关联符号	_sysctl__kern_tb710fu_pen	
+诊断相关命名	_sysctl__kern_tb710fu_perf_dump	
+关联符号	_sysctl__kern_tb710fu_pogo	
+关联符号	_sysctl__kern_tb710fu_pogo_attached	
+关联符号	_sysctl__kern_tb710fu_qrtr_auto_brightness	
+关联符号	_sysctl__kern_tb710fu_reboot_bootloader	
+关联符号	_sysctl__kern_tb710fu_torch	
+关联符号	_tb710fu_a750_addon_extract	package/Tb710fuA750/Tb710fuA750Driver.cpp:401
+关联符号	_tb710fu_a750_addon_extract.__startup_ZALLOC_entry___zone_site_register_178	
+关联符号	_tb710fu_a750_addon_extract.site	
+关联符号	_tb710fu_a750_addon_free	package/Tb710fuA750/Tb710fuA750Driver.cpp:409
+关联符号	_tb710fu_a750_prepare_firmware	.work/lapis/early180/Macos27Services.cpp:47,386,387 | package/Tb710fuA750/Tb710fuA750.h:24 | package/Tb710fuA750/Tb710fuA750Driver.cpp:2034
+诊断相关命名	_tb710fu_a750_report	.work/lapis/perf01/BootWatchdogPolicy.c:2076,2082 | .work/lapis/perf03/CdcXnu.c:85,1036 | .work/lapis/perf03/Tb710fuBacklightControl.c:246,253 | package/Tb710fuA750/Tb710fuA750.h:26 | package/Tb710fuA750/Tb710fuA750Driver.cpp:2155
+关联符号	_tb710fu_a750_start	.work/lapis/early180/Macos27Services.cpp:48,461,462 | .work/lapis/perf03/CdcXnu.c:83,1722,1724 | package/Tb710fuA750/Tb710fuA750.h:25 | package/Tb710fuA750/Tb710fuA750Driver.cpp:2051
+关联符号	_tb710fu_a750_temp_deci_c	.work/lapis/perf02/Tb710fuCpuFreq.cpp:33,542,833 | package/Tb710fuA750/Tb710fuA750.h:27 | package/Tb710fuA750/Tb710fuA750Driver.cpp:2150
+关联符号	_tb710fu_accel_get_mms2	package/Tb710fuSensors/Tb710fuSensors.cpp:870,910 | package/Tb710fuSensors/Tb710fuSensors.h:19 | package/Tb710fuSensors/Tb710fuSensorsControl.c:38
+关联符号	_tb710fu_accel_sysctl	package/Tb710fuSensors/Tb710fuSensorsControl.c:30,103
+关联符号	_tb710fu_acf_find	.work/lapis/early180/Tb710fuAudio.cpp:456,481 | package/Tb710fuAudio/Tb710fuAcf.c:124 | package/Tb710fuAudio/Tb710fuAcf.h:137
+关联符号	_tb710fu_acf_open	.work/lapis/early180/Tb710fuAudio.cpp:436 | package/Tb710fuAudio/Tb710fuAcf.c:31 | package/Tb710fuAudio/Tb710fuAcf.h:133
+关联符号	_tb710fu_acf_pair	package/Tb710fuAudio/Tb710fuAcf.c:134 | package/Tb710fuAudio/Tb710fuAcf.h:140 | package/Tb710fuAudio/Tb710fuAw88461.c:58
+关联符号	_tb710fu_addon_find	.work/lapis/early148/Tb710fuAdspFirmware.c:129
+关联符号	_tb710fu_adsp_has_fatal	package/Tb710fuAdsp/Tb710fuAdsp.cpp:798 | package/Tb710fuSensors/Tb710fuSensors.cpp:39,364,369,410,455,658
+关联符号	_tb710fu_adsp_is_ready	package/Tb710fuAdsp/Tb710fuAdsp.cpp:794 | package/Tb710fuSensors/Tb710fuSensors.cpp:38,370,414
+诊断相关命名	_tb710fu_adsp_probe	.work/lapis/early180/Macos27Services.cpp:26,414,415 | package/Tb710fuAdsp/Tb710fuAdsp.cpp:861
+诊断相关命名	_tb710fu_adsp_report	.work/lapis/perf03/CdcXnu.c:91,1098 | package/Tb710fuAdsp/Tb710fuAdsp.cpp:813
+关联符号	_tb710fu_adsp_trigger_als	package/Tb710fuAdsp/Tb710fuAdsp.cpp:59,741,849 | package/Tb710fuAdsp/Tb710fuQrtrAls.c:651,656,659
+关联符号	_tb710fu_aks_calls	package/AppleKeyStoreHooks.cpp:13,37
+关联符号	_tb710fu_aks_last_rc	package/AppleKeyStoreHooks.cpp:15,39
+关联符号	_tb710fu_aks_last_sel	package/AppleKeyStoreHooks.cpp:14,38
+关联符号	_tb710fu_aks_opens	package/AppleKeyStoreHooks.cpp:11,44
+关联符号	_tb710fu_aks_refused	package/AppleKeyStoreHooks.cpp:12,19
+关联符号	_tb710fu_als_get_mlux	package/Tb710fuSensors/Tb710fuSensors.cpp:865 | package/Tb710fuSensors/Tb710fuSensors.h:16 | package/Tb710fuSensors/Tb710fuSensorsControl.c:14
+关联符号	_tb710fu_als_lux_sysctl	package/Tb710fuSensors/Tb710fuSensorsControl.c:9,95
+关联符号	_tb710fu_als_status_sysctl	package/Tb710fuSensors/Tb710fuSensorsControl.c:18,99
+关联符号	_tb710fu_amp_enable	.work/lapis/early180/Tb710fuAudio.cpp:522 | package/Tb710fuAudio/Tb710fuAw88461.c:77 | package/Tb710fuAudio/Tb710fuAw88461.h:80
+关联符号	_tb710fu_amp_load	.work/lapis/early180/Tb710fuAudio.cpp:486 | package/Tb710fuAudio/Tb710fuAw88461.c:50 | package/Tb710fuAudio/Tb710fuAw88461.h:76
+关联符号	_tb710fu_amp_mute	.work/lapis/early180/Tb710fuAudioService.cpp:284 | package/Tb710fuAudio/Tb710fuAw88461.c:94 | package/Tb710fuAudio/Tb710fuAw88461.h:83
+诊断相关命名	_tb710fu_amp_probe	.work/lapis/early180/Tb710fuAudio.cpp:458 | package/Tb710fuAudio/Tb710fuAw88461.c:24 | package/Tb710fuAudio/Tb710fuAw88461.h:71
+关联符号	_tb710fu_amp_volume	.work/lapis/early180/Tb710fuAudioService.cpp:270 | package/Tb710fuAudio/Tb710fuAw88461.c:114 | package/Tb710fuAudio/Tb710fuAw88461.h:89
+关联符号	_tb710fu_amp_volume_word	package/Tb710fuAudio/Tb710fuAw88461.c:106,119 | package/Tb710fuAudio/Tb710fuAw88461.h:86
+关联符号	_tb710fu_apps_smmu_lock	.work/lapis/early197/src/package/Tb710fuWifi/Tb710fuWifiDriver.cpp:57,1217 | package/Tb710fuAdsp/Tb710fuAdsp.cpp:802 | package/Tb710fuCamera/Tb710fuCamera.cpp:31,520 | package/Tb710fuIris/Tb710fuIrisVideo.cpp:32,665,666 | package/Tb710fuSensors/Tb710fuSensors.cpp:40,293
+关联符号	_tb710fu_apps_smmu_width.widths	
+关联符号	_tb710fu_ar_config_capture	package/Tb710fuAudio/Tb710fuAudioEngine.c:154
+关联符号	_tb710fu_ar_config_microphone	package/Tb710fuAudio/Tb710fuAudioEngine.c:150
+关联符号	_tb710fu_ar_config_playback	package/Tb710fuAudio/Tb710fuAudioEngine.c:131
+关联符号	_tb710fu_ar_config_playback_shmem	package/Tb710fuAudio/Tb710fuAudioEngine.c:135
+关联符号	_tb710fu_ar_config_speaker	package/Tb710fuAudio/Tb710fuAudioEngine.c:127
+关联符号	_tb710fu_ar_graph_command	package/Tb710fuAudio/Tb710fuAudioEngine.c:145
+关联符号	_tb710fu_ar_map	package/Tb710fuAudio/Tb710fuAudioEngine.c:157
+关联符号	_tb710fu_ar_open_capture	package/Tb710fuAudio/Tb710fuAudioEngine.c:148
+关联符号	_tb710fu_ar_open_capture.c	
+关联符号	_tb710fu_ar_open_capture.l	
+关联符号	_tb710fu_ar_open_capture.m	
+关联符号	_tb710fu_ar_open_capture.sg	
+关联符号	_tb710fu_ar_open_microphone	package/Tb710fuAudio/Tb710fuAudioEngine.c:147
+关联符号	_tb710fu_ar_open_microphone.c	
+关联符号	_tb710fu_ar_open_microphone.m	
+关联符号	_tb710fu_ar_open_microphone.sg	
+关联符号	_tb710fu_ar_open_playback	package/Tb710fuAudio/Tb710fuAudioEngine.c:124
+关联符号	_tb710fu_ar_open_playback.c	
+关联符号	_tb710fu_ar_open_playback.m	
+关联符号	_tb710fu_ar_open_playback.sg	
+关联符号	_tb710fu_ar_open_speaker	package/Tb710fuAudio/Tb710fuAudioEngine.c:121
+关联符号	_tb710fu_ar_open_speaker.c	
+关联符号	_tb710fu_ar_open_speaker.sg	
+关联符号	_tb710fu_ar_parse	.work/lapis/early180/Tb710fuAudio.cpp:1018 | package/Tb710fuAudio/Tb710fuAudioEngine.c:205
+关联符号	_tb710fu_ar_prm_clock	.work/lapis/early180/Tb710fuAudio.cpp:542,581
+关联符号	_tb710fu_ar_prm_vote	.work/lapis/early180/Tb710fuAudio.cpp:573
+关联符号	_tb710fu_ar_read	package/Tb710fuAudio/Tb710fuAudioEngine.c:452
+关联符号	_tb710fu_ar_unmap	
+关联符号	_tb710fu_ar_write	package/Tb710fuAudio/Tb710fuAudioEngine.c:453
+关联符号	_tb710fu_audio_apply_gain	.work/lapis/early180/Tb710fuAudioService.cpp:371 | package/Tb710fuAudio/Tb710fuAudioAbi.h:174
+关联符号	_tb710fu_audio_clear_dma	.work/lapis/early180/Tb710fuAudio.cpp:927 | .work/lapis/early180/Tb710fuAudioService.cpp:297,367 | package/Tb710fuAudio/Tb710fuAudioAbi.h:175
+关联符号	_tb710fu_audio_gain_ppm	package/Tb710fuAudio/Tb710fuAudioAbi.h:171
+诊断相关命名	_tb710fu_audio_report	.work/lapis/early180/Tb710fuAudio.cpp:1248 | .work/lapis/perf03/CdcXnu.c:93,1099
+关联符号	_tb710fu_audio_start	.work/lapis/early180/Macos27Services.cpp:34,426,427 | .work/lapis/early180/Tb710fuAudioService.cpp:439
+关联符号	_tb710fu_backlight_apply_pair	.work/lapis/early224/backlight.cpp:530 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:1216,1221,1229,1233
+关联符号	_tb710fu_backlight_auto_enable	.work/lapis/early224/backlight.cpp:1125 | .work/lapis/perf03/Tb710fuBacklightControl.c:44 | package/Tb710fuInput/Tb710fuInput.h:45 | package/Tb710fuSensors/Tb710fuSensors.cpp:858
+关联符号	_tb710fu_backlight_auto_get_enabled	.work/lapis/early224/backlight.cpp:1135 | .work/lapis/perf03/Tb710fuBacklightControl.c:41 | package/Tb710fuInput/Tb710fuInput.h:46 | package/Tb710fuSensors/Tb710fuSensors.cpp:937
+关联符号	_tb710fu_backlight_auto_get_info	.work/lapis/early224/backlight.cpp:1213 | package/Tb710fuInput/Tb710fuInput.h:49 | package/Tb710fuSensors/Tb710fuSensors.cpp:908
+关联符号	_tb710fu_backlight_auto_lux	.work/lapis/early224/backlight.cpp:1145 | package/Tb710fuInput/Tb710fuInput.h:47 | package/Tb710fuSensors/Tb710fuSensors.cpp:586
+关联符号	_tb710fu_backlight_auto_tick	.work/lapis/early224/backlight.cpp:1177 | package/Tb710fuInput/Tb710fuInput.h:48 | package/Tb710fuSensors/Tb710fuSensors.cpp:810
+关联符号	_tb710fu_backlight_clamp	.work/lapis/early224/backlight.cpp:679
+关联符号	_tb710fu_backlight_fade_level	
+关联符号	_tb710fu_backlight_init	.work/lapis/early224/backlight.cpp:1008 | .work/lapis/early226/probe.cpp:2955 | package/Tb710fuInput/Tb710fuInput.h:34
+关联符号	_tb710fu_backlight_is_off	.work/lapis/early224/backlight.cpp:721,1087,1168,1182 | .work/lapis/early226/probe.cpp:1527,1758,2228,2244,2251,2285,2307,2308,2351,2363,2898 | .work/lapis/perf01/support.cpp:656,765,813 | .work/lapis/perf02/Tb710fuCpuFreq.cpp:32,483,485 | package/Tb710fuInput/Tb710fuInput.h:36
+关联符号	_tb710fu_backlight_join12	.work/lapis/early224/backlight.cpp:449,629
+关联符号	_tb710fu_backlight_level_for_mlux	.work/lapis/early224/backlight.cpp:1159
+关联符号	_tb710fu_backlight_level_for_mlux.curve	
+关联符号	_tb710fu_backlight_level_for_nits	
+关联符号	_tb710fu_backlight_level_for_percent	.work/lapis/perf01/support.cpp:627 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:1196,1197,1198,1201
+关联符号	_tb710fu_backlight_level_for_swap_nits	.work/lapis/early224/backlight.cpp:1233 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:1206,1207,1208,1209,1210,1211,1212,1213
+关联符号	_tb710fu_backlight_milli_nits_for_level	.work/lapis/perf01/support.cpp:629
+关联符号	_tb710fu_backlight_mode_12bit	.work/lapis/early224/backlight.cpp:619
+关联符号	_tb710fu_backlight_panel_get	.work/lapis/early224/backlight.cpp:1111 | .work/lapis/perf03/Tb710fuBacklightControl.c:17 | package/Tb710fuAdsp/Tb710fuQrtrAls.c:21,539,543 | package/Tb710fuInput/Tb710fuInput.h:39
+关联符号	_tb710fu_backlight_panel_set	.work/lapis/early224/backlight.cpp:1116 | .work/lapis/perf03/Tb710fuBacklightControl.c:28 | package/Tb710fuAdsp/Tb710fuQrtrAls.c:22,539,581 | package/Tb710fuInput/Tb710fuInput.h:40
+关联符号	_tb710fu_backlight_percent_for_level	package/Tb710fuInput/host/Tb710fuInputHostTests.c:1199,1201
+关联符号	_tb710fu_backlight_power	.work/lapis/early224/backlight.cpp:1038 | .work/lapis/early226/probe.cpp:2102,2122,2353,2365 | .work/lapis/perf01/support.cpp:655,656,761,765,819 | .work/lapis/perf03/CdcXnu.c:114,1046,1049 | package/Tb710fuInput/Tb710fuInput.h:35
+诊断相关命名	_tb710fu_backlight_report	.work/lapis/early224/backlight.cpp:1238 | .work/lapis/perf03/CdcXnu.c:87,1043,1061,1062 | package/Tb710fuInput/Tb710fuInput.h:38
+关联符号	_tb710fu_backlight_set_level	.work/lapis/early224/backlight.cpp:1092 | .work/lapis/perf03/CdcXnu.c:116,1057,1058 | package/Tb710fuInput/Tb710fuInput.h:37
+关联符号	_tb710fu_backlight_split12	.work/lapis/early224/backlight.cpp:462
+关联符号	_tb710fu_backlight_start_native	.work/lapis/early224/backlight.cpp:1226 | .work/lapis/perf01/support.cpp:624 | package/Tb710fuInput/Tb710fuInput.h:41
+关联符号	_tb710fu_backlight_submit_native	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:2473 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/OriginalLegacyFramebufferABI.h:31 | .work/lapis/early224/backlight.cpp:1231 | .work/lapis/perf01/display.py:255,419 | package/Tb710fuInput/Tb710fuInput.h:42
+诊断相关命名	_tb710fu_battery_report	.work/lapis/perf03/CdcXnu.c:89,1096 | package/Tb710fuPower/Tb710fuBattery.cpp:482
+关联符号	_tb710fu_battery_start	.work/lapis/early180/Macos27Services.cpp:21,420,421 | package/Tb710fuPower/Tb710fuBattery.cpp:523
+关联符号	_tb710fu_battmgr_enable_request	.work/lapis/early143/Tb710fuBattmgr.c:68 | package/Tb710fuPower/Tb710fuBattery.cpp:361 | package/Tb710fuPower/Tb710fuBattmgr.h:98
+关联符号	_tb710fu_battmgr_init	.work/lapis/early143/Tb710fuBattmgr.c:59 | package/Tb710fuPower/Tb710fuBattery.cpp:352,377,442 | package/Tb710fuPower/Tb710fuBattmgr.h:96
+关联符号	_tb710fu_battmgr_next	.work/lapis/early143/Tb710fuBattmgr.c:105 | package/Tb710fuPower/Tb710fuBattery.cpp:152 | package/Tb710fuPower/Tb710fuBattmgr.h:104
+关联符号	_tb710fu_battmgr_receive	.work/lapis/early143/Tb710fuBattmgr.c:176 | package/Tb710fuPower/Tb710fuBattery.cpp:420 | package/Tb710fuPower/Tb710fuBattmgr.h:108
+关联符号	_tb710fu_battmgr_refresh	.work/lapis/early143/Tb710fuBattmgr.c:93,160,188,198 | package/Tb710fuPower/Tb710fuBattery.cpp:204,362,435 | package/Tb710fuPower/Tb710fuBattmgr.h:101
+诊断相关命名	_tb710fu_battmgr_snapshot	.work/lapis/early143/Tb710fuBattmgr.c:217 | package/Tb710fuPower/Tb710fuBattery.cpp:241 | package/Tb710fuPower/Tb710fuBattmgr.h:110
+关联符号	_tb710fu_battmgr_timeout	.work/lapis/early143/Tb710fuBattmgr.c:165 | package/Tb710fuPower/Tb710fuBattery.cpp:429 | package/Tb710fuPower/Tb710fuBattmgr.h:106
+诊断相关命名	_tb710fu_bluetooth_probe	.work/lapis/early180/Macos27Services.cpp:38,374,375 | package/Tb710fuBluetooth/Tb710fuBluetooth.cpp:1360
+关联符号	_tb710fu_bluetooth_rail_provider	package/Tb710fuBluetooth/Tb710fuBluetooth.cpp:426,1010,1011,1028,1039,1050 | package/Tb710fuBluetooth/Tb710fuBluetoothPower.c:14 | package/Tb710fuBluetooth/Tb710fuBluetoothPower.h:71
+关联符号	_tb710fu_bluetooth_set_rail_provider	package/Tb710fuBluetooth/Tb710fuBluetoothPower.c:9 | package/Tb710fuBluetooth/Tb710fuBluetoothPower.h:70 | package/Tb710fuBluetooth/Tb710fuBluetoothWcnPmu.cpp:191
+关联符号	_tb710fu_bootstrap_user_l0	
+关联符号	_tb710fu_cam_af_sysctl	package/Tb710fuCamera/Tb710fuCameraControl.c:43,95
+关联符号	_tb710fu_cam_enable_sysctl	package/Tb710fuCamera/Tb710fuCameraControl.c:65,79
+关联符号	_tb710fu_cam_focus_sysctl	package/Tb710fuCamera/Tb710fuCameraControl.c:32,91
+关联符号	_tb710fu_cam_orient_sysctl	package/Tb710fuCamera/Tb710fuCameraControl.c:54,99
+关联符号	_tb710fu_cam_status_sysctl	package/Tb710fuCamera/Tb710fuCameraControl.c:9,83
+关联符号	_tb710fu_cam_test_sysctl	package/Tb710fuCamera/Tb710fuCameraControl.c:21,87
+关联符号	_tb710fu_camera_capture_test	package/Tb710fuCamera/Tb710fuCamera.cpp:2024 | package/Tb710fuCamera/Tb710fuCamera.h:28 | package/Tb710fuCamera/Tb710fuCameraControl.c:29
+关联符号	_tb710fu_camera_enable	package/Tb710fuCamera/Tb710fuCamera.cpp:1838 | package/Tb710fuCamera/Tb710fuCamera.h:22 | package/Tb710fuCamera/Tb710fuCameraControl.c:74
+关联符号	_tb710fu_camera_get_af	package/Tb710fuCamera/Tb710fuCamera.cpp:2065 | package/Tb710fuCamera/Tb710fuCamera.h:31 | package/Tb710fuCamera/Tb710fuCameraControl.c:48
+关联符号	_tb710fu_camera_get_focus	package/Tb710fuCamera/Tb710fuCamera.cpp:2051 | package/Tb710fuCamera/Tb710fuCamera.h:29 | package/Tb710fuCamera/Tb710fuCameraControl.c:37
+关联符号	_tb710fu_camera_get_orient	package/Tb710fuCamera/Tb710fuCamera.cpp:2083 | package/Tb710fuCamera/Tb710fuCamera.h:33 | package/Tb710fuCamera/Tb710fuCameraControl.c:59
+关联符号	_tb710fu_camera_is_enabled	package/Tb710fuCamera/Tb710fuCamera.cpp:1843 | package/Tb710fuCamera/Tb710fuCamera.h:23 | package/Tb710fuCamera/Tb710fuCameraControl.c:70
+关联符号	_tb710fu_camera_is_present	package/Tb710fuCamera/Tb710fuCamera.cpp:1848 | package/Tb710fuCamera/Tb710fuCamera.h:24 | package/Tb710fuCamera/Tb710fuVirtualUvc.cpp:407,408,868,869
+诊断相关命名	_tb710fu_camera_report	package/Tb710fuCamera/Tb710fuCamera.cpp:2094 | package/Tb710fuCamera/Tb710fuCamera.h:35 | package/Tb710fuCamera/Tb710fuCameraControl.c:15
+关联符号	_tb710fu_camera_set_af	package/Tb710fuCamera/Tb710fuCamera.cpp:2070 | package/Tb710fuCamera/Tb710fuCamera.h:32 | package/Tb710fuCamera/Tb710fuCameraControl.c:51
+关联符号	_tb710fu_camera_set_focus	package/Tb710fuCamera/Tb710fuCamera.cpp:2056 | package/Tb710fuCamera/Tb710fuCamera.h:30 | package/Tb710fuCamera/Tb710fuCameraControl.c:40
+关联符号	_tb710fu_camera_set_orient	package/Tb710fuCamera/Tb710fuCamera.cpp:2088 | package/Tb710fuCamera/Tb710fuCamera.h:34 | package/Tb710fuCamera/Tb710fuCameraControl.c:62
+关联符号	_tb710fu_camera_start	.work/lapis/early180/Macos27Services.cpp:25,448,449 | package/Tb710fuCamera/Tb710fuCamera.cpp:1823 | package/Tb710fuCamera/Tb710fuCamera.h:21
+关联符号	_tb710fu_camera_stream_close	package/Tb710fuCamera/Tb710fuCamera.cpp:1865,1996,2042,2046 | package/Tb710fuCamera/Tb710fuCamera.h:27 | package/Tb710fuCamera/Tb710fuVirtualUvc.cpp:471,777,836
+关联符号	_tb710fu_camera_stream_grab_yuy2	package/Tb710fuCamera/Tb710fuCamera.cpp:1967,2038 | package/Tb710fuCamera/Tb710fuCamera.h:26 | package/Tb710fuCamera/Tb710fuVirtualUvc.cpp:792
+关联符号	_tb710fu_camera_stream_open	package/Tb710fuCamera/Tb710fuCamera.cpp:1855,2034 | package/Tb710fuCamera/Tb710fuCamera.h:25 | package/Tb710fuCamera/Tb710fuVirtualUvc.cpp:780
+关联符号	_tb710fu_capture_consume	.work/lapis/early180/Tb710fuAudioService.cpp:409 | package/Tb710fuAudio/Tb710fuAudioEngine.c:423 | package/Tb710fuAudio/Tb710fuAudioEngine.h:135
+关联符号	_tb710fu_capture_publish	.work/lapis/early180/Tb710fuAudio.cpp:1069 | package/Tb710fuAudio/Tb710fuAudioEngine.c:397 | package/Tb710fuAudio/Tb710fuAudioEngine.h:133
+关联符号	_tb710fu_cdc_build_configuration_descriptor	.work/lapis/early143/CdcDwc3.c:490
+关联符号	_tb710fu_cdc_build_configuration_descriptor.descriptor	
+关联符号	_tb710fu_cdc_build_device_descriptor	.work/lapis/early143/CdcDwc3.c:487
+关联符号	_tb710fu_cdc_build_device_qualifier_descriptor	.work/lapis/early143/CdcDwc3.c:493
+关联符号	_tb710fu_cdc_build_other_speed_configuration_descriptor	.work/lapis/early143/CdcDwc3.c:496
+关联符号	_tb710fu_cdc_build_string_descriptor	.work/lapis/early143/CdcDwc3.c:503
+关联符号	_tb710fu_cdc_classify_setup	.work/lapis/early143/CdcDwc3.c:446
+关联符号	_tb710fu_cdc_cmd_db_find	.work/lapis/perf03/CdcXnu.c:334,382,404,425 | package/Tb710fuUsbCdc/CdcQcomRpmh.h:53 | scripts/check-tb710fu-wcn-pmu.py:154,156,160
+关联符号	_tb710fu_cdc_hw_ready	.work/lapis/perf03/CdcXnu.c:2152 | package/Tb710fuOtg/Tb710fuOtg.cpp:42,1249,1250
+关联符号	_tb710fu_cdc_identity_route_scan	.work/lapis/perf03/CdcXnu.c:1360,1408 | package/Tb710fuUsbCdc/CdcHardware.h:138,225,322,428
+关联符号	_tb710fu_cdc_le32	package/Tb710fuUsbCdc/CdcQcomRpmh.h:42,58,90
+诊断相关命名	_tb710fu_cdc_log_ring_append	package/Tb710fuUsbCdc/CdcLogRing.c:48 | package/Tb710fuUsbCdc/CdcLogRing.h:18
+诊断相关命名	_tb710fu_cdc_log_ring_append_overwrite	package/Tb710fuUsbCdc/CdcKernelTap.c:22,27 | package/Tb710fuUsbCdc/CdcLogRing.c:69 | package/Tb710fuUsbCdc/CdcLogRing.h:20
+诊断相关命名	_tb710fu_cdc_log_ring_commit	package/Tb710fuUsbCdc/CdcKernelTap.c:47 | package/Tb710fuUsbCdc/CdcLogRing.c:142 | package/Tb710fuUsbCdc/CdcLogRing.h:36
+诊断相关命名	_tb710fu_cdc_log_ring_consume	package/Tb710fuUsbCdc/CdcKernelTap.c:37 | package/Tb710fuUsbCdc/CdcLogRing.c:125 | package/Tb710fuUsbCdc/CdcLogRing.h:24
+诊断相关命名	_tb710fu_cdc_log_ring_copy	package/Tb710fuUsbCdc/CdcKernelTap.c:32 | package/Tb710fuUsbCdc/CdcLogRing.c:101 | package/Tb710fuUsbCdc/CdcLogRing.h:22
+诊断相关命名	_tb710fu_cdc_log_ring_copy_span	package/Tb710fuUsbCdc/CdcKernelTap.c:42 | package/Tb710fuUsbCdc/CdcLogRing.c:104,107 | package/Tb710fuUsbCdc/CdcLogRing.h:33
+诊断相关命名	_tb710fu_cdc_log_ring_dropped	package/Tb710fuUsbCdc/CdcKernelTap.c:57 | package/Tb710fuUsbCdc/CdcLogRing.c:173 | package/Tb710fuUsbCdc/CdcLogRing.h:39
+诊断相关命名	_tb710fu_cdc_log_ring_init	package/Tb710fuUsbCdc/CdcLogRing.c:34 | package/Tb710fuUsbCdc/CdcLogRing.h:16
+诊断相关命名	_tb710fu_cdc_log_ring_pending	package/Tb710fuUsbCdc/CdcKernelTap.c:52 | package/Tb710fuUsbCdc/CdcLogRing.c:162 | package/Tb710fuUsbCdc/CdcLogRing.h:38
+诊断相关命名	_tb710fu_cdc_log_tap_append	.work/lapis/perf03/CdcXnu.c:217,1031,1111,2318 | package/Tb710fuUsbCdc/CdcKernelTap.c:25 | package/Tb710fuUsbCdc/CdcKernelTap.h:8
+诊断相关命名	_tb710fu_cdc_log_tap_commit	.work/lapis/perf01/BootWatchdogPolicy.c:2051,2114 | package/Tb710fuUsbCdc/CdcKernelTap.c:45 | package/Tb710fuUsbCdc/CdcKernelTap.h:14
+诊断相关命名	_tb710fu_cdc_log_tap_consume	package/Tb710fuUsbCdc/CdcKernelTap.c:35 | package/Tb710fuUsbCdc/CdcKernelTap.h:10
+诊断相关命名	_tb710fu_cdc_log_tap_copy	package/Tb710fuUsbCdc/CdcKernelTap.c:30 | package/Tb710fuUsbCdc/CdcKernelTap.h:9
+诊断相关命名	_tb710fu_cdc_log_tap_dropped	package/Tb710fuUsbCdc/CdcKernelTap.c:55 | package/Tb710fuUsbCdc/CdcKernelTap.h:16
+诊断相关命名	_tb710fu_cdc_log_tap_pending	package/Tb710fuUsbCdc/CdcKernelTap.c:50 | package/Tb710fuUsbCdc/CdcKernelTap.h:15
+诊断相关命名	_tb710fu_cdc_log_tap_putc	.work/lapis/early214/core/0005-tb710fu-cdc-kernel-log-tap.patch:18,19,31,47,49,93,94,104,105 | package/Tb710fuUsbCdc/CdcKernelTap.c:16 | package/Tb710fuUsbCdc/CdcKernelTap.h:7
+诊断相关命名	_tb710fu_cdc_log_tap_read	.work/lapis/perf01/BootWatchdogPolicy.c:2050,2106 | package/Tb710fuUsbCdc/CdcKernelTap.c:40 | package/Tb710fuUsbCdc/CdcKernelTap.h:13
+关联符号	_tb710fu_cdc_owns_display	.work/lapis/early180/Macos27Services.cpp:45,460 | .work/lapis/perf03/CdcXnu.c:2147,2217
+关联符号	_tb710fu_cdc_panic_drain	.work/lapis/early214/core/0014-tb710fu-panic-cdc-persist.patch:37,40,59,62,76,78,90,93 | .work/lapis/perf03/CdcXnu.c:2279
+关联符号	_tb710fu_cdc_panic_loop	.work/lapis/early214/core/0014-tb710fu-panic-cdc-persist.patch:38,41,60,63,91,94 | .work/lapis/perf03/CdcXnu.c:2306
+关联符号	_tb710fu_cdc_panic_loop.active	
+关联符号	_tb710fu_cdc_phy_init	.work/lapis/perf03/CdcXnu.c:679
+关联符号	_tb710fu_cdc_phy_rails	.work/lapis/perf03/CdcXnu.c:401
+关联符号	_tb710fu_cdc_preflight	.work/lapis/perf03/CdcXnu.c:1581 | package/Tb710fuUsbCdc/CdcTransportGuard.c:9 | package/Tb710fuUsbCdc/CdcTransportGuard.h:59
+关联符号	_tb710fu_cdc_reclaim_from_host	.work/lapis/perf03/CdcXnu.c:2209 | package/Tb710fuOtg/Tb710fuOtg.cpp:41,1221,1260
+关联符号	_tb710fu_cdc_smmu_info	.work/lapis/early180/Tb710fuAudio.cpp:72,777,779 | .work/lapis/perf03/CdcXnu.c:2157 | package/Tb710fuOtg/Tb710fuOtg.cpp:44,193
+诊断相关命名	_tb710fu_cdc_smmu_probe_actions	.work/lapis/perf03/CdcXnu.c:1443 | package/Tb710fuUsbCdc/CdcHardware.h:235
+关联符号	_tb710fu_cdc_smmu_settled	.work/lapis/early180/Tb710fuAudioService.cpp:419,427,428,431 | .work/lapis/early197/src/package/Tb710fuWifi/Tb710fuWifiDriver.cpp:56,1700,1701 | .work/lapis/perf03/CdcXnu.c:2215 | package/Tb710fuIris/Tb710fuIrisVideo.cpp:34,644,645
+关联符号	_tb710fu_cdc_smmu_va	.work/lapis/early180/Tb710fuAudio.cpp:71,845 | .work/lapis/early197/src/package/Tb710fuWifi/Tb710fuWifiDriver.cpp:55,1114 | .work/lapis/perf03/CdcXnu.c:141
+关联符号	_tb710fu_cdc_start	.work/lapis/perf03/CdcXnu.c:35,2110
+关联符号	_tb710fu_cdc_usb3_supply	.work/lapis/perf03/CdcXnu.c:2183 | package/Tb710fuOtg/Tb710fuDpPhy.h:220 | package/Tb710fuOtg/Tb710fuOtg.cpp:43 | package/Tb710fuOtg/Tb710fuUsb3Phy.h:147,161,181
+关联符号	_tb710fu_cdc_yield_to_host	.work/lapis/perf03/CdcXnu.c:2165 | package/Tb710fuOtg/Tb710fuOtg.cpp:40,1256,1257
+关联符号	_tb710fu_cover_is_closed	.work/lapis/early226/probe.cpp:1528,1555,2765 | .work/lapis/perf03/Tb710fuBacklightControl.c:57 | package/Tb710fuInput/Tb710fuInput.h:60
+关联符号	_tb710fu_cpu_idle_mach	.work/lapis/perf02/Tb710fuCpuFreq.cpp:29,447,533
+诊断相关命名	_tb710fu_cpufreq_report	.work/lapis/perf02/Tb710fuCpuFreq.cpp:832 | .work/lapis/perf03/CdcXnu.c:122,1084 | .work/lapis/perf03/Tb710fuBacklightControl.c:245,252
+关联符号	_tb710fu_cpufreq_start	.work/lapis/early180/Macos27Services.cpp:35,352,353 | .work/lapis/perf02/Tb710fuCpuFreq.cpp:786
+关联符号	_tb710fu_double_tap_wake_get	.work/lapis/early226/probe.cpp:2770 | .work/lapis/perf03/Tb710fuBacklightControl.c:85 | package/Tb710fuInput/Tb710fuInput.h:65
+关联符号	_tb710fu_double_tap_wake_set	.work/lapis/early226/probe.cpp:2775 | .work/lapis/perf03/Tb710fuBacklightControl.c:88 | package/Tb710fuInput/Tb710fuInput.h:66
+关联符号	_tb710fu_dp_altmode_update	package/Tb710fuOtg/Tb710fuOtg.cpp:1735 | package/Tb710fuPower/Tb710fuBattery.cpp:44,411,412
+诊断相关命名	_tb710fu_dump_procs	.work/lapis/perf01/BootWatchdogPolicy.c:1342,2069 | .work/lapis/perf03/CdcXnu.c:37,993
+诊断相关命名	_tb710fu_dump_procs.video	
+关联符号	_tb710fu_dwc3_enable_event_irq	.work/lapis/early143/CdcDwc3.c:923 | package/Tb710fuUsbCdc/CdcDwc3.h:143
+关联符号	_tb710fu_dwc3_panic_rearm	.work/lapis/early143/CdcDwc3.c:1167 | .work/lapis/perf03/CdcXnu.c:2249,2290,2325 | package/Tb710fuUsbCdc/CdcDwc3.h:153
+关联符号	_tb710fu_dwc3_poll	.work/lapis/early143/CdcDwc3.c:897 | .work/lapis/perf03/CdcXnu.c:1162,2001,2289,2322 | package/Tb710fuUsbCdc/CdcDwc3.h:142
+关联符号	_tb710fu_dwc3_start	.work/lapis/early143/CdcDwc3.c:991 | .work/lapis/perf03/CdcXnu.c:1642,1991 | package/Tb710fuUsbCdc/CdcDwc3.h:139
+关联符号	_tb710fu_dwc3_stop	.work/lapis/early143/CdcDwc3.c:148,168 | package/Tb710fuUsbCdc/CdcDwc3.h:144
+关联符号	_tb710fu_dwc3_yield	.work/lapis/early143/CdcDwc3.c:977 | .work/lapis/perf03/CdcXnu.c:1979 | package/Tb710fuUsbCdc/CdcDwc3.h:145
+诊断相关命名	_tb710fu_ethernet_probe	.work/lapis/early180/Macos27Services.cpp:36,359,360 | package/Tb710fuEthernet.cpp:397
+关联符号	_tb710fu_fw_close	.work/lapis/early148/Tb710fuAdspFirmware.c:54,139,213,228,247 | .work/lapis/early180/Tb710fuAudio.cpp:419,421,425,428 | .work/lapis/early180/Tb710fuAudioService.h:43 | .work/lapis/early226/probe.cpp:78,3100,3128 | package/Tb710fuAdsp/Tb710fuAdsp.cpp:48,354,362,370 | package/Tb710fuBluetooth/Tb710fuBluetooth.cpp:353,376,381,384 | package/Tb710fuSensors/Tb710fuSensors.cpp:37,381,385,390,394,826,841
+关联符号	_tb710fu_fw_open	.work/lapis/early148/Tb710fuAdspFirmware.c:50,164 | .work/lapis/early180/Tb710fuAudio.cpp:410,411 | .work/lapis/early180/Tb710fuAudioService.h:39 | package/Tb710fuAdsp/Tb710fuAdsp.cpp:45,359 | package/Tb710fuBluetooth/Tb710fuBluetooth.cpp:353,368 | package/Tb710fuSensors/Tb710fuSensors.cpp:34,381,384
+关联符号	_tb710fu_fw_open_addon	.work/lapis/early148/Tb710fuAdspFirmware.c:51,155 | .work/lapis/early180/Tb710fuAudio.cpp:412,413 | .work/lapis/early180/Tb710fuAudioService.h:40 | package/Tb710fuAdsp/Tb710fuAdsp.cpp:46,367 | package/Tb710fuBluetooth/Tb710fuBluetooth.cpp:353,359 | package/Tb710fuSensors/Tb710fuSensors.cpp:35,826,829
+关联符号	_tb710fu_fw_open_addon_at	.work/lapis/early148/Tb710fuAdspFirmware.c:121,152,161
+关联符号	_tb710fu_fw_open_addon_path	.work/lapis/early148/Tb710fuAdspFirmware.c:52,150,237 | .work/lapis/early180/Tb710fuAudio.cpp:414,415 | .work/lapis/early180/Tb710fuAudioService.h:41 | .work/lapis/early226/probe.cpp:76,3100,3103
+关联符号	_tb710fu_fw_read	.work/lapis/early148/Tb710fuAdspFirmware.c:53,189,227,245 | .work/lapis/early180/Tb710fuAudio.cpp:420 | .work/lapis/early180/Tb710fuAudioService.h:42 | .work/lapis/early226/probe.cpp:77,3100,3108 | package/Tb710fuAdsp/Tb710fuAdsp.cpp:47,352,438 | package/Tb710fuBluetooth/Tb710fuBluetooth.cpp:353,379 | package/Tb710fuSensors/Tb710fuSensors.cpp:36,381,393,826,831
+关联符号	_tb710fu_geni_event	package/Tb710fuAudio/Tb710fuGeniI2c.c:149,199 | package/Tb710fuAudio/Tb710fuGeniI2c.h:163
+关联符号	_tb710fu_geni_init	.work/lapis/early226/probe.cpp:1209 | package/Tb710fuInput/Tb710fuGeni.c:156 | package/Tb710fuInput/Tb710fuGeni.h:228 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:258,264,268,308,318
+关联符号	_tb710fu_geni_poll	.work/lapis/early180/Tb710fuAudio.cpp:118 | package/Tb710fuAudio/Tb710fuGeniI2c.c:194 | package/Tb710fuAudio/Tb710fuGeniI2c.h:165
+关联符号	_tb710fu_geni_prepare	package/Tb710fuAudio/Tb710fuGeniI2c.c:21 | package/Tb710fuAudio/Tb710fuGeniI2c.h:153
+关联符号	_tb710fu_geni_read	.work/lapis/early180/Tb710fuAudio.cpp:174 | package/Tb710fuAudio/Tb710fuGeniI2c.c:91 | package/Tb710fuAudio/Tb710fuGeniI2c.h:159
+关联符号	_tb710fu_geni_read_info	.work/lapis/early226/probe.cpp:1183 | package/Tb710fuInput/Tb710fuGeni.c:113,165 | package/Tb710fuInput/Tb710fuGeni.h:223 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:240,249,255
+关联符号	_tb710fu_geni_recover	.work/lapis/early226/probe.cpp:1565,1641 | package/Tb710fuInput/Tb710fuGeni.c:415,532 | package/Tb710fuInput/Tb710fuGeni.h:244
+关联符号	_tb710fu_geni_set_clock	.work/lapis/early226/probe.cpp:1227 | package/Tb710fuInput/Tb710fuGeni.c:278 | package/Tb710fuInput/Tb710fuGeni.h:234 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:273,309,319
+关联符号	_tb710fu_geni_setup	.work/lapis/early226/probe.cpp:1219,1884 | package/Tb710fuInput/Tb710fuGeni.c:247 | package/Tb710fuInput/Tb710fuGeni.h:230 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:277
+关联符号	_tb710fu_geni_state_name	.work/lapis/early226/probe.cpp:1213 | package/Tb710fuInput/Tb710fuGeni.c:38 | package/Tb710fuInput/Tb710fuGeni.h:219
+关联符号	_tb710fu_geni_timeout	.work/lapis/early180/Tb710fuAudio.cpp:152 | package/Tb710fuAudio/Tb710fuGeniI2c.c:202 | package/Tb710fuAudio/Tb710fuGeniI2c.h:167
+关联符号	_tb710fu_geni_transfer	.work/lapis/early226/probe.cpp:436 | package/Tb710fuInput/Tb710fuGeni.c:494 | package/Tb710fuInput/Tb710fuGeni.h:240 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:286,294,298,302,310,320
+关联符号	_tb710fu_geni_write	.work/lapis/early180/Tb710fuAudio.cpp:165 | package/Tb710fuAudio/Tb710fuGeniI2c.c:81 | package/Tb710fuAudio/Tb710fuGeniI2c.h:156
+关联符号	_tb710fu_gop_blank_now	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:1233 | .work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/OriginalLegacyFramebufferABI.h:27 | .work/lapis/early224/backlight.cpp:36 | .work/lapis/perf01/display.py:251,1484 | .work/lapis/perf01/support.cpp:735,817,1987
+诊断相关命名	_tb710fu_gop_display_report	.work/lapis/perf01/BootWatchdogPolicy.c:2071,2083 | .work/lapis/perf01/support.cpp:1993 | .work/lapis/perf03/CdcXnu.c:42,1027 | .work/lapis/perf03/Tb710fuBacklightControl.c:247,254
+诊断相关命名	_tb710fu_gop_frame_command	.work/lapis/perf01/support.cpp:1908 | .work/lapis/perf03/CdcXnu.c:46,1031
+关联符号	_tb710fu_gop_owned_slots	.work/lapis/early111/GopDisplayStart.cpp:204 | .work/lapis/perf01/display.py:188,198
+关联符号	_tb710fu_gop_slot_diversity	.work/lapis/early111/GopDisplayStart.cpp:179,277 | .work/lapis/perf01/display.py:189,201,2733 | scripts/check-gop-display-abi.py:76
+关联符号	_tb710fu_gpr_basic_result	
+关联符号	_tb710fu_gpr_decode	
+关联符号	_tb710fu_gpr_encode	package/Tb710fuAudio/Tb710fuAudioEngine.c:116
+关联符号	_tb710fu_gpr_header	
+关联符号	_tb710fu_gpr_init	package/Tb710fuAudio/Tb710fuAudioEngine.c:91
+关联符号	_tb710fu_gpr_is_answer	
+关联符号	_tb710fu_gpr_patch_size	
+诊断相关命名	_tb710fu_graph_data_count	package/Tb710fuAudio/Tb710fuAudioEngine.c:484 | package/Tb710fuAudio/Tb710fuAudioEngine.h:143
+关联符号	_tb710fu_graph_free_slot	package/Tb710fuAudio/Tb710fuAudioEngine.c:351,376,444 | package/Tb710fuAudio/Tb710fuAudioEngine.h:127
+关联符号	_tb710fu_graph_init	.work/lapis/early180/Tb710fuAudio.cpp:687 | package/Tb710fuAudio/Tb710fuAudioEngine.c:85 | package/Tb710fuAudio/Tb710fuAudioEngine.h:113
+关联符号	_tb710fu_graph_packet	.work/lapis/early180/Tb710fuAudio.cpp:1041 | package/Tb710fuAudio/Tb710fuAudioEngine.c:201 | package/Tb710fuAudio/Tb710fuAudioEngine.h:120
+关联符号	_tb710fu_graph_period	.work/lapis/early180/Tb710fuAudio.cpp:641 | .work/lapis/early180/Tb710fuAudioService.cpp:295,356 | package/Tb710fuAudio/Tb710fuAudioEngine.c:371 | package/Tb710fuAudio/Tb710fuAudioEngine.h:131
+关联符号	_tb710fu_graph_pump	.work/lapis/early180/Tb710fuAudio.cpp:1117 | package/Tb710fuAudio/Tb710fuAudioEngine.c:185 | package/Tb710fuAudio/Tb710fuAudioEngine.h:116
+关联符号	_tb710fu_graph_read	.work/lapis/early180/Tb710fuAudio.cpp:642 | package/Tb710fuAudio/Tb710fuAudioEngine.c:494 | package/Tb710fuAudio/Tb710fuAudioEngine.h:140
+关联符号	_tb710fu_graph_retire_reads	.work/lapis/early180/Tb710fuAudioService.cpp:322 | package/Tb710fuAudio/Tb710fuAudioEngine.c:388 | package/Tb710fuAudio/Tb710fuAudioEngine.h:132
+关联符号	_tb710fu_graph_timeout	.work/lapis/early180/Tb710fuAudio.cpp:1106 | package/Tb710fuAudio/Tb710fuAudioEngine.c:319 | package/Tb710fuAudio/Tb710fuAudioEngine.h:124
+关联符号	_tb710fu_graph_write	.work/lapis/early180/Tb710fuAudioService.cpp:305,392 | package/Tb710fuAudio/Tb710fuAudioEngine.c:489 | package/Tb710fuAudio/Tb710fuAudioEngine.h:139
+关联符号	_tb710fu_gravity_get_mms2	package/Tb710fuSensors/Tb710fuSensors.cpp:879,911 | package/Tb710fuSensors/Tb710fuSensors.h:20 | package/Tb710fuSensors/Tb710fuSensorsControl.c:56
+关联符号	_tb710fu_gravity_sysctl	package/Tb710fuSensors/Tb710fuSensorsControl.c:48,107
+关联符号	_tb710fu_gyro_get_mrads	package/Tb710fuSensors/Tb710fuSensors.cpp:888,912 | package/Tb710fuSensors/Tb710fuSensors.h:23 | package/Tb710fuSensors/Tb710fuSensorsControl.c:74
+关联符号	_tb710fu_gyro_sysctl	package/Tb710fuSensors/Tb710fuSensorsControl.c:66,111
+关联符号	_tb710fu_hid_accel_ready	.work/lapis/early226/probe.cpp:3024 | package/Tb710fuInput/Tb710fuInput.h:56 | package/Tb710fuSensors/Tb710fuSensors.cpp:609,939
+诊断相关命名	_tb710fu_hid_accel_report	.work/lapis/early226/probe.cpp:3029 | package/Tb710fuInput/Tb710fuInput.h:57 | package/Tb710fuSensors/Tb710fuSensors.cpp:610
+关联符号	_tb710fu_hid_als_ready	.work/lapis/early226/probe.cpp:3002 | package/Tb710fuInput/Tb710fuInput.h:54 | package/Tb710fuSensors/Tb710fuSensors.cpp:587,801,936
+诊断相关命名	_tb710fu_hid_als_report	.work/lapis/early226/probe.cpp:3007 | package/Tb710fuInput/Tb710fuInput.h:55 | package/Tb710fuSensors/Tb710fuSensors.cpp:588,804
+诊断相关命名	_tb710fu_hid_key_report	.work/lapis/early180/hid.c:340 | .work/lapis/early226/probe.cpp:2190 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:730,732,735
+关联符号	_tb710fu_hid_keys_descriptor	.work/lapis/early180/hid.c:93,262 | .work/lapis/early226/probe.cpp:690 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:649,663,665,667,670
+关联符号	_tb710fu_hid_keys_descriptor_bytes	.work/lapis/early180/hid.c:261 | .work/lapis/early226/probe.cpp:691 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:650,663,665,667
+关联符号	_tb710fu_hid_pen_descriptor	.work/lapis/early180/hid.c:159,266 | .work/lapis/early226/probe.cpp:702
+关联符号	_tb710fu_hid_pen_descriptor_bytes	.work/lapis/early180/hid.c:265 | .work/lapis/early226/probe.cpp:703
+诊断相关命名	_tb710fu_hid_pen_report	.work/lapis/early180/hid.c:361 | .work/lapis/early226/probe.cpp:1269
+关联符号	_tb710fu_hid_pogo_mouse_descriptor	.work/lapis/early180/hid.c:224,268 | .work/lapis/early226/probe.cpp:705
+关联符号	_tb710fu_hid_pogo_mouse_descriptor_bytes	.work/lapis/early180/hid.c:267 | .work/lapis/early226/probe.cpp:706
+诊断相关命名	_tb710fu_hid_pogo_mouse_report	.work/lapis/early180/hid.c:395 | .work/lapis/early226/probe.cpp:1287
+关联符号	_tb710fu_hid_pointer_descriptor	.work/lapis/early180/hid.c:128,264 | .work/lapis/early226/probe.cpp:687 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:739
+关联符号	_tb710fu_hid_pointer_descriptor_bytes	.work/lapis/early180/hid.c:263 | .work/lapis/early226/probe.cpp:688 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:740
+诊断相关命名	_tb710fu_hid_pointer_report	.work/lapis/early180/hid.c:347 | .work/lapis/early226/probe.cpp:1243 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:742,749
+诊断相关命名	_tb710fu_hid_report_bits	.work/lapis/early180/hid.c:419 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:645,649,670,739
+关联符号	_tb710fu_hid_touch_descriptor	.work/lapis/early180/hid.c:75,260 | .work/lapis/early226/probe.cpp:684 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:645,659,661,678
+关联符号	_tb710fu_hid_touch_descriptor_bytes	.work/lapis/early180/hid.c:259 | .work/lapis/early226/probe.cpp:685 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:646,659,661,677
+诊断相关命名	_tb710fu_hid_touch_report	.work/lapis/early180/hid.c:298 | .work/lapis/early226/probe.cpp:1464 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:697,717,723,724,726
+关联符号	_tb710fu_input_bootargs	.work/lapis/early226/probe.cpp:3058 | package/Tb710fuInput/Tb710fuInputConfig.c:119 | package/Tb710fuInput/Tb710fuInputConfig.h:78 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:761,767,772,778,784,794,799
+关联符号	_tb710fu_input_firmware_check	.work/lapis/early226/probe.cpp:3164 | package/Tb710fuInput/Tb710fuInput.h:28
+关联符号	_tb710fu_input_option	package/Tb710fuInput/Tb710fuInputConfig.c:44,163 | package/Tb710fuInput/Tb710fuInputConfig.h:71
+关联符号	_tb710fu_input_options_default	.work/lapis/early226/probe.cpp:3053 | package/Tb710fuInput/Tb710fuInputConfig.c:33,128 | package/Tb710fuInput/Tb710fuInputConfig.h:82
+诊断相关命名	_tb710fu_input_report	.work/lapis/early226/probe.cpp:2877 | .work/lapis/perf01/BootWatchdogPolicy.c:2084,2085 | .work/lapis/perf03/CdcXnu.c:118,1067 | package/Tb710fuInput/Tb710fuInput.h:78
+关联符号	_tb710fu_input_start	.work/lapis/early180/Macos27Services.cpp:46,378,379 | .work/lapis/early226/probe.cpp:3046 | package/Tb710fuInput/Tb710fuInput.h:19
+关联符号	_tb710fu_input_stop	.work/lapis/early226/probe.cpp:3153 | package/Tb710fuInput/Tb710fuInput.h:23
+关联符号	_tb710fu_input_type	.work/lapis/early226/probe.cpp:2681 | .work/lapis/perf03/CdcXnu.c:120,1079
+诊断相关命名	_tb710fu_ioreg_dump	.work/lapis/early180/Macos27Services.cpp:508 | .work/lapis/perf03/CdcXnu.c:67,973,1153,1154
+诊断相关命名	_tb710fu_iris33_report	.work/lapis/early148/Tb710fuIrisVfsFirmware.c:65,73 | .work/lapis/perf01/BootWatchdogPolicy.c:1344,1346 | .work/lapis/perf03/CdcXnu.c:71,1128,1130 | package/Tb710fuIris/Tb710fuIrisVideo.cpp:837
+关联符号	_tb710fu_iris33_start	.work/lapis/early148/Tb710fuIrisVfsFirmware.c:92 | .work/lapis/early180/Macos27Services.cpp:32,431,432 | package/Tb710fuIris/Tb710fuIrisVideo.cpp:892
+关联符号	_tb710fu_iris33_trigger	.work/lapis/early148/Tb710fuIrisVfsFirmware.c:66,80,83 | package/Tb710fuIris/Tb710fuIrisVideo.cpp:876,897
+关联符号	_tb710fu_iris_check_hfi_bootstrap	.work/lapis/early180/Macos27Services.cpp:29,394 | package/Tb710fuIris/Tb710fuIrisPower.cpp:207
+关联符号	_tb710fu_iris_exercise_clocks	.work/lapis/early180/Macos27Services.cpp:31,405 | package/Tb710fuIris/Tb710fuIrisPower.cpp:232
+关联符号	_tb710fu_iris_firmware_layout	.work/lapis/early148/Tb710fuAdspFirmware.c:244,245
+关联符号	_tb710fu_iris_inspect_smmu	.work/lapis/perf03/CdcXnu.c:69,1124,1125 | package/Tb710fuIris/Tb710fuIrisPower.cpp:182
+关联符号	_tb710fu_iris_prepare_rails	.work/lapis/early180/Macos27Services.cpp:30,402 | package/Tb710fuIris/Tb710fuIrisPower.cpp:219
+关联符号	_tb710fu_iris_query_pas	.work/lapis/early180/Macos27Services.cpp:28,393 | package/Tb710fuIris/Tb710fuIrisPower.cpp:199
+关联符号	_tb710fu_iris_read_vfs_firmware	.work/lapis/early148/Tb710fuIrisVfsFirmware.c:23 | package/Tb710fuIris/Tb710fuIrisVideo.cpp:369,372
+关联符号	_tb710fu_iris_read_vfs_firmware.expected	
+关联符号	_tb710fu_iris_release_vfs_firmware	.work/lapis/early148/Tb710fuIrisVfsFirmware.c:58 | package/Tb710fuIris/Tb710fuIrisVideo.cpp:375,465
+关联符号	_tb710fu_iris_validate_boot_firmware	.work/lapis/early148/Tb710fuAdspFirmware.c:55,233 | .work/lapis/early180/Macos27Services.cpp:27,399,400
+关联符号	_tb710fu_kernel_pt_attr	
+关联符号	_tb710fu_key_filter_reset	.work/lapis/early226/probe.cpp:2239,2438 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:908,917,929
+关联符号	_tb710fu_key_filter_step	.work/lapis/early226/probe.cpp:2268 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:909,910,912,913,918,919,921,922,923,925,926,930,931,933
+关联符号	_tb710fu_keys_hid_bits	.work/lapis/early226/probe.cpp:2319,2328 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:904
+关联符号	_tb710fu_keys_open	.work/lapis/early226/probe.cpp:2410 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:881,937
+诊断相关命名	_tb710fu_keys_sample	.work/lapis/early226/probe.cpp:2260 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:901,938
+关联符号	_tb710fu_mic_hw_init	.work/lapis/early180/Tb710fuAudio.cpp:615 | package/Tb710fuAudio/Tb710fuMicHw.c:107 | scripts/check-tb710fu-mic-host.py:68
+关联符号	_tb710fu_nvt_bootloader_reset	package/Tb710fuInput/Tb710fuNvt.c:111,175,450 | package/Tb710fuInput/Tb710fuNvt.h:212
+关联符号	_tb710fu_nvt_chip_init	.work/lapis/early226/probe.cpp:1873 | package/Tb710fuInput/Tb710fuNvt.c:94 | package/Tb710fuInput/Tb710fuNvt.h:144 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:420,422,1130
+关联符号	_tb710fu_nvt_core_process	package/Tb710fuInput/Tb710fuNvt.c:711 | package/Tb710fuInput/Tb710fuNvt.h:242 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:510,530,541,552
+关联符号	_tb710fu_nvt_core_reset	.work/lapis/early226/probe.cpp:2020 | package/Tb710fuInput/Tb710fuNvt.c:646 | package/Tb710fuInput/Tb710fuNvt.h:238 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:506
+关联符号	_tb710fu_nvt_decode_pen	.work/lapis/early226/probe.cpp:1764 | package/Tb710fuInput/Tb710fuNvt.c:893 | package/Tb710fuInput/Tb710fuNvt.h:260
+关联符号	_tb710fu_nvt_decode_points	.work/lapis/early226/probe.cpp:1571,1661 | package/Tb710fuInput/Tb710fuNvt.c:552 | package/Tb710fuInput/Tb710fuNvt.h:100 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:433,439
+关联符号	_tb710fu_nvt_download_firmware	.work/lapis/early226/probe.cpp:1704,1923 | package/Tb710fuInput/Tb710fuNvt.c:410 | package/Tb710fuInput/Tb710fuNvt.h:207 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:1133
+关联符号	_tb710fu_nvt_firmware_crc32	package/Tb710fuInput/host/Tb710fuInputHostTests.c:976
+关联符号	_tb710fu_nvt_firmware_parse	.work/lapis/early226/probe.cpp:3110,3167 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:979,992,998,1001,1006,1008,1009,1010 | scripts/check-tb710fu-input-host.py:130
+关联符号	_tb710fu_nvt_frame_parse	package/Tb710fuInput/Tb710fuNvt.c:587,727 | package/Tb710fuInput/Tb710fuNvt.h:220 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:474,482
+关联符号	_tb710fu_nvt_identify	.work/lapis/early226/probe.cpp:1879,1885,1892,1897 | package/Tb710fuInput/Tb710fuNvt.c:160 | package/Tb710fuInput/Tb710fuNvt.h:210 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:457,466
+关联符号	_tb710fu_nvt_matrix_decode	package/Tb710fuInput/Tb710fuNvt.c:615,732 | package/Tb710fuInput/Tb710fuNvt.h:223 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:491
+关联符号	_tb710fu_nvt_node_x	package/Tb710fuInput/Tb710fuNvt.c:627,817 | package/Tb710fuInput/Tb710fuNvt.h:226 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:494,496,497,500,501
+关联符号	_tb710fu_nvt_node_y	package/Tb710fuInput/Tb710fuNvt.c:637,819 | package/Tb710fuInput/Tb710fuNvt.h:227 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:498,499,502,503
+关联符号	_tb710fu_nvt_read	.work/lapis/early226/probe.cpp:1351,1369,1563,1635,1955,1956 | package/Tb710fuInput/Tb710fuNvt.c:64,150,193,207,288,398,400,402,404,406,489,518,527,886 | package/Tb710fuInput/Tb710fuNvt.h:148 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:447,547,551
+关联符号	_tb710fu_nvt_read_frame	package/Tb710fuInput/Tb710fuNvt.c:203 | package/Tb710fuInput/Tb710fuNvt.h:216 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:472,481,487,509,529,540
+关联符号	_tb710fu_nvt_read_fw_info	.work/lapis/early226/probe.cpp:1378,1710,1712,1916,1917,1930,1931 | package/Tb710fuInput/Tb710fuNvt.c:279 | package/Tb710fuInput/Tb710fuNvt.h:202 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:1153
+关联符号	_tb710fu_nvt_set_pen_support	.work/lapis/early226/probe.cpp:1719,1748,1950 | package/Tb710fuInput/Tb710fuNvt.c:873 | package/Tb710fuInput/Tb710fuNvt.h:259 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:1139
+关联符号	_tb710fu_nvt_write	package/Tb710fuInput/Tb710fuNvt.c:29,61,116,127,269,276,500,502,881 | package/Tb710fuInput/Tb710fuNvt.h:149 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:445
+关联符号	_tb710fu_nvt_write_byte	package/Tb710fuInput/Tb710fuNvt.c:59,466,508 | package/Tb710fuInput/Tb710fuNvt.h:151
+关联符号	_tb710fu_orientation_get_deg	package/Tb710fuSensors/Tb710fuSensors.cpp:897 | package/Tb710fuSensors/Tb710fuSensors.h:26 | package/Tb710fuSensors/Tb710fuSensorsControl.c:89
+关联符号	_tb710fu_orientation_sysctl	package/Tb710fuSensors/Tb710fuSensorsControl.c:84,115
+关联符号	_tb710fu_otg_start	.work/lapis/early180/Macos27Services.cpp:23,442,443 | package/Tb710fuOtg/Tb710fuOtg.cpp:1777
+关联符号	_tb710fu_otg_ucsi_update	package/Tb710fuOtg/Tb710fuOtg.cpp:1708 | package/Tb710fuPower/Tb710fuBattery.cpp:43,200,201
+关联符号	_tb710fu_panel_switch_hz	.work/UniXNU/out/tb710fu/macos-27.3-26C5035r/tb710fu_macos/tree/build/tb710fu-gop-display/NativeLegacyDisplay.cpp:219,2420,2423,2426 | .work/lapis/perf01/display.py:559,562,565,786 | .work/lapis/perf01/support.cpp:1151,1181,1514 | .work/lapis/perf03/CdcXnu.c:44,1006,1007,1013,1014,1020,1021
+关联符号	_tb710fu_pen_get	.work/lapis/early226/probe.cpp:2780 | .work/lapis/perf03/Tb710fuBacklightControl.c:101 | package/Tb710fuInput/Tb710fuInput.h:69
+关联符号	_tb710fu_pen_set	.work/lapis/early226/probe.cpp:2785 | .work/lapis/perf03/Tb710fuBacklightControl.c:104 | package/Tb710fuInput/Tb710fuInput.h:70
+关联符号	_tb710fu_pogo_attached_get	.work/lapis/early226/probe.cpp:2802,2911 | .work/lapis/perf03/Tb710fuBacklightControl.c:133 | package/Tb710fuInput/Tb710fuInput.h:75
+关联符号	_tb710fu_pogo_get	.work/lapis/early226/probe.cpp:2792 | .work/lapis/perf03/Tb710fuBacklightControl.c:117 | package/Tb710fuInput/Tb710fuInput.h:73
+关联符号	_tb710fu_pogo_set	.work/lapis/early226/probe.cpp:2797 | .work/lapis/perf03/Tb710fuBacklightControl.c:120 | package/Tb710fuInput/Tb710fuInput.h:74
+关联符号	_tb710fu_power_link_acquire	.work/lapis/early180/Tb710fuAudio.cpp:648,655,1306,1308 | .work/lapis/early180/Tb710fuAudioService.h:35 | package/Tb710fuAdsp/Tb710fuAdsp.cpp:756 | package/Tb710fuAdsp/Tb710fuQrtrAls.c:593 | package/Tb710fuPower/Tb710fuBattery.cpp:40,460,466 | package/Tb710fuPower/Tb710fuPowerLink.h:32 | package/Tb710fuSensors/Tb710fuSensors.cpp:852,853
+关联符号	_tb710fu_power_link_send	.work/lapis/early180/Tb710fuAudio.cpp:648,1000,1001 | .work/lapis/early180/Tb710fuAudioService.h:37 | package/Tb710fuAdsp/Tb710fuAdsp.cpp:780 | package/Tb710fuAdsp/Tb710fuQrtrAls.c:409 | package/Tb710fuPower/Tb710fuBattery.cpp:42,154,165,361,370,404,460 | package/Tb710fuPower/Tb710fuPowerLink.h:36 | package/Tb710fuSensors/Tb710fuSensors.cpp:335,490
+关联符号	_tb710fu_qrtr_als_start	package/Tb710fuAdsp/Tb710fuAdsp.cpp:836,852 | package/Tb710fuAdsp/Tb710fuQrtrAls.c:586
+关联符号	_tb710fu_qrtr_als_start.client	
+关联符号	_tb710fu_qrtr_als_tick	package/Tb710fuAdsp/Tb710fuAdsp.cpp:837,843 | package/Tb710fuAdsp/Tb710fuQrtrAls.c:524
+关联符号	_tb710fu_qup1_vote_update	.work/lapis/early180/Tb710fuAudio.cpp:70,251,255,256 | .work/lapis/early224/backlight.cpp:35,574,709,711 | .work/lapis/early226/probe.cpp:1070,1071,2650 | package/Tb710fuInput/Tb710fuInput.h:31
+关联符号	_tb710fu_reboot_bootloader	.work/lapis/perf03/Tb710fuBacklightControl.c:213,237,240
+关联符号	_tb710fu_rpmh_irq_update	.work/lapis/perf02/Tb710fuCpuFreq.cpp:37,312,334 | .work/lapis/perf03/CdcXnu.c:150,393,394,447,448,2186,2196,2203 | package/Tb710fuAdsp/Tb710fuAdsp.cpp:51,276,277 | package/Tb710fuIris/Tb710fuIrisPower.cpp:17,108,131 | package/Tb710fuIris/Tb710fuIrisVideo.cpp:33,285,307
+关联符号	_tb710fu_rpmh_tcs2_lock	.work/lapis/perf02/Tb710fuCpuFreq.cpp:36,294 | .work/lapis/perf03/CdcXnu.c:149,281,282 | package/Tb710fuBluetooth/Tb710fuBluetoothWcnPmu.cpp:32,152,153 | package/Tb710fuCamera/Tb710fuCamera.cpp:30,416,417 | package/Tb710fuIris/Tb710fuIrisPower.cpp:16,98 | package/Tb710fuIris/Tb710fuIrisVideo.cpp:31,274
+诊断相关命名	_tb710fu_sensors_report	package/Tb710fuSensors/Tb710fuSensors.cpp:902 | package/Tb710fuSensors/Tb710fuSensors.h:29 | package/Tb710fuSensors/Tb710fuSensorsControl.c:24
+关联符号	_tb710fu_sensors_start	.work/lapis/early180/Macos27Services.cpp:24,438,439 | package/Tb710fuSensors/Tb710fuSensors.cpp:816 | package/Tb710fuSensors/Tb710fuSensors.h:13
+诊断相关命名	_tb710fu_shell_cat	.work/lapis/perf01/BootWatchdogPolicy.c:1556 | .work/lapis/perf03/CdcXnu.c:54,1143,1146
+诊断相关命名	_tb710fu_shell_ls	.work/lapis/perf01/BootWatchdogPolicy.c:1486 | .work/lapis/perf03/CdcXnu.c:52,973,1137,1140
+诊断相关命名	_tb710fu_shell_stat	.work/lapis/perf01/BootWatchdogPolicy.c:1749 | .work/lapis/perf03/CdcXnu.c:56,1149,1151
+诊断相关命名	_tb710fu_shell_tail	.work/lapis/perf01/BootWatchdogPolicy.c:1627 | .work/lapis/perf03/CdcXnu.c:60,1088,1092
+诊断相关命名	_tb710fu_shell_tail.hex	
+诊断相关命名	_tb710fu_shell_threads	.work/lapis/perf01/BootWatchdogPolicy.c:1902 | .work/lapis/perf03/CdcXnu.c:64,1115,1121
+关联符号	_tb710fu_smc_publish	package/Tb710fuPower/Tb710fuBattery.cpp:36,531 | package/Tb710fuPower/Tb710fuSmc.cpp:121,160
+关联符号	_tb710fu_smc_update	package/Tb710fuPower/Tb710fuBattery.cpp:37,315 | package/Tb710fuPower/Tb710fuSmc.cpp:156
+关联符号	_tb710fu_spmi_find_apid	package/Tb710fuInput/host/Tb710fuInputHostTests.c:897,945
+关联符号	_tb710fu_spmi_layout	
+关联符号	_tb710fu_spmi_read8	.work/lapis/early226/probe.cpp:2080,2146,2831,2850 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:886,888,890,891,946
+关联符号	_tb710fu_torch_get_ma	.work/lapis/early226/probe.cpp:2808 | .work/lapis/perf03/Tb710fuBacklightControl.c:70 | package/Tb710fuInput/Tb710fuInput.h:61
+关联符号	_tb710fu_torch_set_ma	.work/lapis/early226/probe.cpp:2382,2813 | .work/lapis/perf03/Tb710fuBacklightControl.c:73 | package/Tb710fuInput/Tb710fuInput.h:62
+关联符号	_tb710fu_touch_last_mach	.work/lapis/early226/probe.cpp:1489 | .work/lapis/perf02/Tb710fuCpuFreq.cpp:31,525 | package/Tb710fuA750/Tb710fuA750Driver.cpp:1752,1845
+关联符号	_tb710fu_tracker_flush	package/Tb710fuInput/host/Tb710fuInputHostTests.c:629
+关联符号	_tb710fu_tracker_init	.work/lapis/early226/probe.cpp:2021 | package/Tb710fuInput/host/Tb710fuInputHostTests.c:566,615,627
+关联符号	_tb710fu_tracker_update	package/Tb710fuInput/host/Tb710fuInputHostTests.c:578,587,593,603,609,618,619,620,621,623,628,631,632
+关联符号	_tb710fu_uvc_hc_parent	package/Tb710fuCamera/Tb710fuVirtualUvc.cpp:231,853
+关联符号	_tb710fu_uvc_port_parent	package/Tb710fuCamera/Tb710fuVirtualUvc.cpp:237,291
+诊断相关命名	_tb710fu_uvc_report	package/Tb710fuCamera/Tb710fuCamera.cpp:2125 | package/Tb710fuCamera/Tb710fuCamera.h:39 | package/Tb710fuCamera/Tb710fuVirtualUvc.cpp:1012
+关联符号	_tb710fu_uvc_start	package/Tb710fuCamera/Tb710fuCamera.cpp:1772,1794 | package/Tb710fuCamera/Tb710fuCamera.h:38 | package/Tb710fuCamera/Tb710fuVirtualUvc.cpp:861
+诊断相关命名	_tb710fu_video_last_log	package/Tb710fuIris/Tb710fuIrisVideo.cpp:55,536,869
+关联符号	_tb710fu_video_smmu_fault	package/Tb710fuIris/Tb710fuIrisVideo.cpp:56,506,846
+诊断相关命名	_tb710fu_video_stats	package/Tb710fuIris/Tb710fuIrisVideo.cpp:53,111,234,235,259,320,328,473,480,498,549,550,551,552,553,569,590,662,690,691,694,723,731,739,781,796,806,840,841,842,845,846,847,848,849,850
+关联符号	_tb710fu_video_text	package/Tb710fuIris/Tb710fuIrisVideo.cpp:54,534,870
+关联符号	_tb710fu_vtpv_attach_rc	package/Tb710fuIris/Tb710fuIrisVideo.cpp:57,754,851
+关联符号	_tb710fu_wake_ready	.work/lapis/early214/core/0025-tb710fu-platform-sleep.patch:15,47,48,77,87 | .work/lapis/early226/probe.cpp:42,2174,2252,2357,2916,3155
+关联符号	_tb710fu_watchdog_policy_status	.work/lapis/perf01/BootWatchdogPolicy.c:1137,1213,1226,1321,1385
+关联符号	_tb710fu_watchdogd_exit_is_suppressed.disable_watchdogd	
+关联符号	_tb710fu_wcn_pmu_power_on	package/Tb710fuBluetooth/Tb710fuBluetoothWcnPmu.cpp:196 | package/Tb710fuWifi/Tb710fuWifiPcie.cpp:15,167,168
+关联符号	_tb710fu_wifi_atu_config	package/Tb710fuWifi/Tb710fuWifiPcie.cpp:383
+关联符号	_tb710fu_wifi_atu_memory	package/Tb710fuWifi/Tb710fuWifiPcie.cpp:404
+关联符号	_tb710fu_wifi_bar_place	package/Tb710fuWifi/Tb710fuWifiPcie.cpp:448
+关联符号	_tb710fu_wifi_bar_size	package/Tb710fuWifi/Tb710fuWifiPcie.cpp:445
+关联符号	_tb710fu_wifi_bhie_table	.work/lapis/early197/src/package/Tb710fuWifi/Tb710fuWifiDriver.cpp:553 | package/Tb710fuWifi/Tb710fuWifiMhi.c:168 | package/Tb710fuWifi/Tb710fuWifiMhi.h:87
+关联符号	_tb710fu_wifi_branch_acked	
+关联符号	_tb710fu_wifi_branch_halted	package/Tb710fuWifi/Tb710fuWifiPcie.cpp:232,233,234,235
+关联符号	_tb710fu_wifi_cdc_command	.work/lapis/early197/src/package/Tb710fuWifi/Tb710fuWifiDriver.cpp:1910 | .work/lapis/perf03/CdcXnu.c:97,1073
+关联符号	_tb710fu_wifi_dp_next	
+关联符号	_tb710fu_wifi_dp_plan_make	
+关联符号	_tb710fu_wifi_fw_check	.work/lapis/early197/src/package/Tb710fuWifi/Tb710fuWifiDriver.cpp:461,462,478 | package/Tb710fuWifi/Tb710fuWifiManifest.c:16 | package/Tb710fuWifi/Tb710fuWifiManifest.h:39
+关联符号	_tb710fu_wifi_fw_check.magic	
+关联符号	_tb710fu_wifi_fw_load	.work/lapis/early197/src/package/Tb710fuWifi/Tb710fuWifiDriver.cpp:447,453,472,475,983 | package/Tb710fuWifi/Tb710fuWifiFirmware.c:248
+关联符号	_tb710fu_wifi_fw_release	.work/lapis/early197/src/package/Tb710fuWifi/Tb710fuWifiDriver.cpp:456,463,464,480,481,482,486,491,492,497,498,517,518,542,543,560,561,590,591,657,658 | package/Tb710fuWifi/Tb710fuWifiFirmware.c:266
+关联符号	_tb710fu_wifi_gcc_plan	package/Tb710fuWifi/Tb710fuWifiPcie.cpp:189,190
+关联符号	_tb710fu_wifi_gdsc_on	
+关联符号	_tb710fu_wifi_htc_connect_response	
+关联符号	_tb710fu_wifi_htc_connect_words	
+关联符号	_tb710fu_wifi_htc_decode	
+关联符号	_tb710fu_wifi_htc_encode	
+关联符号	_tb710fu_wifi_htc_ready_words	
+关联符号	_tb710fu_wifi_manifest_complete	package/Tb710fuWifi/Tb710fuWifiManifest.c:85 | package/Tb710fuWifi/Tb710fuWifiManifest.h:48
+诊断相关命名	_tb710fu_wifi_manifest_note	package/Tb710fuWifi/Tb710fuWifiManifest.c:74 | package/Tb710fuWifi/Tb710fuWifiManifest.h:47
+关联符号	_tb710fu_wifi_mhi_begin	.work/lapis/early197/src/package/Tb710fuWifi/Tb710fuWifiDriver.cpp:598 | package/Tb710fuWifi/Tb710fuWifiMhi.c:57 | package/Tb710fuWifi/Tb710fuWifiMhi.h:82
+关联符号	_tb710fu_wifi_mhi_contexts	.work/lapis/early197/src/package/Tb710fuWifi/Tb710fuWifiDriver.cpp:537 | package/Tb710fuWifi/Tb710fuWifiMhi.c:223 | package/Tb710fuWifi/Tb710fuWifiMhi.h:102
+关联符号	_tb710fu_wifi_mhi_contexts_done	.work/lapis/early197/src/package/Tb710fuWifi/Tb710fuWifiDriver.cpp:640 | package/Tb710fuWifi/Tb710fuWifiMhi.c:150 | package/Tb710fuWifi/Tb710fuWifiMhi.h:85
+关联符号	_tb710fu_wifi_mhi_ee	package/Tb710fuWifi/Tb710fuWifiMhi.c:32,68,104 | package/Tb710fuWifi/Tb710fuWifiMhi.h:80
+关联符号	_tb710fu_wifi_mhi_event_read	package/Tb710fuWifi/Tb710fuWifiMhi.c:273 | package/Tb710fuWifi/Tb710fuWifiMhi.h:121
+关联符号	_tb710fu_wifi_mhi_mmio	.work/lapis/early197/src/package/Tb710fuWifi/Tb710fuWifiDriver.cpp:605 | package/Tb710fuWifi/Tb710fuWifiMhi.c:247 | package/Tb710fuWifi/Tb710fuWifiMhi.h:111
+关联符号	_tb710fu_wifi_mhi_open	.work/lapis/early197/src/package/Tb710fuWifi/Tb710fuWifiDriver.cpp:582 | package/Tb710fuWifi/Tb710fuWifiMhi.c:7 | package/Tb710fuWifi/Tb710fuWifiMhi.h:79
+关联符号	_tb710fu_wifi_mhi_plan_make	.work/lapis/early197/src/package/Tb710fuWifi/Tb710fuWifiDriver.cpp:496,536 | package/Tb710fuWifi/Tb710fuWifiMhi.c:184 | package/Tb710fuWifi/Tb710fuWifiMhi.h:101
+关联符号	_tb710fu_wifi_mhi_ring_advance	package/Tb710fuWifi/Tb710fuWifiMhi.c:265 | package/Tb710fuWifi/Tb710fuWifiMhi.h:114
+关联符号	_tb710fu_wifi_mhi_state	package/Tb710fuWifi/Tb710fuWifiMhi.c:33 | package/Tb710fuWifi/Tb710fuWifiMhi.h:81
+关联符号	_tb710fu_wifi_mhi_step	.work/lapis/early197/src/package/Tb710fuWifi/Tb710fuWifiDriver.cpp:602 | package/Tb710fuWifi/Tb710fuWifiMhi.c:93,119,140,157 | package/Tb710fuWifi/Tb710fuWifiMhi.h:84
+关联符号	_tb710fu_wifi_mhi_timeout	.work/lapis/early197/src/package/Tb710fuWifi/Tb710fuWifiDriver.cpp:606,648 | package/Tb710fuWifi/Tb710fuWifiMhi.c:160 | package/Tb710fuWifi/Tb710fuWifiMhi.h:86
+关联符号	_tb710fu_wifi_net_rx	.work/lapis/early197/src/package/Tb710fuWifi/Tb710fuWifiDriver.cpp:50,1105 | package/Tb710fuWifi/Tb710fuWifiNet.cpp:671
+关联符号	_tb710fu_wifi_net_set_link	.work/lapis/early197/src/package/Tb710fuWifi/Tb710fuWifiDriver.cpp:49,1083,1088,1095 | package/Tb710fuWifi/Tb710fuWifiNet.cpp:663
+关联符号	_tb710fu_wifi_net_start	.work/lapis/early197/src/package/Tb710fuWifi/Tb710fuWifiDriver.cpp:47 | package/Tb710fuWifi/Tb710fuWifiNet.cpp:644,660
+关联符号	_tb710fu_wifi_net_start_mac	.work/lapis/early197/src/package/Tb710fuWifi/Tb710fuWifiDriver.cpp:48,1801 | package/Tb710fuWifi/Tb710fuWifiNet.cpp:654
+关联符号	_tb710fu_wifi_pin_plan	package/Tb710fuWifi/Tb710fuWifiPcie.cpp:154,155
+诊断相关命名	_tb710fu_wifi_probe	.work/lapis/early180/Macos27Services.cpp:37,367,368 | .work/lapis/early197/src/package/Tb710fuWifi/Tb710fuWifiDriver.cpp:1974
+关联符号	_tb710fu_wifi_qmi_decode	
+关联符号	_tb710fu_wifi_qmi_encode	
+关联符号	_tb710fu_wifi_qmi_tlv_encode	
+关联符号	_tb710fu_wifi_qmi_tlv_next	
+关联符号	_tb710fu_wifi_qrtr_decode	
+关联符号	_tb710fu_wifi_qrtr_encode	
+关联符号	_tb710fu_wifi_scan_retry_disarm	.work/lapis/early197/src/package/Tb710fuWifi/Tb710fuWifiApple80211.cpp:55,687,721 | .work/lapis/early197/src/package/Tb710fuWifi/Tb710fuWifiDriver.cpp:2022
+关联符号	_tb710fu_wifi_smmu_apply	.work/lapis/early197/src/package/Tb710fuWifi/Tb710fuWifiDriver.cpp:380
+关联符号	_tb710fu_wifi_smmu_plan	.work/lapis/early197/src/package/Tb710fuWifi/Tb710fuWifiDriver.cpp:308,311,347,365
+关联符号	_tb710fu_wifi_tlmm_config	
+关联符号	_tb710fu_wifi_tlmm_level	package/Tb710fuWifi/Tb710fuWifiPcie.cpp:90
+关联符号	_tb710fu_wifi_wmi_decode_cmd	
+关联符号	_tb710fu_wifi_wmi_encode_cmd	
+关联符号	_tb710fu_wifi_wmi_tlv	
+诊断相关命名	l_tb710fu_a750_report$auth_ptr$ia$18983	
+诊断相关命名	l_tb710fu_adsp_probe$auth_ptr$ia$18983	
+诊断相关命名	l_tb710fu_bluetooth_probe$auth_ptr$ia$18983	
+诊断相关命名	l_tb710fu_cpufreq_report$auth_ptr$ia$18983	
+诊断相关命名	l_tb710fu_ethernet_probe$auth_ptr$ia$18983	
+诊断相关命名	l_tb710fu_gop_display_report$auth_ptr$ia$18983	
+诊断相关命名	l_tb710fu_wifi_probe$auth_ptr$ia$18983	

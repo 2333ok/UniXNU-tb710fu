@@ -1,0 +1,83 @@
+--- a/DarwinBootPkg/Driver/DarwinBoot.c
++++ b/DarwinBootPkg/Driver/DarwinBoot.c
+@@ -1152,9 +1152,9 @@
+     UINT32 Step = (UINT32)((Word >> 16) & 0xFFFF);
+     if ((Word >> 32) == 0x54423532U && ((Word & 0xFFFF) == (Step ^ 0xFFFFU)) &&
+         (Step >= 1) && (Step <= 19)) {
+-      DEBUG ((DEBUG_ERROR, "\nE15 last XNU stage=%u/19 (prior boot)\n", Step));
++      DEBUG ((DEBUG_ERROR, "\nE16 last XNU stage=%u/19 (prior boot)\n", Step));
+       if ((Step == 19) && (Used >= 0x8928000ULL)) {
+-        STATIC CONST CHAR8 Names[][33] = { "kernel_startup_bootstrap",
++        STATIC CONST CHAR8 Names[][33] = { "vm_page_bootstrap", "zone_bootstrap", "vm_object_bootstrap", "vm_map_init", "kmem_init", "vm_fault_init", "vm_page_buckets", "vm_page_bucket_locks", "pmap_startup", "vm_page_bootstrap complete", "page_frame_init", "kernel_startup_bootstrap",
+           "vm_mem_bootstrap",
+           "atm_init",
+           "UBSan minimal runtime init",
+@@ -1204,7 +1204,11 @@
+         CONST UINTN Base = (UINTN)Address - 0x7004000ULL;
+         UINT32 Phase = *(volatile UINT32 *)(Base + 0x7DCD9B8);
+         UINT32 Count = *(volatile UINT32 *)(Base + 0x7E0EB3C);
++        UINT32 Limit = Count <= 256 ? Count : 0;
++        UINT32 Extra = 0;
++        UINT32 Slot = 0;
+         UINT32 Seen = 0;
++        CONST CHAR8 *Tail = "none";
+         UINT32 Hits = 0;
+         UINTN Event;
+         UINTN Id;
+@@ -1216,9 +1220,18 @@
+           if (*(volatile UINT32 *)(Record + 48) != 0x07020010) {
+             continue;
+           }
+-          Seen++;
++          if (Event < Limit) {
++            Seen++;
++          } else {
++            Extra++;
++          }
+           for (Id = 0; Id < ARRAY_SIZE (Names); Id++) {
+             if (CompareMem ((CONST VOID *)(Record + 8), Names[Id], 32) == 0) {
++              if (Event >= Limit) {
++                Tail = Names[Id];
++                break;
++              }
++              Slot = (UINT32)Event + 1;
+               Prev = Last;
+               Last = Names[Id];
+               Hits++;
+@@ -1226,22 +1239,23 @@
+             }
+           }
+         }
+-        DEBUG ((DEBUG_ERROR, "E15 phase=%u map=%u task=%u panic=%u KD=%u strings=%u hits=%u\n",
++        DEBUG ((DEBUG_ERROR, "E16 phase=%u map=%u task=%u panic=%u KD=%u strings=%u hits=%u\n",
+           Phase <= 18 ? Phase : (Phase == 0xFFFFFFFFU ? 255U : 99U),
+           (UINT32)(*(volatile UINT64 *)(Base + 0x7DD6F38) != 0),
+           (UINT32)(*(volatile UINT64 *)(Base + 0x7DD1020) != 0),
+           (UINT32)(*(volatile UINT64 *)(Base + 0xC8D8FD0) != 0),
+           Count <= 256 ? Count : 999U, Seen, Hits));
+-        DEBUG ((DEBUG_ERROR, "E15 prior=%a last=%a\n", Prev, Last));
++        DEBUG ((DEBUG_ERROR, "E16 prior=%a last=%a slot=%u\n", Prev, Last, Slot));
++        DEBUG ((DEBUG_ERROR, "E16 outside=%u unverified=%a\n", Extra, Tail));
+       }
+     } else {
+-      DEBUG ((DEBUG_ERROR, "\nE15 no retained stage (expected on first boot)\n"));
++      DEBUG ((DEBUG_ERROR, "\nE16 no retained stage (expected on first boot)\n"));
+     }
+     *Marker = 0;
+     __asm__ volatile ("dc cvac, %0" : : "r" (Marker) : "memory");
+     __asm__ volatile ("dsb sy" ::: "memory");
+   } else {
+-    DEBUG ((DEBUG_ERROR, "\nE15 skipped: layout mismatch\n"));
++    DEBUG ((DEBUG_ERROR, "\nE16 skipped: layout mismatch\n"));
+   }
+   DEBUG ((DEBUG_ERROR, "Photo now. Continuing in 12 seconds.\n"));
+   gBS->Stall (12000000);
+@@ -1366,7 +1380,7 @@
+   DEBUG ((DEBUG_ERROR, "ID_AA64MMFR0_EL1 0x%lx  (PARange %lu, 4 KiB granule %a)\n", READ_SYSREG (id_aa64mmfr0_el1),
+           READ_SYSREG (id_aa64mmfr0_el1) & 0xF, (((READ_SYSREG (id_aa64mmfr0_el1) >> 28) & 0xF) == 0xF) ? "NOT supported" : "supported"));
+   DEBUG ((DEBUG_ERROR, "ID_AA64PFR0_EL1  0x%lx\n", READ_SYSREG (id_aa64pfr0_el1)));
+-  DEBUG ((DEBUG_ERROR, "\nE15: blue=exit call, purple=returned, green=DarwinEnter\norange/yellow=cache, cyan=MMU off, white=pre-branch\n"));
++  DEBUG ((DEBUG_ERROR, "\nE16: blue=exit call, purple=returned, green=DarwinEnter\norange/yellow=cache, cyan=MMU off, white=pre-branch\n"));
+   for (Attempt = 0; Attempt < 3; Attempt++) {
+     MapSize = Capacity;
+     Status = gBS->GetMemoryMap (&MapSize, Map, &Key, &Stride, &Version);

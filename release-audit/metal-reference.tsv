@@ -1,0 +1,1404 @@
+﻿层	模块	类别	证据	文件（相对工作区）	行	标识符
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/CacheExport.h	82	streamBytes
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/CacheExport.h	277	marker
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/CacheExport.h	279	marker
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/CacheExport.h	281	marker
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/CacheExport.h	282	marker
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/CacheExport.h	283	marker
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/CacheExport.h	284	marker
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/CacheExport.h	297	streamBytes
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/CacheExport.h	298	marker
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/CacheExport.h	324	marker
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/CacheExport.h	325	marker
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/CacheExport.h	327	marker
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/CacheExport.h	328	marker
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/ExceptionDiag.h	13	exceptiondiag
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/GpuScanoutClient.h	15	NBTraceSwap
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/GpuScanoutClient.h	29	Stats
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/GpuScanoutClient.h	43	Stats
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/GpuScanoutClient.h	92	mach_absolute_time, began
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/GpuScanoutClient.h	98	mach_absolute_time, lastMs
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/GpuScanoutClient.h	107	NBTraceSwap
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/GpuScanoutClient.h	131	Stats
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/GpuScanoutPresenter.h	74	setBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/GpuScanoutPresenter.h	127	setBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	31	hashBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	35	jsonBytes
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	50	fprintf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	59	bufferWrites, bufferReads
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	69	recordedCompletions, recordedFailures
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	74	recordedCompletions
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	75	recordedCompletions
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	77	recordedFailures
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	78	recordedFailures
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	111	bootBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	121	bootBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	163	jsonBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	181	dataWithBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	189	jsonBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	206	OMFunctionConstantBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	222	jsonBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	237	dataWithBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	252	rasterSampleCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	317	jsonBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	321	dataWithBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	326	dataWithBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	332	initWithBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	333	jsonBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	349	dataWithBytes
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	354	trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	355	traceID
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	356	traceID, jsonBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	362	jsonBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	404	dataWithBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	485	vertexCount, instanceCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	501	dataWithBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	510	dataWithBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	518	getBytes, mutableBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	519	hashBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	529	withBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	531	hashBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	543	bufferWrites, hashBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	548	dataWithBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	549	bufferReads, hashBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	563	indexCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	564	instanceCount
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	630	fprintf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	652	bufferWrites, bufferReads
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/HostMetalCommandServer.mm	655	bootBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/IOGPUMetalDeviceShim.h	39	amplificationCount
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/IOGPUMetalDeviceShim.h	70	fprintf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/IOGPUMetalDeviceShim.h	115	gpuCoreCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/IOGPUMetalDeviceShim.h	128	mutableBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/IOGPUMetalDeviceShim.h	168	amplificationCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/IOGPUMetalDeviceShim.h	186	gpuCoreCount
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/IOGPUMetalDeviceShim.h	234	fprintf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeAdrenoMetalPlugin.mm	21	ptrauth_calls
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeAdrenoMetalPlugin.mm	94	gDiagBits
+用户态	Metal	控制接口	旧版源码对照	.work/AdrenoMetal/NativeAdrenoMetalPlugin.mm	122	sysctlbyname
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeAdrenoMetalPlugin.mm	161	streamTelemetry
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeAdrenoMetalPlugin.mm	168	native_bridge_metal_telemetry
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/NativeAdrenoMetalPlugin.mm	173	os_log
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/NativeAdrenoMetalPlugin.mm	287	os_log
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/NativeAdrenoMetalPlugin.mm	304	os_log
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/NativeAdrenoMetalPlugin.mm	306	os_log
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeAdrenoMetalPlugin.mm	319	exceptiondiag
+用户态	Metal	控制接口	旧版源码对照	.work/AdrenoMetal/NativeAdrenoMetalPlugin.mm	330	sysctlbyname
+用户态	Metal	控制接口	旧版源码对照	.work/AdrenoMetal/NativeAdrenoMetalPlugin.mm	380	sysctlbyname
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeAdrenoMetalPlugin.mm	449	gDiagBits
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeAdrenoMetalPlugin.mm	508	native_bridge_metal_note
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeAdrenoMetalPlugin.mm	587	telemetry
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeAdrenoMetalPlugin.mm	588	telemetry, streamTelemetry
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeAdrenoMetalPlugin.mm	638	NativeGpuTraceRecord
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeAdrenoMetalPlugin.mm	639	GpuTraceProblem
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeAdrenoMetalPlugin.mm	641	NativeGpuTraceMethod
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/NativeAdrenoMetalPlugin.mm	737	os_log
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeAdrenoMetalPlugin.mm	753	hostTicks
+用户态	Metal	控制接口	旧版源码对照	.work/AdrenoMetal/NativeAdrenoMetalPlugin.mm	763	sysctlbyname
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/NativeAdrenoMetalPlugin.mm	774	os_log
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeAdrenoMetalPlugin.mm	782	mach_absolute_time, now
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeAdrenoMetalPlugin.mm	783	hostTicks
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeAdrenoMetalPlugin.mm	788	mach_absolute_time
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeAdrenoMetalPlugin.mm	791	mach_absolute_time, now
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/NativeAdrenoMetalPlugin.mm	797	os_log
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.h	26	native_bridge_metal_note
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.h	29	native_bridge_metal_telemetry
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.h	31	NmbShaderCacheStats
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.h	32	native_bridge_metal_shader_cache_stats, NmbShaderCacheStats
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.h	33	native_bridge_metal_work_stats
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	66	gpuTraceOn
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	67	traceRuntimeWide
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	68	traceRuntimeWide, native_gpu_latency_stage
+用户态	Metal	探测与异常待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	91	abortProbe
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	140	native_bridge_metal_telemetry
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	145	native_bridge_metal_telemetry
+用户态	Metal	探测与异常待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	155	installAbortProbe
+用户态	Metal	探测与异常待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	159	abortProbe
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	168	gCommitFailures
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	179	nowUs
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	181	nowUs, took
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	193	gSurfaceFlushBytes
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	213	TraceRec
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	214	TraceRec
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	215	TraceRec, gTrace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	216	gTraceHead
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	217	gTraceStarted
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	219	gAskCount
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	225	diagOn
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	232	traceWanted, diagOn
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	233	tracePush, TraceRec
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	234	traceWanted
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	235	native_gpu_latency_stage
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	237	gTraceHead
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	238	gTrace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	239	gTrace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	243	traceRuntimeWide
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	244	TraceRec, tracePush, nowUs
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	247	traceThread
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	248	gpuTraceOn, diagOn
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	254	NativeGpuTraceRecord, GpuTraceThread
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	255	NativeGpuTraceMethod
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	261	diagOn
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	263	TraceRec, nowUs
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	264	tracePush
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	268	diagOn
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	269	TraceRec, tracePush, nowUs
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	286	TraceRec, tracePush
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	294	nowUs, now
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	296	TraceRec
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	298	tracePush
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	300	TraceRec
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	301	tracePush
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	312	diagOn
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	313	nowUs, id
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	314	nowUs, began
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	316	nowUs, end
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	319	traceStartWriter
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	321	NBTraceSwap
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	322	TraceRec, tracePush
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	323	traceStartWriter
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	325	traceNote
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	328	TraceRec, tracePush
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	345	gAskCount
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	349	traceStartWriter
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	354	diagOn
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	356	gTraceStarted
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	373	copyStats
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	385	copyStats
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	391	TraceRec, tracePush, nowUs
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	399	nowUs, ripe
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	403	TraceRec
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	407	tracePush
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	410	TraceRec
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	415	tracePush
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	429	TraceRec
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	431	tracePush
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	445	TraceRec
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	446	tracePush
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	452	copyStats
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	453	copyStats
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	456	TraceRec, nowUs
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	458	tracePush
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	461	gTraceHead
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	467	kFramesTraceCap
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	471	kFramesTraceCap, TraceRec
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	474	gTrace, TraceRec
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	475	TraceRec
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	478	syncedBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	479	syncedBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	505	nowUs, now
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	520	iconMetalTrace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	521	gpuTraceOn
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	524	NativeGpuTraceRecord
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	525	GpuTraceProblem
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	527	NativeGpuTraceMethod
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	553	gpuTraceOn
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	556	NativeGpuTraceRecord, GpuTraceProblem
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	557	NativeGpuTraceMethod
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	564	native_bridge_metal_note
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	572	os_log
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	574	fprintf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	589	gFormatCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	617	IOSurfaceGetPlaneCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	632	native_prime_libraries_total
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	642	IOSurfaceGetPlaneCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	650	gFormatCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	651	gFormatCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	685	warningBytes, metallibBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	722	metallibBytes, warningBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	725	warningBytes, metallibBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	727	warningBytes, initWithBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	728	dataWithBytes, warningBytes, metallibBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	750	appendBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	753	mutableBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	781	_dyld_image_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	839	nowUs, compileBegan
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	848	initWithBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	849	dataWithBytes
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	862	gDumpTessellation
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	863	dumpText
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	865	gDumpTessellation
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	866	dumpText
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	869	optionBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	870	optionBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	871	optionBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	872	optionBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	972	gLateUseCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	982	gLateUseCount
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	984	backtrace
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	993	diagOn
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	996	os_log
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1053	withBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1057	rowBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1127	CFGetRetainCount
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1151	diagOn
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1154	os_log
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1211	valueWithBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1313	pvrtcLevelBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1332	mipmapLevelCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1363	IOSurfaceDecrementUseCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1367	IOSurfaceIncrementUseCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1373	mipmapLevelCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1386	_rowBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1396	rowBytes, _rowBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1414	withBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1424	withBytes, pvrtcLevelBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1430	withBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1440	withBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1441	withBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1443	getBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1448	getBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1449	getBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1479	nowUs, began
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1481	gSurfaceFlushBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1490	rowBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1497	IOSurfaceGetPlaneCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1520	rowBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1526	gUnalignedCount, gUnalignedBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1533	gUnalignedCount, gUnalignedBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1555	rowBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1590	nmb_function_constant_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1608	mutableBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1616	patchControlPointCount, nmb_function_patch_control_point_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1634	constantBytes
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1678	snapshot
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1679	snapshot
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1687	constantBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1697	nowUs, functionBegan
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1704	nowUs
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1712	snapshot
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1738	nmb_library_function_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1757	nowUs, functionBegan
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1803	dataWithBytes
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1858	dumpInfo
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1896	dumpInfo
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1966	dumpSurfacesOnce
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1982	fprintf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1993	fprintf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1994	rowBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1995	rowBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	1997	rowBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2000	rowBytes
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2022	traceNumber
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2050	dumpTargets, dumpPending
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2051	dumpPasses, dumpKernels
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2052	dumpReadback
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2054	dumpLog
+用户态	Metal	崩溃与留存	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2059	freezeWallpaperOn
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2080	dumpEntries
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2083	dumpBound
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2084	dumpPipeline, dumpDepth
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2085	dumpDraws
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2086	dumpRuns
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2088	noteState
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2097	dumpRange
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2106	dumpMaybe
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2107	dumpRange
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2108	dumpReadback
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2115	dumpOnly
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2116	dumpLine
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2117	dumpOnly, dumpMaybe
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2118	dumpLog
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2119	dumpLog
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2123	dumpWords
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2134	dumpShown
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2144	dumpMatched
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2148	dumpNote
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2150	dumpTargets
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2152	dumpPending
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2243	traceThread
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2252	diagOn
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2254	diagOn
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2270	nowUs, serial
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2296	TracedEncodeCall
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2299	nowUs, began
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2300	nowUs, ran
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2305	nowUs, releasing
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2306	nowUs, released
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2311	diagOn
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2313	TracedEncodeCall
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2314	nowUs
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2316	diagOn
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2321	nowUs, began
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2346	gPassFormatCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2349	gPassFormatCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2350	gPassFormatCount
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2352	gDrawStats
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2353	kDSBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2356	hashBytes
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2357	writeDrawStats
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2365	fprintf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2369	fprintf
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2374	traceNumber
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2375	traceNumber
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2383	noteState
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2395	writeDrawStats
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2402	_dumpEntries
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2403	_dumpDraws, dumpLine, dumpPasses
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2404	_dumpRuns, _dumpDraws
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2405	dumpLine, dumpPasses
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2421	insertDebugSignpost
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2422	pushDebugGroup
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2423	popDebugGroup
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2425	dumpBind
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2426	dumpMaybe
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2427	_dumpBound
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2428	_dumpBound
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2433	dumpDraw
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2434	dumpMaybe
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2436	_dumpPipeline, dumpInfo, _dumpDepth
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2437	_dumpRuns
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2439	_dumpRuns
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2440	_dumpRuns
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2441	_dumpRuns, _dumpDraws
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2443	dumpShown, _dumpDraws, dumpMatched
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2444	dumpLine, dumpPasses, _dumpDraws
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2445	_dumpPipeline, dumpInfo, _dumpDepth
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2446	_dumpBound
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2447	_dumpBound
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2454	dumpLine
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2459	dumpLine
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2465	dumpLine, dumpWords
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2468	dumpLine
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2470	dumpWords
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2471	dumpLine
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2478	gDrawStats, noteState
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2479	dumpMaybe, dumpBind
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2484	gDrawStats, noteState
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2485	dumpMaybe
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2486	_dumpEntries
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2487	dumpTargets
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2488	dumpTargets
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2489	dumpNote, dumpTargets
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2490	dumpKernels
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2491	dumpTargets, _dumpEntries
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2494	dumpBind
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2501	dumpBind
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2502	gDrawStats, noteState
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2512	dumpMaybe, dumpBind, dataWithBytes
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2513	gDrawStats, noteState, kDSBytes, hashBytes
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2527	_dumpBound
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2528	gDrawStats, noteState
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2529	dumpBind
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2547	setBytes
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2619	dumpRange, dumpPipeline
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2621	gDrawStats, noteState
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2634	setVertexBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2635	setFragmentBytes
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2659	dumpRange, dumpDepth
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2660	gDrawStats, noteState
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2665	dumpMaybe, dumpShown, dumpDraws, dumpLine, dumpPasses
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2667	gDrawStats, noteState, hashBytes
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2686	dumpMaybe, dumpShown, dumpDraws, dumpLine, dumpPasses
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2688	gDrawStats, noteState, hashBytes
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2694	dumpMaybe, dumpShown, dumpDraws, dumpLine, dumpPasses
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2696	gDrawStats, noteState
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2702	gDrawStats, noteState
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2726	setTileBytes
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2748	gDrawStats, noteState
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2750	gDrawStats, noteState
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2753	gDrawStats, noteState
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2765	dumpPasses
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2767	vertexCount, instanceCount
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2769	gDrawStats
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2770	dumpMaybe, dumpDraw
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2774	vertexCount, instanceCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2775	vertexCount, instanceCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2777	vertexCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2778	vertexCount, instanceCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2780	indexCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2781	instanceCount
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2785	gDrawStats
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2786	dumpMaybe, dumpShown, dumpDraws
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2792	dumpDraw
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2795	dumpDraw
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2798	indexCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2799	instanceCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2800	indexCount, instanceCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2802	indexCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2803	indexCount, instanceCount
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2823	gDrawStats
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2824	dumpMaybe, dumpDraw
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2829	patchCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2830	instanceCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2838	patchCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2840	instanceCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2891	sliceCount, levelCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2894	mipmapLevelCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2905	mipmapLevelCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2928	pvrtcLevelBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2929	withBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2947	mipmapLevelCount
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2966	dumpHalf
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2968	dumpSmallFloat
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2975	dumpTexel
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2988	dumpHalf
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2989	dumpHalf
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	2990	dumpHalf
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3000	dumpSmallFloat
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3008	dumpPrint
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3016	fprintf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3020	fprintf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3023	cellCount
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3025	dumpTexel
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3036	cellCount
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3046	fprintf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3050	cellCount
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3053	fprintf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3060	fprintf
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3066	dumpImageWanted
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3075	dumpReadback
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3076	dumpTargets
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3077	dumpOnly
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3078	dumpImageWanted
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3080	fprintf
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3081	dumpPasses, dumpKernels
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3082	fprintf, dumpLog
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3086	dumpReadback
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3093	dumpTexel
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3098	dumpImageWanted
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3099	rowBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3100	rowBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3104	rowBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3105	rowBytes
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3110	fprintf
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3112	dumpPrint
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3132	traceNumber, traceThread, nowUs
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3148	rowBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3154	rowBytes
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3190	pushDebugGroup
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3191	popDebugGroup
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3210	_dumpKernels
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3211	_dumpPending
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3212	_dumpTargets
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3213	_dumpTargets, _dumpPending, dumpEntries
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3233	_dumpPasses
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3234	dumpMaybe
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3235	_dumpTargets
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3236	_dumpPending
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3239	dumpNote, _dumpPending
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3240	_dumpPasses
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3241	dumpNote, _dumpPending, _dumpPasses
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3243	dumpNote, _dumpPending
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3244	_dumpPasses
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3246	_dumpPasses
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3259	dumpLine
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3270	traceAttachment
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3272	traceAttachment
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3304	diagOn
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3305	TraceRec, traceNumber, nowUs
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3306	_dumpPasses
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3308	tracePush
+用户态	Metal	崩溃与留存	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3310	freezeWallpaperOn
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3330	defaultRasterSampleCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3378	nowUs, took
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3397	traceNumber
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3398	traceThread
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3399	traceNumber
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3401	traceNumber
+用户态	Metal	崩溃与留存	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3402	freezeWallpaperOn
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3406	traceNumber, nowUs
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3408	traceNumber
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3413	traceNumber
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3419	traceNumber
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3449	traceNumber
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3450	traceNumber
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3452	traceNumber
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3458	traceNumber
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3463	nowUs, committedUs
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3475	traceNumber
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3481	traceNumber
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3482	traceNumber
+用户态	Metal	崩溃与留存	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3484	freezeWallpaperOn
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3495	traceNumber
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3497	traceNumber
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3498	dumpSurfacesOnce
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3502	dumpReadback
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3503	traceNumber
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3506	traceNumber
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3507	dumpRange
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3509	dumpReadback
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3515	gCommitFailures
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3530	nowUs, began
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3540	TraceRec, nowUs
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3541	traceNote, tracePush
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3543	nowUs
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3549	nowUs, began
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3556	TraceRec, nowUs
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3557	traceNote, tracePush
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3574	iconMetalTrace
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3587	nowUs, took
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3600	traceStartWriter, traceNote
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3601	traceNote
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3602	TraceRec
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3605	tracePush
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3676	backtrace
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3744	nowUs, ended
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3747	rasterSampleCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3800	vertex_linked_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3801	vertex_private_linked_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3802	fragment_linked_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3803	fragment_private_linked_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3809	rasterSampleCount
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3823	gDumpTessellation
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3826	nmb_function_patch_control_point_count
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3836	dumpText
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3842	renderDumpInfo
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	3851	rasterSampleCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4007	dataWithBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4075	mipmapLevelCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4086	rowBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4087	rowBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4106	rowBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4114	rowBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4119	rowBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4123	copyFromLinearBytes, rowBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4127	rowBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4130	toLinearBytes, rowBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4133	rowBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4140	withBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4141	rowBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4147	initWithBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4152	initWithBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4205	mipmapLevelCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4210	mipmapLevelCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4270	linked_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4271	private_linked_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4324	gpuCoreCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4331	iosurfaceReadOnlyTextureAlignmentBytes
+用户态	Metal	控制接口	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4397	sysctlbyname
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4402	iconMetalTrace
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4415	mipmapLevelCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4444	initWithBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4454	newCommandQueueWithMaxCommandBufferCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4455	nmb_queue_new_with_max_command_buffer_count
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4457	iconMetalTrace
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4465	newBufferWithBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4490	mipmapLevelCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4500	IOSurfaceGetPlaneCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4520	nowUs, libraryBegan
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4540	os_log
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4545	nowUs, libraryBegan
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4644	nowUs, pipelineBegan
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4670	nowUs, pipelineBegan
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4719	nowUs, pipelineBegan
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4720	nmb_device_work_stats
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4725	diagOn
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4735	os_log
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4736	nowUs
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4743	nmb_device_work_stats
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4760	dumpRange, dumpInfo, renderDumpInfo
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4775	rasterSampleCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4786	linked_count, private_linked_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4790	nowUs, began
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4861	dumpRange, dumpInfo
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4934	marker
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4935	marker
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4938	marker
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4943	marker
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	4994	os_log
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5006	diagOn
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5018	nmb_device_work_stats
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5019	os_log
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5046	diagOn
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5058	os_log
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5088	diagOn
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5089	gpuTraceOn
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5091	nmb_gpu_diagnostic_hook
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5100	diagOn
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5102	os_log
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5110	nowUs, gJournalPath
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5151	iconMetalTrace
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5164	native_bridge_metal_shader_cache_stats, NmbShaderCacheStats
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5165	nmb_device_shader_cache_stats
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5167	native_bridge_metal_work_stats
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5168	nmb_device_work_stats
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5173	gCommitFailures
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5180	gFormatCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5250	vertexCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5283	idCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5284	infoCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5285	idCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5286	infoCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5308	nowUs, now
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5318	native_bridge_metal_telemetry
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5327	cacheStats, modeStats, sideStats
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5329	cacheStats
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5330	modeStats
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5331	sideStats
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5340	cacheStats
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5347	cacheStats
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5389	gLateUseCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5395	gLateUseCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5403	heldBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5405	heldBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5407	heldBytes
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5423	modeStats
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5424	modeStats
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5474	nmb_device_work_stats
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5490	native_prime_libraries_total
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5540	gCommitFailures
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5563	gSurfaceFlushBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5579	gUnalignedCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5580	gUnalignedCount, gUnalignedBytes
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5587	sideStats
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5588	sideStats
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeBridgeMetalFrontend.mm	5600	gPassFormatCount
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeGpuLatency.h	8	native_gpu_latency_stage
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeGpuLatency.h	14	native_gpu_latency_event
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeGpuLatency.h	23	NativeGpuLatencyWaits
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeGpuTrace.h	2	NATIVE_GPU_TRACE_H
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeGpuTrace.h	3	NATIVE_GPU_TRACE_H
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeGpuTrace.h	9	NativeGpuTraceVersion, NativeGpuTraceNote, NativeGpuTraceMethod
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeGpuTrace.h	10	NativeGpuTraceCapacity, NativeGpuTraceMetadata
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeGpuTrace.h	12	GpuTraceConfig, GpuTraceBuild
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeGpuTrace.h	13	GpuTraceSubmit, GpuTraceRetire
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeGpuTrace.h	14	GpuTraceDisplay, GpuTraceDisplaySurface, GpuTraceDisplayFence
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeGpuTrace.h	15	GpuTraceDisplayLatch, GpuTraceTurnipPass, GpuTraceTurnipGmemSide, GpuTraceTurnipAttachment
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeGpuTrace.h	16	GpuTraceThread, GpuTraceProblem
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeGpuTrace.h	18	NativeGpuTraceRecord
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeGpuTrace.h	23	NativeGpuTraceHeader
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeGpuTrace.h	28	NativeGpuTraceRecord
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeGpuTrace.h	31	NATIVE_GPU_TRACE_OPTIONAL
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeGpuTrace.h	32	NATIVE_GPU_TRACE_LINK
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeGpuTrace.h	34	NATIVE_GPU_TRACE_LINK
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeGpuTrace.h	36	native_gpu_trace_enabled, NATIVE_GPU_TRACE_LINK
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeGpuTrace.h	37	native_gpu_trace_record, NATIVE_GPU_TRACE_LINK
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeGpuTrace.h	38	native_gpu_trace_snapshot
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeGpuTrace.h	41	gpuTraceEvent
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeGpuTrace.h	42	NATIVE_GPU_TRACE_OPTIONAL
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeGpuTrace.h	43	native_gpu_trace_record
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeGpuTrace.h	46	native_gpu_trace_record
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeGpuTrace.h	49	NATIVE_GPU_TRACE_LINK
+用户态	Metal	探测与异常待判	旧版源码对照	.work/AdrenoMetal/NativeIOGPUProviderProbe.cpp	10	NativeIOGPUProviderProbe
+用户态	Metal	探测与异常待判	旧版源码对照	.work/AdrenoMetal/NativeIOGPUProviderProbe.cpp	11	NativeIOGPUProviderProbe
+用户态	Metal	探测与异常待判	旧版源码对照	.work/AdrenoMetal/NativeIOGPUProviderProbe.cpp	25	NativeIOGPUProviderProbe
+用户态	Metal	探测与异常待判	旧版源码对照	.work/AdrenoMetal/NativeIOGPUProviderProbe.cpp	40	NativeIOGPUProviderProbe
+用户态	Metal	探测与异常待判	旧版源码对照	.work/AdrenoMetal/NativeIOGPUProviderProbe.cpp	41	NativeIOGPUProviderProbe
+用户态	Metal	探测与异常待判	旧版源码对照	.work/AdrenoMetal/NativeIOGPUProviderProbe.cpp	46	NativeIOGPUProviderProbe
+用户态	Metal	探测与异常待判	旧版源码对照	.work/AdrenoMetal/NativeIOGPUProviderProbe.cpp	47	NativeIOGPUProviderProbe
+用户态	Metal	探测与异常待判	旧版源码对照	.work/AdrenoMetal/NativeIOGPUProviderProbe.cpp	48	NativeIOGPUProviderProbe
+用户态	Metal	探测与异常待判	旧版源码对照	.work/AdrenoMetal/NativeIOGPUProviderProbe.cpp	49	NativeIOGPUProviderProbe
+用户态	Metal	探测与异常待判	旧版源码对照	.work/AdrenoMetal/NativeIOGPUProviderProbe.cpp	50	NativeIOGPUProviderProbe
+用户态	Metal	探测与异常待判	旧版源码对照	.work/AdrenoMetal/NativeIOGPUProviderProbe.cpp	51	NativeIOGPUProviderProbe
+用户态	Metal	探测与异常待判	旧版源码对照	.work/AdrenoMetal/NativeIOGPUProviderProbe.cpp	52	NativeIOGPUProviderProbe
+用户态	Metal	探测与异常待判	旧版源码对照	.work/AdrenoMetal/NativeIOGPUProviderProbe.cpp	53	NativeIOGPUProviderProbe
+用户态	Metal	探测与异常待判	旧版源码对照	.work/AdrenoMetal/NativeIOGPUProviderProbe.cpp	54	NativeIOGPUProviderProbe
+用户态	Metal	探测与异常待判	旧版源码对照	.work/AdrenoMetal/NativeIOGPUProviderProbe.cpp	55	NativeIOGPUProviderProbe
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeIOGPUProviderProbe.cpp	56	getInstanceCount, NativeIOGPUProviderProbe
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeMetalBridgePhase.h	71	qcBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeMetalBridgePhase.h	76	qcBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeMetalBridgePhase.h	79	qcBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeMetalBridgePhase.h	80	qcBytes
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeMetalBridgePhase.h	92	marker
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeMetalBridgePhase.h	98	marker
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeMetalBridgePhase.h	101	Stats
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeMetalBridgePhase.h	119	marker
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeMetalBridgePhase.h	125	reportedFailures
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeMetalBridgePhase.h	128	reportedFailures
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeMetalBridgePhase.h	130	reportedFailures
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeMetalBridgePhase.h	161	checkpoints
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeMetalBridgePhase.h	165	checkpoints
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeMetalBridgePhase.h	167	checkpoints
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeOfflineAccelerator.cpp	11	getInstanceCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeOfflineGPU.cpp	17	native_gpu_broker_failures
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeOfflineGPU.cpp	20	native_gpu_broker_cpu_context_count
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeOfflineGPU.cpp	21	native_gpu_shared_tokens_live
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeOfflineGPU.cpp	75	native_gpu_broker_failures
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeOfflineGPU.cpp	90	native_gpu_broker_cpu_context_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeOfflineGPU.cpp	91	native_gpu_broker_cpu_context_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeOfflineGPU.cpp	97	native_gpu_broker_failures
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeOfflineGPU.cpp	125	__atomic_fetch_add, status
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeOfflineGPU.cpp	155	native_gpu_shared_tokens_live, __atomic_fetch_add
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeOfflineGPU.cpp	158	native_gpu_shared_tokens_live
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeOfflineGPU.cpp	233	__atomic_fetch_add, native_gpu_shared_exports
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeOfflineGPU.cpp	246	__atomic_fetch_add, native_gpu_shared_ports
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeOfflineGPU.cpp	254	__atomic_fetch_add, native_gpu_shared_refusals
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeOfflineGPU.cpp	272	__atomic_fetch_add, structureOutputSize
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeOfflineGPU.cpp	276	__atomic_fetch_add, native_gpu_shared_refusals
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	28	diagnostic
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	29	diagnostic
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	34	VkDebugUtilsMessageSeverityFlagBitsEXT, VkDebugUtilsMessageTypeFlagsEXT
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	35	VkDebugUtilsMessengerCallbackDataEXT
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	36	VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	77	memoryTypeCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	88	commandBufferCount
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	153	Marker
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	154	Marker
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	155	kBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	158	kBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	160	kBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	163	kBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	171	kBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	172	kBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	173	kBytes
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	179	Marker
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	180	Marker
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	197	bindingCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	202	setLayoutCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	204	pushConstantRangeCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	215	poolSizeCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	220	descriptorSetCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	227	descriptorCount
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	258	Marker
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	259	Marker
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	307	colorAttachmentCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	312	attachmentCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	314	subpassCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	316	dependencyCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	321	attachmentCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	332	pushConstantRangeCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	344	viewportCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	346	scissorCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	354	rasterizationSamples
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	358	attachmentCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	361	stageCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	381	clearValueCount
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	422	Marker
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	423	Marker
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	451	VK_EXT_DEBUG_UTILS_EXTENSION_NAME
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	452	VkDebugUtilsMessengerCreateInfoEXT, VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	453	VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	454	VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT, VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	462	enabledExtensionCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	498	queueCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	501	queueCreateInfoCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	520	commandBufferCount
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	612	Marker
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	613	Marker
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	617	Marker
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	625	checkpoints
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	629	checkpoints
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/NativeTurnipSmoke.h	654	diagnostic
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	38	receiveBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	52	receiveBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	55	receiveBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	56	receiveBytes, mutableBytes
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	96	labelTraceID
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	157	_traceID
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	161	labelTraceID
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	177	dataWithBytes
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	182	_traceID
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	191	dataWithBytes
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	193	_traceID
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	196	labelTraceID, _traceID
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	265	snapshot
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	266	snapshot
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	270	dataWithBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	277	OMFunctionConstantBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	283	appendBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	300	getBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	334	getBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	342	mipmapLevelCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	352	getBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	376	mutableBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	394	mutableBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	476	vertexCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	499	setVertexBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	500	newBufferWithBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	503	setFragmentBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	504	newBufferWithBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	507	indexCount, instanceCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	512	indexCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	513	indexCount, instanceCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	515	indexCount, instanceCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	516	indexCount, instanceCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	818	dataWithBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	836	newBufferWithBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	838	mutableBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	875	mipmapLevelCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	892	IOSurfaceGetPlaneCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/OfflineMetalFrontend.mm	922	rasterSampleCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/OfflineMetalFunctionWire.h	12	OMFunctionConstantBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/OfflineMetalVertexWire.h	12	OMVertexFormatBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/OfflineMetalVertexWire.h	27	OMVertexFormatBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/PrimeShaders.h	41	native_prime_libraries_total
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/PrimeShaders.h	87	fprintf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/PrimeShaders.h	90	fprintf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/PrimeShaders.h	187	_dyld_image_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/PrimeShaders.h	210	_dyld_image_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/PrimeShaders.h	389	native_prime_libraries_total
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/FrontendChecks.h	33	printf
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/FrontendChecks.h	36	marker
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/FrontendChecks.h	37	marker
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/FrontendChecks.h	38	marker
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/FrontendChecks.h	90	setVertexBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/FrontendChecks.h	93	setVertexBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/FrontendChecks.h	95	vertexCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/FrontendChecks.h	122	newBufferWithBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/FrontendChecks.h	130	setBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/FrontendChecks.h	188	setVertexBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/FrontendChecks.h	190	setVertexBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/FrontendChecks.h	192	vertexCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/FrontendChecks.h	214	withBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/FrontendChecks.h	227	getBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/FrontendChecks.h	265	vertexCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/FrontendChecks.h	288	newBufferWithBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/FrontendChecks.h	446	setVertexBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/FrontendChecks.h	447	setVertexBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/FrontendChecks.h	448	vertexCount
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalBridge.h	11	marker
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalBridge.rs	63	marker
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalBridge.rs	66	marker
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalBridge.rs	69	marker
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalBridge.rs	70	marker
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalBridge.rs	75	marker
+用户态	Metal	探测与异常待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalBridge.rs	362	panic
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.h	43	nmb_device_work_stats
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.h	112	NmbShaderCacheStats
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.h	113	read_failures, write_failures
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.h	116	nmb_device_shader_cache_stats, NmbShaderCacheStats
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.h	199	nmb_function_constant_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.h	214	nmb_library_function_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.h	230	nmb_function_patch_control_point_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.h	256	vertex_linked_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.h	257	vertex_private_linked_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.h	258	fragment_linked_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.h	259	fragment_private_linked_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.h	264	archive_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.h	270	linked_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.h	271	private_linked_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.h	302	nmb_queue_new_with_max_command_buffer_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.h	382	linked_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.h	384	private_linked_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.h	415	patch_count
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.h	432	nmb_command_buffer_diagnostic_id
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.h	433	nmb_gpu_diagnostic_hook
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	22	DebugMessage
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	23	PrivateCount
+用户态	Metal	探测与异常待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	58	panic
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	107	Debug
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	112	Debug
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	269	InPlaceWrites
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	308	marker
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	309	marker
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	339	DebugMessage
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	354	DebugMessage
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	392	nmb_device_work_stats
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	405	shader_cache_statistics
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	423	shader_cache_statistics
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	434	read_failures
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	440	write_failures
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	483	warm_statistics
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	485	render_log_waits, render_log_ends_by_thread
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	521	pooled_memory_bytes_live, empty_memory_bytes_live
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	522	dedicated_memory_bytes_live, imported_memory_bytes_live
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	523	memory_blocks_live, dedicated_memory_blocks_live
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	577	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	584	stage_trace
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	779	NmbShaderCacheStats
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	783	read_failures
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	785	write_failures
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	797	nmb_device_shader_cache_stats, NmbShaderCacheStats
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	800	shader_cache_statistics
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	801	NmbShaderCacheStats
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	803	read_failures, write_failures
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	879	PrivateCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	957	PrivateCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	983	PrivateCount, DeviceLinearTextureAlignmentBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	1003	supports_texture_sample_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	1004	supports_vertex_amplification_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	1005	supports_rasterization_rate_map_with_layer_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	1179	user_wired_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	1462	mipmap_level_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	1463	sample_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	1636	mipmap_level_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	1637	sample_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	1734	nmb_library_function_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	1904	nmb_function_patch_control_point_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	1905	patch_control_point_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	1943	linked_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	1945	private_linked_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	1964	linked_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	1965	private_linked_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	2050	vertex_linked_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	2052	vertex_private_linked_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	2054	fragment_linked_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	2056	fragment_private_linked_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	2086	archive_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	2095	archive_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	2096	archive_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	2099	archive_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	2124	private_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	2127	private_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	2131	vertex_linked_count, vertex_private_linked_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	2135	fragment_linked_count, fragment_private_linked_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	2155	raster_sample_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	2204	linked_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	2206	private_linked_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	2212	linked_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	2213	private_linked_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	2219	raster_sample_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	3027	default_raster_sample_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	3372	patch_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	3381	patch_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	3383	patch_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	3513	nmb_function_constant_count
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	3576	pooled_memory_bytes_live, empty_memory_bytes_live
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	3577	dedicated_memory_bytes_live, imported_memory_bytes_live
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	3596	nmb_queue_new_with_max_command_buffer_count
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	3598	new_command_queue_with_max_command_buffer_count
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	3604	nmb_command_buffer_diagnostic_id
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	3605	diagnostic_id
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	3608	nmb_gpu_diagnostic_hook
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/NativeMetalObjects.rs	3609	stage_trace, set_diagnostic_hook
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/RustPacBoundary.c	50	nmb_pac_Unwind_Backtrace, trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/RustPacBoundary.c	52	_Unwind_Backtrace, _Unwind_Trace_Fn, trace
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/RustPacBoundary.c	58	PFN_vkCreateDebugUtilsMessengerEXT
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/RustPacBoundary.c	64	VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/RustPacBoundary.c	65	VkDebugUtilsMessengerCreateInfoEXT
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/RustPacBoundary.c	67	PFN_vkDebugUtilsMessengerCallbackEXT
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/RustPacBoundary.c	75	VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/RustPacBoundary.c	76	VkDebugUtilsMessengerCreateInfoEXT, PFN_vkDebugUtilsMessengerCallbackEXT
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/RustPacBoundary.c	86	VkDebugUtilsMessengerCreateInfoEXT
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/RustPacBoundary.c	87	VkDebugUtilsMessengerEXT
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/RustPacBoundary.c	90	VkDebugUtilsMessengerCreateInfoEXT
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/RustPacBoundary.c	91	PFN_vkDebugUtilsMessengerCallbackEXT
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/RustPacBoundary.c	102	PFN_vkCreateDebugUtilsMessengerEXT
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/archive_host.mm	27	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/archive_host.mm	33	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/archive_host.mm	38	printf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/archive_host.mm	54	getBytes
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/archive_host.mm	56	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/bridge_smoke.cpp	8	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/bridge_smoke.cpp	19	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/cache_export_host.cpp	12	fprintf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/cache_export_host.cpp	32	streamBytes
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/cache_export_host.cpp	68	printf
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/carenderer_host.mm	19	native_bridge_metal_telemetry
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/carenderer_host.mm	23	fprintf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/carenderer_host.mm	70	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/carenderer_host.mm	78	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/carenderer_host.mm	95	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/carenderer_host.mm	122	printf
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/carenderer_host.mm	125	native_bridge_metal_telemetry
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/carenderer_host.mm	127	printf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/carenderer_host.mm	141	getBytes
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/carenderer_host.mm	155	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/carenderer_host.mm	160	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/carenderer_host.mm	162	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/compute_archive_host.mm	10	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/compute_archive_host.mm	43	printf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/compute_archive_host.mm	72	newBufferWithBytes
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/compute_archive_host.mm	88	printf
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/coreimage_host.mm	13	native_bridge_metal_telemetry
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/coreimage_host.mm	15	fprintf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/coreimage_host.mm	21	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/coreimage_host.mm	28	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/coreimage_host.mm	30	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/coreimage_host.mm	34	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/coreimage_host.mm	35	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/coreimage_host.mm	37	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/coreimage_host.mm	41	printf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/coreimage_host.mm	63	getBytes
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/coreimage_host.mm	66	native_bridge_metal_telemetry
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/coreimage_host.mm	67	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/coreimage_host.mm	70	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/driver_cache_host.cpp	9	fprintf
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/driver_cache_host.cpp	17	NmbShaderCacheStats, nmb_device_shader_cache_stats
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/driver_cache_host.cpp	39	nmb_device_shader_cache_stats
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/driver_cache_host.cpp	40	printf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/driver_cache_host.cpp	44	read_failures
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/driver_cache_host.cpp	45	write_failures
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/driver_cache_host.cpp	54	read_failures, write_failures
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/driver_cache_host.cpp	58	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/frontend_host.mm	17	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/frontend_host.mm	23	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/frontend_host.mm	26	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/frontend_host.mm	27	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/frontend_host.mm	28	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/frontend_host.mm	29	printf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/graphics_cache_loader.cpp	45	enabledExtensionCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/graphics_cache_loader.cpp	49	enabledExtensionCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/import_count_loader.cpp	57	nmb_test_vk_host_import_count
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/interface_regressions_host.mm	20	fprintf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/interface_regressions_host.mm	21	fprintf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/interface_regressions_host.mm	24	fprintf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/interface_regressions_host.mm	99	newBufferWithBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/interface_regressions_host.mm	100	newBufferWithBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/interface_regressions_host.mm	104	rasterSampleCount
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/interface_regressions_host.mm	106	fprintf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/interface_regressions_host.mm	118	withBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/interface_regressions_host.mm	123	vertexCount
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/interface_regressions_host.mm	135	fprintf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/interface_regressions_host.mm	144	vertexCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/interface_regressions_host.mm	154	getBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/interface_regressions_host.mm	163	withBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/interface_regressions_host.mm	166	sliceCount, levelCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/interface_regressions_host.mm	170	getBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/interface_regressions_host.mm	174	newCommandQueueWithMaxCommandBufferCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/interface_regressions_host.mm	188	newCommandQueueWithMaxCommandBufferCount
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/interface_regressions_host.mm	199	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/nil_args_host.mm	15	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/nil_args_host.mm	35	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/nil_args_host.mm	37	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/nil_args_host.mm	41	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/no_copy_import_host.mm	97	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/no_copy_import_host.mm	126	printf
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/patches/0004-fold-constant-global-field-loads.patch	64	DiagName
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/patches/0032-shader-cache-touch-refused-once.patch	37	counters
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	104	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	106	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	133	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	135	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	144	stage_trace
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	165	diagnostic_id
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	175	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	179	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	192	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	200	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	202	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	222	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	230	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	238	trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	239	stage_trace, trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	247	stage_trace, trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	255	trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	263	stage_trace, trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	271	stage_trace, trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	279	stage_trace, trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	293	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	302	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	322	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	377	stage_trace, diagnostic_link
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	386	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	394	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	402	stage_trace
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	449	Debug
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	460	stage_trace, diagnostics
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	466	backtrace
+用户态	Metal	探测与异常待判	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	616	panic
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	712	Debug
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	956	InPlaceWrites
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	970	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1060	TRACE_MIN_BYTES
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1062	trace_memory
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1063	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1065	TRACE_MIN_BYTES, stage_trace, diagnostics
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1070	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1071	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1080	stage_trace
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1082	MemoryBytes
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1085	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1093	trace_handle
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1094	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1098	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1099	stage_trace
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1179	Debug
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1383	trace_memory
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1384	trace_handle
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1388	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1393	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1403	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1449	trace, trace_memory
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1455	trace_handle, trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1456	trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1457	stage_trace, trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1466	trace_handle, trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1467	trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1468	stage_trace, trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1480	trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1481	stage_trace, trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1610	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1620	traced_reasons
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1629	traced_reasons
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1630	traced_reasons
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1631	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1633	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1644	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1646	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1664	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1666	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1672	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1680	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1688	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1693	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1701	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1703	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1713	traced_reasons
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1726	stage_trace
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	1728	stage_trace
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	2002	counters
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	2026	counters
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	2104	Debug
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	2118	Debug
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	2380	Debug
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	2426	MemoryBytes
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	2507	diagnostics
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	2528	diagnostics
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	2531	DIAGNOSTIC_HOOK
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	2544	Debug
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	2591	DiagnosticHook
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	2592	DIAGNOSTIC_HOOK, DiagnosticHook
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	2594	set_diagnostic_hook, DiagnosticHook
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	2595	DIAGNOSTIC_HOOK
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	2598	diagnostic_link
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	2599	DIAGNOSTIC_HOOK
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	2646	InPlaceWrites
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	2824	Debug
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	3094	pooled_memory_bytes_live
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	3098	empty_memory_bytes_live
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	3100	dedicated_memory_bytes_live
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	3102	imported_memory_bytes_live
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	3110	pooled_memory_bytes_live
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	3112	empty_memory_bytes_live
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	3113	dedicated_memory_bytes_live
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	3114	imported_memory_bytes_live
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	3251	InPlaceWrites
+用户态	Metal	探测与异常待判	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	3871	assert
+用户态	Metal	探测与异常待判	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	3872	assert
+用户态	Metal	探测与异常待判	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	3876	assert
+用户态	Metal	探测与异常待判	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	3893	assert
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	3907	InPlaceWrites
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	3944	statistics
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/patches/0040-unixnu-runtime-on-development-555b13d5.patch	3970	InPlaceWrites
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/pipeline_timing_host.mm	19	native_bridge_metal_telemetry
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/pipeline_timing_host.mm	22	fprintf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/pipeline_timing_host.mm	25	fprintf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/pipeline_timing_host.mm	31	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/pipeline_timing_host.mm	32	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/pipeline_timing_host.mm	37	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/pipeline_timing_host.mm	43	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/pipeline_timing_host.mm	45	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/pipeline_timing_host.mm	65	printf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/pipeline_timing_host.mm	96	vertexCount
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/pipeline_timing_host.mm	103	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/pipeline_timing_host.mm	115	printf
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/pipeline_timing_host.mm	123	native_bridge_metal_telemetry
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/pipeline_timing_host.mm	125	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/pipeline_timing_host.mm	126	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/plugin_sequence_host.mm	10	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/plugin_sequence_host.mm	12	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/plugin_sequence_host.mm	16	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/plugin_sequence_host.mm	18	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/plugin_sequence_host.mm	28	printf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/present_host.mm	22	srcBytes, dstBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/present_host.mm	23	srcBytes, dstBytes
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/present_host.mm	24	printf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/present_host.mm	25	srcBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/present_host.mm	26	dstBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/present_host.mm	27	dstBytes
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/present_host.mm	28	printf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/present_host.mm	29	srcBytes
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/present_host.mm	30	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/present_host.mm	36	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/present_host.mm	39	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/present_host.mm	41	printf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/present_host.mm	42	srcBytes, dstBytes
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/present_host.mm	50	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/present_host.mm	57	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/priming_cache_host.cpp	12	fprintf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/priming_cache_host.cpp	37	printf
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/priming_cache_ios.cpp	13	marker
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/priming_cache_ios.cpp	14	marker
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/bridge/priming_cache_ios.cpp	25	snapshot
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/bridge/priming_cache_ios.cpp	58	snapshot
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/bridge/priming_cache_ios.cpp	59	snapshot
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/purge_host.mm	28	printf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/purge_host.mm	33	discardedBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/purge_host.mm	37	outBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/purge_host.mm	38	pinnedBytes
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/purge_host.mm	55	printf
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/purge_host.mm	115	native_bridge_metal_telemetry
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/purge_host.mm	133	outBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/purge_host.mm	137	outBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/purge_host.mm	143	outBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/purge_host.mm	269	outBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/purge_host.mm	272	outBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/purge_host.mm	311	pinnedBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/purge_host.mm	331	newBufferWithBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/purge_host.mm	403	withBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/purge_host.mm	404	getBytes
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/purge_host.mm	424	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/purge_host.mm	444	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/purge_host.mm	581	printf
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/purge_host.mm	608	native_bridge_metal_telemetry
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/purge_host.mm	613	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/purge_host.mm	617	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/purge_host.mm	621	printf
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_blur_host.mm	47	NmbShaderCacheStats
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_blur_host.mm	48	native_bridge_metal_shader_cache_stats, native_bridge_metal_work_stats
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_blur_host.mm	49	printf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_blur_host.mm	53	read_failures, write_failures
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_blur_host.mm	64	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_blur_host.mm	74	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_blur_host.mm	77	printf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_blur_host.mm	100	setVertexBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_blur_host.mm	102	setVertexBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_blur_host.mm	111	setFragmentBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_blur_host.mm	113	setFragmentBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_blur_host.mm	115	vertexCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_blur_host.mm	131	withBytes
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_blur_host.mm	134	NmbShaderCacheStats
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_blur_host.mm	135	native_bridge_metal_shader_cache_stats, native_bridge_metal_work_stats
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_blur_host.mm	139	printf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_blur_host.mm	140	getBytes
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_blur_host.mm	142	printf
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_blur_host.mm	145	native_bridge_metal_shader_cache_stats, native_bridge_metal_work_stats
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_blur_host.mm	146	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_blur_host.mm	153	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_blur_host.mm	179	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_blur_host.mm	182	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_blur_host.mm	186	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_blur_host.mm	191	printf
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_blur_host.mm	199	native_bridge_metal_work_stats
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_cache.mm	20	fprintf
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_cache.mm	49	counters
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_cache.mm	50	counters
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_cache.mm	54	counters
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_cache.mm	62	nmb_library_function_count
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_cache.mm	66	marker
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_cache.mm	67	marker
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_cache.mm	81	counters
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_cache.mm	83	counters
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_cache.mm	90	counters
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_cache.mm	91	fprintf
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_cache.mm	99	NmbShaderCacheStats, nmb_device_shader_cache_stats
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_cache.mm	100	read_failures, write_failures
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_cache.mm	103	printf
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_cache_ios.cpp	27	snapshot
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_cache_ios.cpp	40	snapshot
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_cache_ios.cpp	114	archiveBytes
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_cache_ios.cpp	116	snapshot, archiveBytes
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_cache_ios.cpp	117	snapshot
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_cache_ios.cpp	118	snapshot
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_cache_ios.cpp	119	archiveBytes
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_cache_provisioned_ios.cpp	16	snapshot
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_cache_provisioned_ios.cpp	30	snapshot
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/bridge/quartzcore_cache_provisioned_ios.cpp	31	snapshot
+用户态	Metal	探测与异常待判	旧版源码对照	.work/AdrenoMetal/bridge/queue_priority_host.cpp	9	assert
+用户态	Metal	探测与异常待判	旧版源码对照	.work/AdrenoMetal/bridge/queue_priority_host.cpp	11	assert
+用户态	Metal	探测与异常待判	旧版源码对照	.work/AdrenoMetal/bridge/queue_priority_host.cpp	13	assert
+用户态	Metal	探测与异常待判	旧版源码对照	.work/AdrenoMetal/bridge/queue_priority_host.cpp	14	assert
+用户态	Metal	探测与异常待判	旧版源码对照	.work/AdrenoMetal/bridge/queue_priority_host.cpp	15	assert
+用户态	Metal	探测与异常待判	旧版源码对照	.work/AdrenoMetal/bridge/queue_priority_host.cpp	16	assert
+用户态	Metal	探测与异常待判	旧版源码对照	.work/AdrenoMetal/bridge/queue_priority_host.cpp	17	assert
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/register_host.mm	16	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/register_host.mm	18	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/register_host.mm	19	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/register_host.mm	23	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/register_host.mm	24	printf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/resource_lifetime_host.mm	23	airBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/resource_lifetime_host.mm	24	airBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/resource_lifetime_host.mm	25	airBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/resource_lifetime_host.mm	55	setBytes
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/resource_lifetime_host.mm	121	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/resource_lifetime_host.mm	124	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/resource_wait_host.mm	73	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/resource_wait_host.mm	96	printf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/resource_wait_host.mm	109	getBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/scanout_host.mm	15	native_prime_libraries_total
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/scanout_host.mm	26	printf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/scanout_host.mm	29	outBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/scanout_host.mm	30	inBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/scanout_host.mm	31	outBytes, inBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/scanout_host.mm	33	outBytes
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/scanout_host.mm	34	printf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/scanout_host.mm	38	inBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/scanout_host.mm	44	outBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/scanout_host.mm	45	inBytes
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/scanout_host.mm	46	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/scanout_host.mm	55	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/scanout_host.mm	58	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/scanout_host.mm	60	printf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/scanout_host.mm	63	inBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/scanout_host.mm	64	outBytes
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/scanout_host.mm	65	printf, inBytes
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/scanout_host.mm	69	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/scanout_host.mm	70	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/scanout_host.mm	72	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/scanout_host.mm	73	printf, inBytes
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/scanout_host.mm	75	printf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/scheduled_host.mm	31	scheduledCount, completedCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/scheduled_host.mm	32	scheduledCount, completedCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/scheduled_host.mm	61	completedCount, scheduledCount
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/scheduled_host.mm	63	printf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/scheduled_host.mm	64	scheduledCount, completedCount
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/selector_coverage_host.mm	20	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/selector_coverage_host.mm	59	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/selector_coverage_host.mm	67	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/selector_coverage_host.mm	70	printf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/surface_flush_host.mm	26	frameBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/surface_flush_host.mm	51	frameBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/surface_flush_host.mm	52	newBufferWithBytes, frameBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/surface_flush_host.mm	53	frameBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/surface_flush_host.mm	57	frameBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/surface_flush_host.mm	62	frameBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/surface_flush_host.mm	63	frameBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/surface_flush_host.mm	65	beforeCalls, beforeBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/surface_flush_host.mm	67	expectedBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/surface_flush_host.mm	68	expectedBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/surface_flush_host.mm	70	frameBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/surface_flush_host.mm	71	frameBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/surface_flush_host.mm	75	actualCalls, beforeCalls, actualBytes, beforeBytes
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/surface_flush_host.mm	76	printf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/surface_flush_host.mm	77	actualCalls, actualBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/surface_flush_host.mm	78	expectedBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/surface_flush_host.mm	79	actualCalls, actualBytes, expectedBytes
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/surface_flush_host.mm	93	telemetry
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/surface_flush_host.mm	94	native_bridge_metal_telemetry, telemetry
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/surface_flush_host.mm	95	telemetry
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/surface_import_host.mm	84	newBufferWithBytes
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/surface_import_host.mm	98	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/surface_import_host.mm	111	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/surface_import_host.mm	130	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/surface_import_host.mm	164	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/system_cache_host.mm	28	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/system_cache_host.mm	31	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/system_cache_host.mm	45	printf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/system_cache_host.mm	54	getBytes
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/system_cache_host.mm	58	NmbShaderCacheStats
+用户态	Metal	统计与观测	旧版源码对照	.work/AdrenoMetal/bridge/system_cache_host.mm	59	native_bridge_metal_shader_cache_stats
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/system_cache_host.mm	63	native_bridge_metal_telemetry
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/system_cache_host.mm	66	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/system_cache_host.mm	70	printf
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/telemetry_host.mm	38	native_bridge_metal_telemetry
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/telemetry_host.mm	56	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/telemetry_host.mm	61	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/telemetry_host.mm	69	printf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/telemetry_host.mm	77	getBytes
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/uber_diff_host.mm	20	native_bridge_metal_telemetry
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/uber_diff_host.mm	23	fprintf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/uber_diff_host.mm	47	fprintf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/uber_diff_host.mm	52	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/uber_diff_host.mm	55	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/uber_diff_host.mm	57	printf
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/bridge/uber_diff_host.mm	58	dump
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/uber_diff_host.mm	79	newBufferWithBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/uber_diff_host.mm	81	newBufferWithBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/uber_diff_host.mm	97	newBufferWithBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/uber_diff_host.mm	106	withBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/uber_diff_host.mm	114	pipeTotal, drawTotal
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/uber_diff_host.mm	125	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/uber_diff_host.mm	133	printf
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/uber_diff_host.mm	153	vertexCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/uber_diff_host.mm	159	getBytes
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/bridge/uber_diff_host.mm	160	dump
+用户态	Metal	转储与采样	旧版源码对照	.work/AdrenoMetal/bridge/uber_diff_host.mm	162	dump
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/uber_diff_host.mm	165	pipeTotal
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/uber_diff_host.mm	166	drawTotal
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/uber_diff_host.mm	167	printf
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/uber_diff_host.mm	172	native_bridge_metal_telemetry
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/uber_diff_host.mm	174	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/uber_diff_host.mm	175	printf, pipeTotal, drawTotal
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/wallpaper_freeze_host.mm	16	fprintf
+用户态	Metal	崩溃与留存	旧版源码对照	.work/AdrenoMetal/bridge/wallpaper_freeze_host.mm	27	freeze
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/wallpaper_freeze_host.mm	31	newCommandQueueWithMaxCommandBufferCount
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/wallpaper_freeze_host.mm	42	newBufferWithBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/wallpaper_freeze_host.mm	43	newBufferWithBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/wallpaper_freeze_host.mm	44	newBufferWithBytes
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/wallpaper_freeze_host.mm	51	vertexCount
+用户态	Metal	崩溃与留存	旧版源码对照	.work/AdrenoMetal/bridge/wallpaper_freeze_host.mm	72	freeze
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/wallpaper_freeze_host.mm	90	printf
+用户态	Metal	轨迹与检查点	旧版源码对照	.work/AdrenoMetal/bridge/ycbcr_planes_host.mm	61	native_bridge_metal_telemetry
+用户态	Metal	计数与计时待判	旧版源码对照	.work/AdrenoMetal/bridge/ycbcr_planes_host.mm	78	vertexCount
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/ycbcr_planes_host.mm	89	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/ycbcr_planes_host.mm	123	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/ycbcr_planes_host.mm	129	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/ycbcr_planes_host.mm	131	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/ycbcr_planes_host.mm	138	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/ycbcr_planes_host.mm	147	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/ycbcr_planes_host.mm	155	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/ycbcr_planes_host.mm	202	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/ycbcr_planes_host.mm	203	printf
+用户态	Metal	输出	旧版源码对照	.work/AdrenoMetal/bridge/ycbcr_planes_host.mm	204	printf

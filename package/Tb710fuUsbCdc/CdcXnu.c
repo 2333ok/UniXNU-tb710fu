@@ -2110,25 +2110,22 @@ static void cdc_worker(void *argument, wait_result_t wait_result)
 void tb710fu_cdc_start(void)
 {
     int enabled = 0;
-    if (!PE_parse_boot_argn("tb710fu-cdc", &enabled, sizeof(enabled)) || !enabled) return;
-    if (enabled != 1) {
-        cdc_log("TB710FU CDC: tb710fu-cdc must be 0 or 1\n");
-        return;
-    }
+    (void)PE_parse_boot_argn("tb710fu-cdc", &enabled, sizeof(enabled));
     if (__atomic_exchange_n(&gAttempted, 1u, __ATOMIC_ACQ_REL)) return;
-    /* pl95: arm the post-root settle deadline from the actual CDC start,
-     * before the worker exists, so even an instant host drain (or the
-     * platform-failed path) cannot start GopDisplay before root mount and
-     * launchd's dyld shared-cache pager window (see gDisplaySafeStart).
-     * pl134: the 10 s default was measured too short on this board. Six boots
-     * with tb710fu-gop-settle=10000 stalled inside launchd (procs=1, transfers
-     * =0, no "dyld cache mapped system-wide"), while the same images with
-     * =60000 reached WindowServer in 50 s, 91 s and 127 s. The pager window is
-     * simply longer than ten seconds here, so the default moves to 60 s;
-     * tb710fu-gop-settle=<ms> still overrides it either way. */
     uint32_t settle_ms = 60000u;
     PE_parse_boot_argn("tb710fu-gop-settle", &settle_ms, sizeof(settle_ms));
     clock_interval_to_deadline(settle_ms, NSEC_PER_MSEC, &gDisplaySafeStart);
+    if (!enabled) {
+        __atomic_store_n(&gSmmuSettled, 1u, __ATOMIC_RELEASE);
+        (void)cdc_queue_display_thread("no-cdc");
+        return;
+    }
+    if (enabled != 1) {
+        cdc_log("TB710FU CDC: tb710fu-cdc must be 0 or 1\n");
+        __atomic_store_n(&gSmmuSettled, 1u, __ATOMIC_RELEASE);
+        (void)cdc_queue_display_thread("no-cdc");
+        return;
+    }
     thread_t worker = THREAD_NULL;
     // Match the bootstrap thread's priority so USB can receive an early
     // scheduling quantum without a wait or hardware access in the BSD hook.
@@ -2138,6 +2135,7 @@ void tb710fu_cdc_start(void)
         cdc_checkpoint("cdcnothr");
         cdc_log("TB710FU CDC: worker creation failed kr=%d\n", kr);
         __atomic_store_n(&gSmmuSettled, 1u, __ATOMIC_RELEASE);
+        (void)cdc_queue_display_thread("cdc-fail");
         return;
     }
     thread_deallocate(worker);
@@ -2146,21 +2144,9 @@ void tb710fu_cdc_start(void)
            (unsigned)ml_get_interrupts_enabled());
 }
 
-// Answered to the services hook in Macos27Services.cpp: 1 when this boot has a
-// CDC worker, so the display is started by that worker's own thread once its
-// platform is live (and COM5 already enumerates) instead of on a boot thread
-// ~1.5 s earlier. 0 keeps the old unconditional start there, which is what a
-// boot with tb710fu-cdc=0 still needs.
-//
-// Answer from the boot argument, not from gAttempted: on some boots the
-// services hook runs before bsd_init reaches this file's hook, and a
-// "no worker yet" answer there made the display run un-threaded on a boot
-// thread - the one ordering this port must never allow again.
 int tb710fu_cdc_owns_display(void)
 {
-    int enabled = 0;
-    if (!PE_parse_boot_argn("tb710fu-cdc", &enabled, sizeof(enabled)) || !enabled) return 0;
-    return enabled == 1 ? 1 : 0;
+    return 1;
 }
 
 int tb710fu_cdc_hw_ready(void)
@@ -2347,13 +2333,3 @@ void tb710fu_cdc_panic_loop(void)
     }
 }
 
-
-int tb710fu_reboot_bootloader(int do_reset)
-{
-    const int ok = cdc_set_reboot_mode_sdam(0x02u, "bootloader");
-    if (do_reset && ok) {
-        cdc_delay(NULL, 50000u);
-        cdc_psci_system_reset();
-    }
-    return ok ? 0 : 5 /* EIO */;
-}

@@ -608,6 +608,10 @@ void governorThread(void *, wait_result_t) {
                     while (want + 1 < l.count && l.khz[want] * 3 < l.khz[l.count - 1]) ++want;
                 }
             }
+            // Limit background work on the two efficiency cores while both KTZs are off.
+            if (screenOff && d == 0) {
+                while (want > 0 && l.khz[want] > 1459200u) --want;
+            }
             if (thermalCapKHz) {
                 while (want > 0 && l.khz[want] > thermalCapKHz[d]) --want;
             }

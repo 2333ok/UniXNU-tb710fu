@@ -1,0 +1,18 @@
+version = 1
+[boot]
+timeout = -1
+default = "tools"
+[kits]
+autoload = false
+[[entry]]
+id = "xnu"
+title = "TB520FU XNU EARLY-01 (RAM)"
+type = "xnu"
+path = "Payloads/kernel.macho"
+confirm = "Start XNU early test in RAM?"
+args = "-v serial=3 debug=0x14e kt_fixed_zones=120 -no_slto_panic use_contiguous_hint=0 timebase-hz=24000000 timebase-user=1 kc-segment-release=0 native-source-storage=0 native-ufs-root=0 native-ufs-probe=0 data-persist=0 log=0 tb710fu-otg=0 tb710fu-cdc=0 tb710fu-cpufreq=0 tb710fu-iris33=0 tb710fu-cam=0 tb710fu-backlight=0 tb710fu-touch=0 tb710fu-keys=0 tb710fu-gop=0 platform-sleep=0 gpu-power=0 gpu-metal=0 adsp=0 audio=0 battery=0 wifi=0 bt=0"
+[[entry]]
+id = "tools"
+type = "action"
+title = "Tools"
+action = "tools"

@@ -27,3 +27,6 @@
 0037-lapis-iig-handler.patch
 0042-lapis-root-policies.patch
 0052-lapis-kqueue-discover-only.patch
+0053-lapis-outside-best-cluster.patch
+0054-lapis-freeze.patch
+0055-lapis-block-abi.patch

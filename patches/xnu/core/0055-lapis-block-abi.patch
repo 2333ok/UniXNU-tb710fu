@@ -1,0 +1,11 @@
+--- a/makedefs/MakeInc.def
++++ b/makedefs/MakeInc.def
+@@ -466,7 +466,7 @@
+ # __static_testable makes some static function not static and generate these warnings
+ CFLAGS_KERNEL   = -Wno-missing-prototypes
+ else
+-CFLAGS_KERNEL   = -mkernel
++CFLAGS_KERNEL   = -mkernel -Xclang -fptrauth-block-descriptor-pointers
+ endif
+ 
+ CFLAGS_ARM64	= -Darm64 -DARM64 -D__ARM64__ -DLP64 -DPAGE_SIZE_FIXED -DVM_KERNEL_LINK_ADDRESS=$(ARM64_LINK_ADDR) \

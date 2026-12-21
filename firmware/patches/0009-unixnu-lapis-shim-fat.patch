@@ -1,0 +1,82 @@
+--- a/package/UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.c
++++ b/package/UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.c
+@@ -173,39 +173,28 @@
+   mLapis.Start = Start;
+   mLapis.End = End;
+   mLapis.Stage = "RANGE";
+-  // ABL can prefix vendor ramdisks and append bootconfig. Only expose
+-  // our tagged FAT32, never the prefix, suffix or bytes beyond the FDT.
+-  if ((Start < 0xB7000000ULL) || (End > 0xC0000000ULL) ||
+-      (Start >= End) || (End - Start < 0x5000000ULL)) {
++  // Only accept the observed low ABL handoff, disjoint from the
++  // BootShim copy in the reserved ABL_Inputs boot-services allocation.
++  if ((Start < 0xB7000000ULL) || (Start >= End) || (End > 0xB9000000ULL)) {
+     return;
+   }
+-
++  Start = 0xB9000000ULL;
++  End = Start + 0x5000000ULL;
+   {
+     CONST UINT8 *Sector;
+-    CONST UINT8 *Hit;
+-    UINT64       Last;
+-
++    UINT32       Crc;
++
++    Sector = (CONST UINT8 *)(UINTN)Start;
+     mLapis.Stage = "NO-TAG";
+-    Last = End - 0x5000000ULL;
+-    for (;;) {
+-      Hit = ScanMem8 ((CONST VOID *)(UINTN)(Start + 128), (UINTN)(Last - Start + 1), 'T');
+-      if (Hit == NULL) {
+-        return;
+-      }
+-      Sector = Hit - 128;
+-      Start = (UINTN)Sector;
+-      if ((CompareMem (Hit, "TB520FU-EARLY01!", 16) == 0) &&
+-          (Sector[510] == 0x55) && (Sector[511] == 0xAA) &&
+-          (Sector[11] == 0) && (Sector[12] == 2) && (Sector[13] == 1) &&
+-          (ReadUnaligned32 ((CONST UINT32 *)(Sector + 32)) == 0x28000)) {
+-        break;
+-      }
+-      if (Start == Last) {
+-        return;
+-      }
+-      Start++;
++    if ((CompareMem (Sector + 128, "TB520FU-EARLY01!", 16) != 0) ||
++        (Sector[510] != 0x55) || (Sector[511] != 0xAA)) {
++      return;
+     }
+-    End = Start + 0x5000000ULL;
++    mLapis.Stage = "CRC";
++    if (EFI_ERROR (gBS->CalculateCrc32 ((VOID *)(UINTN)Start, (UINTN)(End - Start), &Crc)) ||
++        (Crc != 0xE5F1B3DEU)) {
++      return;
++    }
+   }
+ 
+   mRamBase                = (UINT8 *)(UINTN)Start;
+--- a/package/UniXNUPkg/Library/UniXNULib/Config.c
++++ b/package/UniXNUPkg/Library/UniXNULib/Config.c
+@@ -1575,7 +1575,7 @@
+   }
+ 
+   if (Loaded) {
+-    UnicodeSPrint (Label, sizeof (Label), L"E02 config: %s", (CONST CHAR16 *)PcdGetPtr (PcdUniXNUConfigPath));
++    UnicodeSPrint (Label, sizeof (Label), L"E03 config: %s", (CONST CHAR16 *)PcdGetPtr (PcdUniXNUConfigPath));
+   } else {
+     //
+     // Built-in fallback. A parse error of a real file is kept in Error so the
+@@ -1605,10 +1605,10 @@
+ 
+     Config->DefaultIndex = 0;
+     if (!EFI_ERROR (gBS->LocateProtocol (&mLapisGuid, NULL, (VOID **)&Report))) {
+-      UnicodeSPrint (Label, sizeof (Label), L"E02 %a %lx-%lx FS=%u", Report->Stage,
++      UnicodeSPrint (Label, sizeof (Label), L"E03 %a %lx-%lx FS=%u", Report->Stage,
+                      Report->Start, Report->End, (UINT32)FsCount);
+     } else {
+-      UnicodeSPrint (Label, sizeof (Label), L"E02 NO-DXE FS=%u", (UINT32)FsCount);
++      UnicodeSPrint (Label, sizeof (Label), L"E03 NO-DXE FS=%u", (UINT32)FsCount);
+     }
+     UniXNULog ("config: none found, using built-in configuration");
+   }

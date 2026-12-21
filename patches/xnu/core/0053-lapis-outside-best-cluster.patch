@@ -1,0 +1,25 @@
+diff --git a/osfmk/arm64/arm_vm_init.c b/osfmk/arm64/arm_vm_init.c
+--- a/osfmk/arm64/arm_vm_init.c
++++ b/osfmk/arm64/arm_vm_init.c
+@@ -693,6 +693,21 @@ arm_vm_outside_init(void)
+ 	if (arm_vm_outside_count == 0) {
+ 		return;
+ 	}
++	if (high > low && high - low > ((pmap_paddr_t)4 << 30)) {
++		pmap_paddr_t cutoff = (gPhysBase > ((pmap_paddr_t)4 << 30)) ? (gPhysBase - ((pmap_paddr_t)4 << 30)) : 0;
++		unsigned int kept = 0;
++		low = ~(pmap_paddr_t)0;
++		high = 0;
++		for (unsigned int i = 0; i < arm_vm_outside_count; i++) {
++			if (arm_vm_outside_table[i].base >= cutoff) {
++				arm_vm_outside_table[kept++] = arm_vm_outside_table[i];
++				low = MIN(low, arm_vm_outside_table[i].base);
++				high = MAX(high, arm_vm_outside_table[i].end);
++			}
++		}
++		arm_vm_outside_count = kept;
++		if (arm_vm_outside_count == 0) return;
++	}
+ 	low &= ~((pmap_paddr_t)ARM_TT_TWIG_OFFMASK);
+ 	high = (high + ARM_TT_TWIG_OFFMASK) & ~((pmap_paddr_t)ARM_TT_TWIG_OFFMASK);
+ 	if (high > gPhysBase) {

@@ -139,7 +139,91 @@ SYSCTL_PROC(_kern, OID_AUTO, tb710fu_pogo_attached,
     NULL, 0, pogo_attached_sysctl, "I", "TB710FU Pogo keyboard plug sensor GPIO81 (1=attached 0=detached -1=unmapped)");
 
 
-extern int tb710fu_reboot_bootloader(int do_reset) __attribute__((weak_import));
+extern vm_offset_t ml_io_map(vm_offset_t phys_addr, vm_size_t size);
+extern void delay(int usec);
+
+static inline uint32_t plat_rd32(vm_offset_t base, unsigned offset)
+{
+    uint32_t v = *(volatile uint32_t *)(base + offset);
+    __asm__ volatile("dmb oshld" ::: "memory");
+    return v;
+}
+
+static inline void plat_wr32(vm_offset_t base, unsigned offset, uint32_t value)
+{
+    __asm__ volatile("dmb oshst" ::: "memory");
+    *(volatile uint32_t *)(base + offset) = value;
+    __asm__ volatile("dsb oshst" ::: "memory");
+}
+
+static int plat_spmi_wait(vm_offset_t regs)
+{
+    for (unsigned attempt = 0; attempt < 1000u; ++attempt) {
+        const uint32_t status = plat_rd32(regs, 8u);
+        if (status & 1u) return !(status & 0xeu);
+        delay(10);
+    }
+    return 0;
+}
+
+static int plat_spmi_read(vm_offset_t observers, unsigned apid, uint8_t addr, uint8_t *val)
+{
+    const vm_offset_t obs = observers + (size_t)0x20u * apid;
+    plat_wr32(obs, 0u, (1u << 27) | ((uint32_t)addr << 4));
+    if (!plat_spmi_wait(obs)) return 0;
+    *val = (uint8_t)plat_rd32(obs, 24u);
+    return 1;
+}
+
+static int plat_spmi_write(vm_offset_t channels, unsigned apid, uint8_t addr, uint8_t val)
+{
+    const vm_offset_t ch = channels + (size_t)0x1000u * apid;
+    plat_wr32(ch, 16u, val);
+    plat_wr32(ch, 0u, (0u << 27) | ((uint32_t)addr << 4));
+    return plat_spmi_wait(ch);
+}
+
+static int plat_set_reboot_mode_sdam(uint8_t mode)
+{
+    const vm_offset_t core = ml_io_map(0x0c400000ULL, 0x3000u);
+    const vm_offset_t config = ml_io_map(0x0c42d000ULL, 0x4000u);
+    if (!core || !config) return 0;
+    const uint32_t count = plat_rd32(core, 0x04u) & 0x7ffu;
+    int apid = -1;
+    for (uint32_t i = 0; i < count && i < 1024u; ++i) {
+        const uint32_t mapping = plat_rd32(core, 0x2000u + i * 4u);
+        const uint32_t owner = plat_rd32(config, i * 4u) & 7u;
+        if (((mapping >> 8) & 0xfffu) == 0x071u && owner == 0u) {
+            apid = (int)i;
+            break;
+        }
+    }
+    if (apid < 0) return 0;
+    const vm_offset_t obs = ml_io_map(0x0c440000ULL, (size_t)0x20u * ((size_t)apid + 1u));
+    const vm_offset_t ch = ml_io_map(0x0c500000ULL, (size_t)0x1000u * ((size_t)apid + 1u));
+    if (!obs || !ch) return 0;
+    uint8_t oldv = 0, newv = 0;
+    (void)plat_spmi_read(obs, (unsigned)apid, 0x48u, &oldv);
+    const uint8_t want = (uint8_t)((oldv & 0x01u) | (uint8_t)((mode & 0x7fu) << 1));
+    const int w1 = plat_spmi_write(ch, (unsigned)apid, 0x48u, want);
+    (void)plat_spmi_read(obs, (unsigned)apid, 0x48u, &newv);
+    return w1;
+}
+
+int tb710fu_reboot_bootloader(int do_reset)
+{
+    const int ok = plat_set_reboot_mode_sdam(0x02u);
+    if (do_reset && ok) {
+        delay(50000);
+        register uint64_t x0 __asm__("x0") = 0x84000009ULL;
+        register uint64_t x1 __asm__("x1") = 0;
+        register uint64_t x2 __asm__("x2") = 0;
+        register uint64_t x3 __asm__("x3") = 0;
+        __asm__ volatile("smc #0" : "+r"(x0), "+r"(x1), "+r"(x2), "+r"(x3) :: "memory");
+        for (;;) __asm__ volatile("wfi");
+    }
+    return ok ? 0 : EIO;
+}
 
 static int reboot_bootloader_sysctl SYSCTL_HANDLER_ARGS
 {
@@ -150,7 +234,6 @@ static int reboot_bootloader_sysctl SYSCTL_HANDLER_ARGS
     int err = sysctl_handle_int(oidp, &val, 0, req);
     if (err || !req->newptr) return err;
     if (val != 1 && val != 2) return EINVAL;
-    if (!tb710fu_reboot_bootloader) return ENODEV;
     return tb710fu_reboot_bootloader(val == 2 ? 1 : 0);
 }
 

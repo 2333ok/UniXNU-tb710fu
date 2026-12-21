@@ -962,6 +962,7 @@ extern "C" void lapis_ktz_sync(bool blank)
     }
     if (ready && blank && !dark) {
         if (lapisKtz(0, false, true) && lapisKtz(1, false, true)) {
+            __atomic_store_n(&gBlPanelOff, 1u, __ATOMIC_RELEASE);
             dark = true;
             return;
         }
@@ -973,6 +974,7 @@ extern "C" void lapis_ktz_sync(bool blank)
             bool left = lapisKtz(0, false, false);
             bool right = lapisKtz(1, false, false);
             if (left && right) {
+                __atomic_store_n(&gBlPanelOff, 0u, __ATOMIC_RELEASE);
                 dark = restore = false;
                 return;
             }

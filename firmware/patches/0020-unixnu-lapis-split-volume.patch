@@ -1,0 +1,11 @@
+--- a/package/UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.c
++++ b/package/UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.c
+@@ -192,7 +192,7 @@
+     }
+     mLapis.Stage = "CRC";
+     if (EFI_ERROR (gBS->CalculateCrc32 ((VOID *)(UINTN)Start, (UINTN)(End - Start), &Crc)) ||
+-        (Crc != 0xB2003269U)) {
++        (Crc != 0x37696A2AU)) {
+       return;
+     }
+   }

@@ -1,0 +1,54 @@
+--- a/DarwinBootPkg/Driver/DarwinBoot.c
++++ b/DarwinBootPkg/Driver/DarwinBoot.c
+@@ -1152,6 +1152,11 @@
+     volatile CONST UINT64 *Root = (volatile CONST UINT64 *)(UINTN)0x8C0DDB000ULL;
+     volatile CONST UINT64 *Old = (volatile CONST UINT64 *)(UINTN)ArgsAddress;
+     volatile CONST UINT32 *Pc = (volatile CONST UINT32 *)(UINTN)0x8C4B9E488ULL;
++    // Fixed symbol locations for the pinned CI kernel only. No pointer chasing.
++    volatile CONST UINT64 *Copy = (volatile CONST UINT64 *)(UINTN)0x8C0DD95A8ULL;
++    volatile CONST UINT64 *Pe = (volatile CONST UINT64 *)(UINTN)0x8C0E98760ULL;
++    volatile CONST UINT64 *Vm = (volatile CONST UINT64 *)(UINTN)0x8C0DDA108ULL;
++    UINTN Kva = 0;
+     UINTN Match = 0;
+     UINTN Slot;
+     for (Slot = 0; Slot < 6; Slot++) {
+@@ -1160,12 +1165,28 @@
+         Match++;
+       }
+     }
+-    DEBUG ((DEBUG_ERROR, "\nE05 prior RAM: entry=%u args=%u XNU table pairs=%u/6\n",
++    // KVA starts at L2 slot 56. Its 3072 blocks span seven tables.
++    for (Slot = 0; Slot < 7; Slot++) {
++      UINTN Block = (Slot == 0) ? 0 : Slot * 512 - 56;
++      UINTN First = (Slot == 0) ? 56 : 0;
++      if ((Root[512 + 0xC0 + Slot] == 0x8C0DE3003ULL + Slot * 4096) &&
++          (Root[(8 + Slot) * 512 + First] == 0x00400008C0000601ULL + Block * 0x200000ULL)) {
++        Kva++;
++      }
++    }
++    DEBUG ((DEBUG_ERROR, "\nE06 prior RAM: entry=%u args=%u XNU table pairs=%u/6\n",
+             (UINT32)(*Pc == 0x140006F5),
+             (UINT32)((Old[1] == Kernel.Base) && (Old[2] == Address) && (Old[3] == WindowSize)),
+             (UINT32)Match));
++    DEBUG ((DEBUG_ERROR, "E06 KVA=%u/7 L0=%u copy=%u BootArgs=%u PE=%u VM=%u size=%u\n",
++            (UINT32)Kva, (UINT32)(Root[23 * 512] == 0x8C0DDB003ULL),
++            (UINT32)((Copy[1] == Kernel.Base) && (Copy[2] == Address) && (Copy[3] == WindowSize)),
++            (UINT32)(Copy[144] == 0xFFFFFFF007DD95A8ULL),
++            (UINT32)(((UINT32)Pe[0] == 1) && (Pe[20] == 0xFFFFFFF007DD95A8ULL)),
++            (UINT32)((Vm[0] == Address) && (Vm[2] == Kernel.Base)),
++            (UINT32)(Vm[4] == WindowSize)));
+   } else {
+-    DEBUG ((DEBUG_ERROR, "\nE05 prior RAM: skipped (layout)\n"));
++    DEBUG ((DEBUG_ERROR, "\nE06 prior RAM: skipped (layout)\n"));
+   }
+   DEBUG ((DEBUG_ERROR, "Photo now. Continuing in 12 seconds.\n"));
+   gBS->Stall (12000000);
+@@ -1290,7 +1311,7 @@
+   DEBUG ((DEBUG_ERROR, "ID_AA64MMFR0_EL1 0x%lx  (PARange %lu, 4 KiB granule %a)\n", READ_SYSREG (id_aa64mmfr0_el1),
+           READ_SYSREG (id_aa64mmfr0_el1) & 0xF, (((READ_SYSREG (id_aa64mmfr0_el1) >> 28) & 0xF) == 0xF) ? "NOT supported" : "supported"));
+   DEBUG ((DEBUG_ERROR, "ID_AA64PFR0_EL1  0x%lx\n", READ_SYSREG (id_aa64pfr0_el1)));
+-  DEBUG ((DEBUG_ERROR, "\nE05: blue=exit call, purple=returned, green=DarwinEnter\norange/yellow=cache, cyan=MMU off, white=pre-branch\n"));
++  DEBUG ((DEBUG_ERROR, "\nE06: blue=exit call, purple=returned, green=DarwinEnter\norange/yellow=cache, cyan=MMU off, white=pre-branch\n"));
+   for (Attempt = 0; Attempt < 3; Attempt++) {
+     MapSize = Capacity;
+     Status = gBS->GetMemoryMap (&MapSize, Map, &Key, &Stride, &Version);

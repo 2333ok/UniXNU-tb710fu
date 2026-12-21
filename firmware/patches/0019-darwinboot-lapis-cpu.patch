@@ -1,0 +1,65 @@
+--- a/DarwinBootPkg/Driver/DarwinBoot.c
++++ b/DarwinBootPkg/Driver/DarwinBoot.c
+@@ -1152,15 +1152,50 @@
+     UINT32 Step = (UINT32)((Word >> 16) & 0xFFFF);
+     if ((Word >> 32) == 0x54423532U && ((Word & 0xFFFF) == (Step ^ 0xFFFFU)) &&
+         (Step >= 1) && (Step <= 19)) {
+-      DEBUG ((DEBUG_ERROR, "\nE11 last XNU stage=%u/19 (prior boot)\n", Step));
++      DEBUG ((DEBUG_ERROR, "\nE12 last XNU stage=%u/19 (prior boot)\n", Step));
++      // Only test fixed E11 kernel locations, never follow a retained pointer.
++      if ((Step == 13) && (Used >= 0x8918000ULL)) {
++        UINTN Pos;
++        UINT32 Frames = 0;
++        UINT32 Calls = 0;
++        UINT32 Valid = 0;
++        UINT32 Scheduler;
++        CONST UINTN Base = (UINTN)Address - 0x7004000ULL;
++        for (Pos = 0xF918000; Pos < 0xF91C000; Pos += 8) {
++          UINT64 Ret = *(volatile UINT64 *)(Base + Pos) & 0xFFFFFFFFFULL;
++          if (Ret == 0xC49881C) Frames |= 1;
++          if (Ret == 0xC498820) Frames |= 2;
++          if (Ret == 0xC498824) Frames |= 4;
++          if (Ret == 0xB9F4C04) Calls |= 1;
++          if (Ret == 0xB9F4C24) Calls |= 2;
++          if (Ret == 0xB9F4CCC) Calls |= 4;
++          if (Ret == 0xBB8EB84) Calls |= 8;
++          if (Ret == 0xBB8EBB0) Calls |= 16;
++          if (Ret == 0xB9A95A8) Calls |= 32;
++          if (Ret == 0xB9A9618) Calls |= 64;
++        }
++        for (Pos = 0; Pos < 3; Pos++) {
++          if (*(volatile UINT32 *)(Base + 0xC9D0854 + Pos * 48) == 1) Valid |= 1U << Pos;
++        }
++        Scheduler = *(volatile UINT8 *)(Base + 0x7DCD7B0);
++        DEBUG ((DEBUG_ERROR, "E12 frames=%x calls=%x timer=%u midr=%u cache=%u valid=%x\n",
++          Frames, Calls, (UINT32)(*(volatile UINT64 *)(Base + 0xC8E2F18) != 0),
++          (UINT32)(*(volatile UINT32 *)(Base + 0x7DD9588) != 0),
++          (UINT32)(*(volatile UINT8 *)(Base + 0xC9D0850) != 0), Valid));
++        DEBUG ((DEBUG_ERROR, "E12 psets=%u bootset=%u node=%u panic=%u\n",
++          Scheduler <= 32 || Scheduler == 255 ? Scheduler : 99,
++          (UINT32)(*(volatile UINT64 *)(Base + 0x7DCD2D8) != 0),
++          (UINT32)(*(volatile UINT64 *)(Base + 0x7DCD2E0) != 0),
++          (UINT32)(*(volatile UINT64 *)(Base + 0xC8D8FD0) != 0)));
++      }
+     } else {
+-      DEBUG ((DEBUG_ERROR, "\nE11 no retained stage (expected on first boot)\n"));
++      DEBUG ((DEBUG_ERROR, "\nE12 no retained stage (expected on first boot)\n"));
+     }
+     *Marker = 0;
+     __asm__ volatile ("dc cvac, %0" : : "r" (Marker) : "memory");
+     __asm__ volatile ("dsb sy" ::: "memory");
+   } else {
+-    DEBUG ((DEBUG_ERROR, "\nE11 skipped: layout mismatch\n"));
++    DEBUG ((DEBUG_ERROR, "\nE12 skipped: layout mismatch\n"));
+   }
+   DEBUG ((DEBUG_ERROR, "Photo now. Continuing in 12 seconds.\n"));
+   gBS->Stall (12000000);
+@@ -1285,7 +1320,7 @@
+   DEBUG ((DEBUG_ERROR, "ID_AA64MMFR0_EL1 0x%lx  (PARange %lu, 4 KiB granule %a)\n", READ_SYSREG (id_aa64mmfr0_el1),
+           READ_SYSREG (id_aa64mmfr0_el1) & 0xF, (((READ_SYSREG (id_aa64mmfr0_el1) >> 28) & 0xF) == 0xF) ? "NOT supported" : "supported"));
+   DEBUG ((DEBUG_ERROR, "ID_AA64PFR0_EL1  0x%lx\n", READ_SYSREG (id_aa64pfr0_el1)));
+-  DEBUG ((DEBUG_ERROR, "\nE11: blue=exit call, purple=returned, green=DarwinEnter\norange/yellow=cache, cyan=MMU off, white=pre-branch\n"));
++  DEBUG ((DEBUG_ERROR, "\nE12: blue=exit call, purple=returned, green=DarwinEnter\norange/yellow=cache, cyan=MMU off, white=pre-branch\n"));
+   for (Attempt = 0; Attempt < 3; Attempt++) {
+     MapSize = Capacity;
+     Status = gBS->GetMemoryMap (&MapSize, Map, &Key, &Stride, &Version);
