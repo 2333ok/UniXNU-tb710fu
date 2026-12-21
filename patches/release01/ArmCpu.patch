@@ -1,0 +1,114 @@
+diff --git a/ArmCpu.cpp b/ArmCpu.cpp
+index c223d4e..1824f04 100644
+--- a/ArmCpu.cpp
++++ b/ArmCpu.cpp
+@@ -658,7 +658,7 @@ bool ArmCpu::start (IOService *provider)
+   PE_parse_boot_argn ("armcpu-spi-ipi", &spiIpi, sizeof (spiIpi));
+   gSpiIpi = spiIpi == 1;
+   unsigned diagnostic = 0;
+-  PE_parse_boot_argn("armcpu-diagnostics", &diagnostic, sizeof(diagnostic));
++  diagnostic = 0;
+   diagnosePower=diagnostic==1;
+   unsigned stats = 0;
+   PE_parse_boot_argn ("diag", &stats, sizeof (stats));
+@@ -1751,100 +1751,3 @@ extern "C" uint64_t armcpu_spi_count (uint32_t intid)
+ //   in awake / in idle: IPIs by the delay from the send to the handler, us= the longest
+ // and after those one row per registered core with its timer interrupts by the delay after their deadline, us= the longest.
+ // Returns the row's length, 0 past the last row.
+-extern "C" unsigned armcpu_stats_row (unsigned index, char *row, unsigned size)
+-{
+-  if (row == nullptr || size == 0) { return 0; }
+-  const uint32_t seen = __atomic_load_n (&gCoreSeen, __ATOMIC_ACQUIRE);
+-  if (index == 0) {
+-    // Sums of the per-core counters, each written by its own core only. armcpu_ipi_sent and armcpu_ipi_interrupts are shared by
+-    // all cores without a lock and lose counts.
+-    uint64_t sent = 0, taken = 0, deferred = 0, cancelled = 0;
+-    for (unsigned c = 0; c < ARMCPU_SMP_SLOTS; c++) {
+-      sent += gCore[c].sent; taken += armcpu_core_sgi[c]; deferred += gCore[c].sentDeferred; cancelled += gCore[c].cancelled;
+-    }
+-    snprintf (row, size, "[cpu wake] ipi sent=%llu taken=%llu deferred=%llu cancel=%llu | sched init completed=%u | idle latency us=%u | spi_mask=0x%x moved=%u | psci ",
+-              static_cast<unsigned long long> (sent), static_cast<unsigned long long> (taken),
+-              static_cast<unsigned long long> (deferred), static_cast<unsigned long long> (cancelled), armcpu_cpu_init_completed,
+-              gIdleLatencyNs / 1000U, armcpu_spi_target_mask, armcpu_spi_retargeted);
+-    const unsigned n = static_cast<unsigned> (strnlen (row, size));
+-    if (n + 1 < size) {
+-      if (armcpu_psci[0] == 0) {
+-        snprintf (row + n, size - n, "not asked");
+-      } else if (armcpu_psci[0] == 1) {
+-        snprintf (row + n, size - n, "version=%x", static_cast<uint32_t> (armcpu_psci[1]));
+-      } else {
+-        snprintf (row + n, size - n, "version=%x suspend=%d mode=%d", static_cast<uint32_t> (armcpu_psci[1]), armcpu_psci[2], armcpu_psci[3]);
+-      }
+-    }
+-    return static_cast<unsigned> (strnlen (row, size));
+-  }
+-  if (index == 1) {
+-    uint64_t att = 0, pd = 0, inl = 0, err = 0, mig = 0, skt = 0, sks = 0, gicr = 0;
+-    uint64_t pdCpu[ARMCPU_SMP_SLOTS] = {};
+-    int32_t lastErr = 0;
+-    if (gPsciCore != nullptr) {
+-      for (unsigned c = 0; c < ARMCPU_SMP_SLOTS; c++) {
+-        att += gPsciCore[c].attempts;
+-        pd += gPsciCore[c].powerdowns;
+-        pdCpu[c] = gPsciCore[c].powerdowns;
+-        inl += gPsciCore[c].inline_ret;
+-        err += gPsciCore[c].errors;
+-        mig += gPsciCore[c].migrated;
+-        skt += gPsciCore[c].skip_timer;
+-        sks += gPsciCore[c].skip_short;
+-        gicr += gPsciCore[c].gicr_rewakes;
+-        if (gPsciCore[c].last_err != 0) { lastErr = gPsciCore[c].last_err; }
+-      }
+-    }
+-    snprintf (row, size,
+-              "[cpu psci] mode=%u ready=%u park=0x%x entry=0x%llx att=%llu pd=%llu inl=%llu err=%llu last=%d mig=%llu skt=%llu sks=%llu gicr=%llu | pd_cpu=%llu/%llu/%llu/%llu/%llu/%llu/%llu/%llu",
+-              __atomic_load_n (&gPsciIdleMode, __ATOMIC_RELAXED),
+-              __atomic_load_n (&gPsciIdleReady, __ATOMIC_RELAXED),
+-              __atomic_load_n (&gPsciParkedMask, __ATOMIC_RELAXED),
+-              static_cast<unsigned long long> (gPsciResetEntry),
+-              static_cast<unsigned long long> (att), static_cast<unsigned long long> (pd),
+-              static_cast<unsigned long long> (inl), static_cast<unsigned long long> (err), lastErr,
+-              static_cast<unsigned long long> (mig), static_cast<unsigned long long> (skt),
+-              static_cast<unsigned long long> (sks), static_cast<unsigned long long> (gicr),
+-              static_cast<unsigned long long> (pdCpu[0]), static_cast<unsigned long long> (pdCpu[1]),
+-              static_cast<unsigned long long> (pdCpu[2]), static_cast<unsigned long long> (pdCpu[3]),
+-              static_cast<unsigned long long> (pdCpu[4]), static_cast<unsigned long long> (pdCpu[5]),
+-              static_cast<unsigned long long> (pdCpu[6]), static_cast<unsigned long long> (pdCpu[7]));
+-    return static_cast<unsigned> (strnlen (row, size));
+-  }
+-  if (!gStats) { return 0; }
+-  --index;
+-  const unsigned cores = static_cast<unsigned> (__builtin_popcount (seen));
+-  const bool timerRow = index > cores;
+-  if (timerRow) { index -= cores; }
+-  unsigned cpu = ARMCPU_SMP_SLOTS;
+-  for (unsigned c = 0, at = 0; c < ARMCPU_SMP_SLOTS; c++) {
+-    if ((seen & (1U << c)) != 0 && ++at == index) { cpu = c; break; }
+-  }
+-  if (cpu == ARMCPU_SMP_SLOTS) { return 0; }
+-  const ArmCpuCoreStats &core = gCore[cpu];
+-  const uint64_t hz = gCounterHz;
+-  if (timerRow) {
+-    snprintf (row, size, "[cpu%u timer] late awake %u/%u/%u/%u us=%llu | late in idle %u/%u/%u/%u us=%llu", cpu,
+-              core.timerLate[0][0], core.timerLate[0][1], core.timerLate[0][2], core.timerLate[0][3],
+-              static_cast<unsigned long long> (core.timerLateMost[0] * 1000000ULL / hz),
+-              core.timerLate[1][0], core.timerLate[1][1], core.timerLate[1][2], core.timerLate[1][3],
+-              static_cast<unsigned long long> (core.timerLateMost[1] * 1000000ULL / hz));
+-    return static_cast<unsigned> (strnlen (row, size));
+-  }
+-  const uint32_t sent = core.sent, timed = core.sendsTimed;
+-  snprintf (row, size, "[cpu%u] idle n=%u/%u/%u/%u ms=%llu/%llu/%llu/%llu woke t=%u i=%u d=%u n=%u | irq t=%u i=%u d=%u | ipi out=%u def=%u can=%u "
+-            "ns=%llu/%llu | in awake %u/%u/%u/%u us=%llu | in idle %u/%u/%u/%u us=%llu",
+-            cpu, core.idlePeriods[0], core.idlePeriods[1], core.idlePeriods[2], core.idlePeriods[3],
+-            static_cast<unsigned long long> (core.idleTicks[0] * 1000 / hz), static_cast<unsigned long long> (core.idleTicks[1] * 1000 / hz),
+-            static_cast<unsigned long long> (core.idleTicks[2] * 1000 / hz), static_cast<unsigned long long> (core.idleTicks[3] * 1000 / hz),
+-            core.wokenBy[0], core.wokenBy[1], core.wokenBy[2], core.wokenBy[3],
+-            armcpu_core_timer[cpu], armcpu_core_sgi[cpu], core.deviceInterrupts, sent, core.sentDeferred, core.cancelled,
+-            static_cast<unsigned long long> (timed != 0 ? core.sendTicks * 1000ULL / timed * 1000000ULL / hz : 0),
+-            static_cast<unsigned long long> (core.sendMost * 1000000000ULL / hz),
+-            core.taken[0][0], core.taken[0][1], core.taken[0][2], core.taken[0][3],
+-            static_cast<unsigned long long> (core.takenMost[0] * 1000000ULL / hz),
+-            core.taken[1][0], core.taken[1][1], core.taken[1][2], core.taken[1][3],
+-            static_cast<unsigned long long> (core.takenMost[1] * 1000000ULL / hz));
+-  return static_cast<unsigned> (strnlen (row, size));
+-}
