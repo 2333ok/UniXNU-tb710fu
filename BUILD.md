@@ -1,6 +1,15 @@
-# TB520FU NativeMetal 主线分支本地构建
+# TB520FU RELEASE03 本地构建
 
-`v0.2-release02` 包含 [P0 第一批移植及实机验证](CHANGELOG.md)，沿用 RELEASE01 的打包文件名。原始 RELEASE01 回退点为 `c98e45fb`。
+本地稳定分支为 `tb520fu`，本版标签为 `v0.3-release03`。上一版为 `v0.2-release02`，RELEASE01 回退点为 `c98e45fb`。实测结果见 [CHANGELOG.md](CHANGELOG.md)。
+
+本机发布文件为 `out/RELEASE03/tb520fu-xnu-release03.img`，直接取自 `d72c835` 的常规临时启动镜像。发布标签与该提交的构建源码一致。打包脚本沿用 `images/tb520fu-xnu-release01.img` 文件名。诊断镜像单独构建，不放入发布目录。
+
+| 实测镜像 | 内核 UUID | NativeAdrenoMetal CDHash |
+|---|---|---|
+| RELEASE03 | `BA7253B1-B061-38AA-9187-DBE0B05578D1` | `d1bca67bc29831302c30bdce1e608615b6ef34aa` |
+| RELEASE02 | `1C2E5496-4AB9-301D-BA57-00F9A664C0F1` | `1934401776a5cea8f50387bef2a64ce48511c587` |
+
+以上标识用于核对实测文件。独立重编时按该次构建日志核对插件 CDHash。
 
 目标为 TB520FU（lapis），macOS 27.3（26C5035r），arm64e。
 构建入口为 `release/release01/build.sh`。每次从当前提交和本机只读依赖建立新的构建树，重新编译 UEFI、XNU 和驱动，完成 prelink、镜像打包和主机校验。
@@ -11,7 +20,7 @@
 
 ```bash
 deps="$PWD"
-git clone --branch port/nativemetal-mainline --no-hardlinks "$deps/work/UniXNU-tb520fu" metal-check
+git clone --branch v0.3-release03 --no-hardlinks "$deps/work/UniXNU-tb520fu" metal-check
 cd metal-check
 export SDKROOT=/path/to/MacOSX26.1.sdk
 git status --short --branch
@@ -47,7 +56,7 @@ JOBS=12 ./release/release01/build.sh "$deps"
 
 ## NativeMetal 离线输入
 
-本分支从 `external/NativeMetal` 的 Git 对象检出 `db624fa171b0a414a6fd400b20a479749941d123`。板级补丁顺序见 `scripts/build-tb710fu-native-metal-v2.py`。以下依赖位置相对于上面的本机依赖仓库，构建时只读。SDK 需提供 IOGPU.tbd。
+RELEASE03 从 `external/NativeMetal` 的 Git 对象检出 `db624fa171b0a414a6fd400b20a479749941d123`。板级补丁顺序见 `scripts/build-tb710fu-native-metal-v2.py`。以下依赖位置相对于上面的本机依赖仓库，构建时只读。SDK 需提供 IOGPU.tbd。
 
 - `out/upstream/mesa` 是 Mesa `85fda3b36405bcaea8bffc64aa4f2651dc90770d` 的 Git 仓库。只编译 NIR 和 IR3 需要的 11 个静态库。
 - `out/nm-tools/venv` 为 Python 环境，包含 Meson、Mako、PyYAML、packaging、ply 和 zopfli。主机提供 Ninja、Clang 23、LLVM 的 ar、objcopy、strip、otool、nm、lipo 和 LLD。
@@ -57,14 +66,14 @@ JOBS=12 ./release/release01/build.sh "$deps"
 
 构建只替换原始 `power-wifi.addon` 内的四个插件文件，保留发布标记、Wi-Fi 和其余附件。内核采用 LZMA preset 8，ADSP 固件使用 Zopfli 生成相同格式的 zlib 流，解压后与原文件逐字节比对。FAT 仍为 80 MiB。
 
-**插件路径**　`gpu-addon=1` 将变更的插件文件部署到 Data，临时启动也会更新。候选的 `gpu-bundle-system=1` 让 UniXNU 将 GPU 目录以只读方式叠加到系统扩展目录，同时遮盖原搜索路径。这两个挂载仅在本次启动有效。
+**插件路径**　`gpu-addon=1` 将变更的插件文件部署到 Data，临时启动也会更新。RELEASE03 的 `gpu-bundle-system=1` 让 UniXNU 将 GPU 目录以只读方式叠加到系统扩展目录，同时遮盖原搜索路径。这两个挂载仅在本次启动有效。
 
 | 镜像 | 运行时检查的插件路径 |
 |---|---|
-| 系统扩展视图候选 | `/System/Library/Extensions/NativeAdrenoMetal.bundle` |
+| RELEASE03 | `/System/Library/Extensions/NativeAdrenoMetal.bundle` |
 | RELEASE02 | `/Library/GPUBundles/NativeAdrenoMetal.bundle` |
 
-运行版本以对应路径下 `Contents/Resources/gpu-build.json` 的 `driver_rev` 及 `codesign -dv --verbose=4` 的 CDHash 为准。用 `codesign --verify --strict` 检查签名。候选还需核对挂载点和 `com.apple.WebKit.GPU` 的实际插件映射，Safari 主进程可单独加载插件。使用 RELEASE02 临时启动可重新部署原插件。
+运行版本以对应路径下 `Contents/Resources/gpu-build.json` 的 `driver_rev` 及 `codesign -dv --verbose=4` 的 CDHash 为准。用 `codesign --verify --strict` 检查签名。在 RELEASE03 上核对挂载点和 `com.apple.WebKit.GPU` 的实际插件映射，Safari 主进程可单独加载插件。使用 RELEASE02 临时启动可重新部署原插件。
 
 ## 六项 Metal 对照测试
 
@@ -84,7 +93,7 @@ out/nm-tools/sign/bin/rcodesign sign -C /dev/null out/metal-grid-check/tb520fu-m
 
 ### 纹理布局与持续负载
 
-在候选系统上分别启动以下进程。比对 `NM-TEX-LAY` 中 512×512、格式 80、用法 0x5 的纹理，默认组应为 `UBWC`，对照组应为 `LIN`。
+在 RELEASE03 上分别启动以下进程。比对 `NM-TEX-LAY` 中 512×512、格式 80、用法 0x5 的纹理，默认组应为 `UBWC`，对照组应为 `LIN`。
 
 ```bash
 NATIVE_METAL_LOG_TEX_LAYOUT=1 ./tb520fu-metal
@@ -96,6 +105,8 @@ NATIVE_METAL_LOG_TEX_LAYOUT=1 NATIVE_METAL_DISABLE_SHARED_RT_UBWC=1 osascript -l
 `caffeinate -di ./tb520fu-metal --stress 1800` 在六项通过后运行 30 分钟。每轮向 1,048,576 个元素连续派发 8 次位运算，轮换抽检 1,024 个结果。随后执行 32 次小规模计算、一次纹理上传读回及两组各 16 帧渲染读回。程序按分钟输出累计轮数、派发和绘制次数，计数不含开头六项。记录进程退出码、WindowServer、Dock、Finder 的 PID 和 `pmset -g batt`、`pmset -g therm` 输出。
 
 在 Safari 打开[图形测试页](tests/tb520fu_webgl.html)，检查 Canvas 2D 单像素读回及 WebGL 2 连续 600 帧绘制读回。页面标题显示结果。通过本机 HTTP 服务加载时，页面还会请求 `/result/<结果>`，可从访问日志读取。
+
+长测使用前台 Safari，在同一页面持续执行绘制和像素检查，每 200 次上报计数和可见状态。实测将页面的 600 帧停止条件改为运行 1,900 秒，每批绘制 100 次后通过定时器让出主线程。原生程序使用 `--stress 1865`。确认两项均在运行后，连续启动两路 `avconvert`，每轮等待两路退出后立刻开始下一轮，三项重叠至少 1,800 秒。主机通过无线 SSH 同时保存日志、取回视频并逐个校验。记录启动时间和进程 PID，并对照 `pmset -g batt` 与 `ioreg -r -c IOPMPowerSource` 的容量读数。
 
 ### VideoToolbox 编码样本分片
 
