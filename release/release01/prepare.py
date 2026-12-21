@@ -56,6 +56,7 @@ def prepare(deps, dest):
     git(unixnu / 'drivers/DarwinBoot', 'apply', patches / 'DarwinBoot.patch')
     checkout(inputs / 'Adreno740', work / 'Adreno740', 'fabdf173f4de125f4e5d09c961539658694e95f6')
     git(work / 'Adreno740', 'apply', patches / 'Adreno740.patch')
+    git(work / 'Adreno740', 'apply', patches / 'Adreno740-smmu.patch')
 
     out = unixnu / 'out'
     (out / 'feeds').mkdir(parents=True)
