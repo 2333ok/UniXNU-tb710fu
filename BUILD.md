@@ -86,6 +86,19 @@ python3 tests/tb520fu_battery.py
 
 第一项验证 lapis 的 21 个标准 GLINK 查询、容量取整和接电净放电状态。第二项编译 `Tb710fuBattery::publish()` 中的电源属性发布片段，覆盖接电充电、接电净放电、连接状态未知和拔线。测试按 [Apple PowerManagement 的稳态放电规则](https://github.com/apple-oss-distributions/PowerManagement/blob/d415e45501842834a280930c3eed9186544a67f0/pmconfigd/BatteryTimeRemaining.m#L1587-L1599) 模拟显示值，预期从 20% 升到 78%。主机测试不运行 macOS 的 `powerd`。
 
+## 磁吸键盘触摸板候选版
+
+`port/tb710fu-pogo-touchpad` 采用 [tb710fu 的 Pogo 触摸板处理](https://github.com/limingerf/UniXNU-tb710fu/blob/58abced63c1b03c2fe5bbbafe2eabfa22ed2621d/package/Tb710fuInput/Tb710fuInputProbe.cpp#L3053-L3192)。保留 lapis 的 UART 和键盘报文格式。单指轻点为左键，双指轻点或按压为右键，两指及以上按前两指的纵向中点滚动。三指滑动不再发送 Control 加方向键。多媒体码 `0x0392` 切换触摸板，需要实机确认键盘是否发送该码。
+
+```sh
+mkdir -p build
+c++ -std=c++17 -O2 -Wall -Wextra -Werror -fsanitize=address,undefined \
+  tests/tb520fu_pogo_pad.cpp -o build/tb520fu-pogo-pad
+build/tb520fu-pogo-pad
+```
+
+主机测试覆盖轻点释放、物理按键消抖、触点切换、微移累积、多指滚动和触摸板开关。实机验收还需观察短距离移动后抬指、双指横滑及打字时的误点击。上游双指横滑不产生水平滚动，快速抬指可能触发右键。
+
 ## 六项 Metal 对照测试
 
 在仓库根目录使用上面的 SDK 和工具链编译[原生测试](tests/tb520fu_metal.m)。
