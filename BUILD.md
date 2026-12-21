@@ -100,6 +100,23 @@ build/tb520fu-pogo-pad
 
 主机测试覆盖轻点释放、物理按键消抖、触点切换、微移累积、多指滚动和触摸板开关。本轮实机未观察到误点击。上游双指横滑不产生水平滚动，快速抬指可能触发右键。
 
+## Terminal 横线回归测试
+
+使用本机 SDK 与 Darwin 链接器编译 [IOSurface 导入测试](tests/tb520fu_surface_import.m)。
+
+```sh
+mkdir -p out/terminal
+clang -target arm64-apple-macos27.0 -isysroot "$SDKROOT" \
+  --ld-path="$PWD/out/nm-tools/darwin/bin/ld" -fobjc-arc -Wall -Wextra -Werror -O2 \
+  -framework Foundation -framework IOSurface -framework Metal \
+  tests/tb520fu_surface_import.m -o out/terminal/surface-import
+out/nm-tools/sign/bin/rcodesign sign -C /dev/null out/terminal/surface-import
+```
+
+在平板运行 `./surface-import`。每次新建 1280×768 BGRA8 图面，导入只读 Metal 纹理后由 CPU 写入全白并回读。每种缓存模式下分别直接导入、仅读锁并查询基址、读锁内每 4 KiB 预读后导入，各三轮。每行 `badPixels` 统计不等于白色的像素，`zero16` 统计按 16 像素对齐且恰长 16 像素的连续全零段。退出码 0 表示全部通过，1 表示检测到坏像素，2 表示测试未能完成。
+
+候选版验收需核对运行插件 CDHash，并确认全部 27 行为零。另在 Terminal 的 Clear Dark 和 Lapis Opaque 窗口下分别用 120 列与 128 列输入、退格、滚屏，观察短横线和光标经过后的变化。实机对照结果见 [KNOWN_ISSUES.md](KNOWN_ISSUES.md)。
+
 ## 六项 Metal 对照测试
 
 在仓库根目录使用上面的 SDK 和工具链编译[原生测试](tests/tb520fu_metal.m)。
