@@ -2,7 +2,8 @@
 
 The lapis release uses `audio=4` and has played through all six AW88461 speakers.
 On lapis build `27377cb`, two temporary boots restored 28% unmuted and 36% muted respectively.
-Unmuting preserved the 36% setting.
+Build `3a1568c` restored 30% unmuted and 36% muted after removal of the playback fade.
+No pops were heard on first playback, repeated starts or restart after 10 seconds idle.
 The sections below describe the TB710FU reference design unless marked otherwise.
 
 | Piece | State |

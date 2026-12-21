@@ -63,7 +63,7 @@ JOBS=12 ./release/release01/build.sh "$deps"
 
 ## 扬声器 HAL 与信任缓存
 
-复现音频实测版本使用 `27377cb`，构建本轮清理版本使用 `fix/audio-remove-legacy-defaults`。Linux 构建复用 NativeMetal 的 SDK、ld64 和 rcodesign，输出目录下有三份配套文件。
+复现清理版实测镜像使用 `3a1568c`，上一版音频实测提交为 `27377cb`。Linux 构建复用 NativeMetal 的 SDK、ld64 和 rcodesign，输出目录下有三份配套文件。
 
 - `audio/Tb710fuAudio.driver/` 是签名后的 arm64e 插件。保留整个目录，包括 Info.plist 和 CodeResources。
 - `audio/trust.json` 记录本次 HAL 的 CDHash。
@@ -71,7 +71,7 @@ JOBS=12 ./release/release01/build.sh "$deps"
 
 HAL 独立安装在 Data 卷的 `/Library/Audio/Plug-Ins/HAL/Tb710fuAudio.driver`。仅临时启动不会替换 HAL。安装前备份原目录，配套使用同次构建的镜像和插件。回到仅信任旧 HAL 的镜像前恢复原插件。
 
-清理版本需配套更换 HAL。仅启动新镜像可能导致 Data 上的旧插件无法加载。
+`3a1568c` 实测内核 UUID 为 `62D8F507-B5A5-3F7A-ACFB-CB8739D1DBFC`，HAL CDHash 为 `4b2f4325b1f9ebe00f98df0c7bf14d7a2a5670c5`。清理版信任缓存仅包含该版音频插件的条目，无法用于加载上一版 HAL。
 
 `27377cb` 实测版本的 HAL CDHash 为 `cf6ab9329c18709f20461f3dc28c970b9da1fab2`。核对时以当前构建的 `audio/trust.json` 为准。用 `codesign --verify --strict` 检查插件目录，并将 `codesign -dv --verbose=4` 的 CDHash 与记录比对。重启后先读取音量和静音，再进行播放测试。
 
