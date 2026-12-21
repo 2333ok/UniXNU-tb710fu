@@ -1,5 +1,13 @@
 # TB520FU 变更记录
 
+## NativeMetal 主线候选 · port/nativemetal-mainline
+
+基于 `v0.2-release02`，主线插件固定在 UniXNU/NativeMetal `db624fa1`，配套 limingerf/UniXNU-tb710fu `627d65fa` 的 18 个补丁和 `cf03f362` 的间接绘制依赖测试。包括 IOSurface 空几何恢复、A750 VSC 按需分配、AIR 参数编码及 FP16 修复。板级 GPU 内核驱动和显示配置沿用 RELEASE02。
+
+- 主机验证通过 C++ 结构布局、PM4 A740 ASan/UBSan 测试、53 项 metal-plan 及 23 项 XNU 后端测试。
+- Linux 离线全量构建 `b73e89a` 生成 66,551,808 字节临时镜像。80 MiB FAT 余量 169,472 字节，Block ABI、AVB 和 10 组 BootShim 模拟通过。
+- 插件为 arm64e，4 KiB 页签名通过 Apple `codesign --verify --strict` 独立校验。主线插件的实机运行状态需通过 [六项 Metal 测试](tests/tb520fu_metal.js) 和转码对照确认。构建与 Data 卷更新行为见 [BUILD.md](BUILD.md)。
+
 ## RELEASE02 · 2026-12-21 · P0 第一批移植
 
 基线为 RELEASE01（`c98e45fb`）和本地构建流程（`054c4734`）。构建命令及依赖见 [BUILD.md](BUILD.md)。
