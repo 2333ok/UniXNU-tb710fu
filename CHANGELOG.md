@@ -3,7 +3,7 @@
 ## 未发布 · 电量显示
 
 - 补齐 ARM64 `powerd` 读取的 `AppleRawExternalConnected` 布尔属性，连接状态未知时保留上次结果。充电电流策略、采样周期和容量计算保持不变。
-- 更新 lapis 标准 GLINK 查询测试，新增[电源属性发布回归测试](BUILD.md#电量显示主机回归)。同一启动周期的充电显示仍待实机验证。
+- 更新 lapis 标准 GLINK 查询测试，新增[电源属性发布回归测试](BUILD.md#电量显示主机回归)。首轮实机在同一次启动内覆盖电脑 USB 净放电、拔线及原装充电器供电，129 组配对采样中 `ioreg` 与 `pmset` 电量均一致。
 
 ## RELEASE03 · 2026-12-21 · NativeMetal、WebKit 与并发转码
 
