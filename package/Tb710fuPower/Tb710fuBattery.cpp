@@ -243,6 +243,8 @@ class Tb710fuBattery : public IOPMPowerSource {
         setBatteryInstalled(s.present);
         if (s.external_known) {
             setExternalConnected(s.external);
+            // arm64 powerd uses the raw connection state to suppress capacity increases on battery.
+            flag("AppleRawExternalConnected", s.external);
             setExternalChargeCapable(s.external);
         }
         if (s.external_known && s.status_known) setIsCharging(s.charging);
