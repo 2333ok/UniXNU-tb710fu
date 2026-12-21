@@ -24,3 +24,6 @@ patches/ufs/0010-event-driven-root-publication.patch whitespace=-blank-at-eol
 patches/xnu/core/0025-tb710fu-platform-sleep.patch whitespace=-space-before-tab,-blank-at-eol
 patches/release01/*.patch whitespace=-blank-at-eol,-space-before-tab
 patches/release01/uefi-sec.patch -text
+patches/ufs/0016-tb710fu-stream-prdt.patch whitespace=-blank-at-eol
+patches/xnu/core/0056-locationd-state.patch whitespace=-blank-at-eol,-space-before-tab
+patches/xnu/core/0057-macos-dev-overhead.patch whitespace=-blank-at-eol,-space-before-tab
