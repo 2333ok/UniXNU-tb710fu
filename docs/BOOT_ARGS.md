@@ -88,7 +88,8 @@ tb710fu-touch=3 tb710fu-keys=1
 |---|---|---|
 | `gpu-power=9` | `9` | Full Adreno 750 bring-up ladder: stages 1–9 (GCC/GPUCC clocks, CX/GX GDSCR, SMMU CB0 4 KiB tables, GMU firmware + HFI, ZAP secure exit, CP ring, NativeAdrenoABI v2 live). |
 | `gpu-metal=1` | `1` | Publishes `AGXAccelerator` (`MetalPluginName=NativeAdrenoMetal`, `MetalPluginClassName=NativeAdrenoMetalDevice`) and serves `AGXDeviceUserClient`. |
-| `gpu-addon=1` | `1` | Stages `/Library/GPUBundles/NativeAdrenoMetal.bundle` (13 files) and shader cache from the combined `GpuAddon` payload. |
+| `gpu-addon=1` | `1` | Stages `/Library/GPUBundles/NativeAdrenoMetal.bundle` from the combined `GpuAddon` payload. |
+| `gpu-bundle-system=1` | `1` | Presents the GPU bundles read-only under `/System/Library/Extensions` and covers the Data search path for this boot. |
 
 ### ADSP & Battery (`Tb710fuAdsp` + `Tb710fuPower`)
 | Argument | Value | Purpose |

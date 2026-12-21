@@ -4,6 +4,14 @@
 
 基于 `v0.2-release02`，主线插件固定在 UniXNU/NativeMetal `db624fa1`，配套 limingerf/UniXNU-tb710fu `627d65fa` 的 18 个补丁和 `cf03f362` 的间接绘制依赖测试。包括 IOSurface 空几何恢复、A750 VSC 按需分配、AIR 参数编码及 FP16 修复。板级 GPU 内核驱动和显示配置沿用 RELEASE02。
 
+### WebKit 与 VideoToolbox · 主机验证
+
+- `390ca5e` 启用 UniXNU 的只读系统扩展视图，打包时核对默认启动项的 GPU 参数及 DarwinBoot 长度。独立镜像 66,551,808 字节。
+- `30ea633` 让同一 VideoToolbox 客户端的编码样本分片连续入队，发送完成后释放锁再等回复。入队失败时停止发送后续分片。主机回放 90 帧 H.264，其中 57 帧分片，共 148 条样本消息。并发回复未插入样本内部，重组后的编码数据逐字节一致。
+- 含两项变更的镜像 66,555,904 字节，80 MiB FAT 余量 179,200 字节。两份镜像均通过插件签名与信任模块核对、Block ABI、内核解压回读、FAT、AVB 及各 10 组 BootShim 模拟。实机待验项目见 [KNOWN_ISSUES.md](KNOWN_ISSUES.md)。
+
+### UBWC 与 Metal · 实机基线 `14203b6`
+
 - 直接派发在管线特化前检查网格和线程组大小，非法参数写入命令缓冲区错误。按线程派发仅为不完整的末组设置尾组大小。
 - A750 共享 BGRA8 渲染目标沿用上游布局选择。512×512 普通纹理在默认 UBWC 和线性布局下均通过上传与渲染读回。
 - [原生程序](tests/tb520fu_metal.m)和[JavaScript 脚本](tests/tb520fu_metal.js)在候选上各通过六项，RELEASE02 各通过三项纹理测试。编译与 Data 卷更新行为见 [BUILD.md](BUILD.md)，实机验收范围见 [KNOWN_ISSUES.md](KNOWN_ISSUES.md)。

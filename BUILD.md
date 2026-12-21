@@ -57,7 +57,14 @@ JOBS=12 ./release/release01/build.sh "$deps"
 
 构建只替换原始 `power-wifi.addon` 内的四个插件文件，保留发布标记、Wi-Fi 和其余附件。内核采用 LZMA preset 8，ADSP 固件使用 Zopfli 生成相同格式的 zlib 流，解压后与原文件逐字节比对。FAT 仍为 80 MiB。
 
-**实机行为**　`gpu-addon=1` 会在启动时将有变化的插件文件写入 Data 的 `/Library/GPUBundles/NativeAdrenoMetal.bundle`，临时启动也会更新。使用 RELEASE02 临时启动可重新部署原插件。运行版本以该目录下 `Contents/Resources/gpu-build.json` 的 `driver_rev` 及 `codesign -dv --verbose=4` 的 CDHash 为准。仅核对内核 UUID 无法区分用户态插件。
+**插件路径**　`gpu-addon=1` 将变更的插件文件部署到 Data，临时启动也会更新。候选的 `gpu-bundle-system=1` 让 UniXNU 将 GPU 目录以只读方式叠加到系统扩展目录，同时遮盖原搜索路径。这两个挂载仅在本次启动有效。
+
+| 镜像 | 运行时检查的插件路径 |
+|---|---|
+| 系统扩展视图候选 | `/System/Library/Extensions/NativeAdrenoMetal.bundle` |
+| RELEASE02 | `/Library/GPUBundles/NativeAdrenoMetal.bundle` |
+
+运行版本以对应路径下 `Contents/Resources/gpu-build.json` 的 `driver_rev` 及 `codesign -dv --verbose=4` 的 CDHash 为准。用 `codesign --verify --strict` 检查签名。候选还需核对挂载点和 `com.apple.WebKit.GPU` 的实际插件映射，Safari 主进程可单独加载插件。使用 RELEASE02 临时启动可重新部署原插件。
 
 ## 六项 Metal 对照测试
 
@@ -89,6 +96,19 @@ NATIVE_METAL_LOG_TEX_LAYOUT=1 NATIVE_METAL_DISABLE_SHARED_RT_UBWC=1 osascript -l
 `caffeinate -di ./tb520fu-metal --stress 1800` 在六项通过后运行 30 分钟。每轮向 1,048,576 个元素连续派发 8 次位运算，轮换抽检 1,024 个结果。随后执行 32 次小规模计算、一次纹理上传读回及两组各 16 帧渲染读回。程序按分钟输出累计轮数、派发和绘制次数，计数不含开头六项。记录进程退出码、WindowServer、Dock、Finder 的 PID 和 `pmset -g batt`、`pmset -g therm` 输出。
 
 在 Safari 打开[图形测试页](tests/tb520fu_webgl.html)，检查 Canvas 2D 单像素读回及 WebGL 2 连续 600 帧绘制读回。页面标题显示结果。通过本机 HTTP 服务加载时，页面还会请求 `/result/<结果>`，可从访问日志读取。
+
+### VideoToolbox 编码样本分片
+
+在仓库根目录执行主机测试，覆盖 16 KiB 消息边界、三段样本重组、丢帧通知及中途和末段入队失败。
+
+```bash
+mkdir -p out/metal-webkit
+g++ -std=c++17 -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer \
+  -Ipackage/Tb710fuIris/qcom-iris/kernel tests/tb520fu_vt_sample.cpp -o out/metal-webkit/vt-sample
+UBSAN_OPTIONS=halt_on_error=1 out/metal-webkit/vt-sample
+```
+
+实机对照使用同一段 1280×720、30 fps、90 帧 H.264 视频，分别在空载和上述压测期间运行 `avconvert --source in.mp4 --preset Preset640x480 --output result.mp4`，每次使用独立输出名。记录每次退出码、VTEncoderXPCService 和 Metal 日志，并解码核对 640×360 输出的 90 帧。Metal 提交成功仅覆盖转码流程的一部分。
 
 ## 输出与校验
 

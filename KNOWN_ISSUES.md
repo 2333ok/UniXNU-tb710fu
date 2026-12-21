@@ -10,8 +10,10 @@
 
 ### NativeMetal 主线候选的应用兼容性
 
+以下实机结果来自 `14203b6`。系统扩展视图和编码样本发送修改仅完成主机验证。上游 sheng 的早期系统扩展视图曾因 IOGPU 拒绝插件而导致 WindowServer 启动失败。当前板级内核包含 bindfs 挂载标签补丁，仍需在 lapis 上确认桌面启动、WebKit GPU 插件映射和 WebGL 2 读回。
+
 - **Safari**　RELEASE02 两次在 OpenGL 初始化期间触发 `MTLReleaseAssertionFailure` 并退出。候选镜像 `14203b6` 能启动 Safari、通过 Canvas 2D 像素读回并播放本地 H.264 到结束。[WebGL 2 测试](tests/tb520fu_webgl.html)在持续负载和停止负载后均于顶点着色器编译时报告上下文丢失。Safari 主进程加载了插件，独立的 `com.apple.WebKit.GPU` 进程日志显示文件系统沙箱拒绝映射 `/Library/GPUBundles/NativeAdrenoMetal.bundle/Contents/MacOS/NativeAdrenoMetal`。
-- **转码**　候选在持续负载下三次 `avconvert` 中两次成功。失败时日志列出的 16 次 Metal 提交均成功，VTEncoderXPCService 报告 SampleBuffer 错误 `-12731` 和 FigXPCUtilities 错误 `-16151`，根因待查。停止负载后复测成功。三份成功输出均为 640×360、90 帧 H.264。
+- **转码**　候选在持续负载下三次 `avconvert` 中两次成功。失败时日志列出的 16 次 Metal 提交均成功，VTEncoderXPCService 报告 SampleBuffer 错误 `-12731` 和 FigXPCUtilities 错误 `-16151`。`-12731` 表示样本缓冲区缺少必需参数。上轮日志未记录具体缺失字段或分片次序，尚不能确认与发送并发有关。停止负载后复测成功。三份成功输出均为 640×360、90 帧 H.264。
 - **桌面应用**　预览打开 PNG，QuickTime Player 打开 MP4，国际象棋创建窗口。三者均加载了候选插件。未验证 QuickTime 播放进度、棋局交互或窗口视觉质量。
 
 ## 2. RELEASE01 原始镜像的保留诊断项与验收范围
