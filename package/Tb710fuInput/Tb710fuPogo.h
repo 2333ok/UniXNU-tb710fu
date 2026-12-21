@@ -98,72 +98,7 @@ static const uint8_t kOwbKeyDict[64] = {
     0x6A, 0x21, 0xEB, 0x7E, 0x52, 0x5B, 0x3D, 0x9F, 0x85, 0xCB, 0x1F, 0x66, 0x73, 0x96, 0xA1, 0x60,
 };
 
-struct LapisPad {
-    int count, x, y, remainder;
-    uint8_t buttons;
-    int originX, originY, peak;
-    uint8_t arrow;
-    bool blocked;
-};
-
-struct PadReport {
-    int8_t dx, dy, wheel;
-    bool send;
-    uint8_t arrow;
-};
-
-static inline PadReport lapis_pad(LapisPad &p, const uint8_t *pay, int len)
-{
-    PadReport r{};
-    int n=0, x=0, y=0;
-    const uint8_t buttons=pay[2]&3u;
-    for (int off=3; off+4<len && off+4<2+pay[1]; off+=5) {
-        if (!(pay[off]&1)) continue;
-        x+=pay[off+1] | (pay[off+2]<<8);
-        y+=pay[off+3] | (pay[off+4]<<8);
-        ++n;
-    }
-    if (n==0) {
-        if (p.peak==3 && !p.blocked && !buttons) r.arrow=p.arrow;
-        p.peak=0;
-        p.blocked=false;
-        p.arrow=0;
-    } else {
-        if (n>p.peak) p.peak=n;
-        if (buttons || p.buttons) p.blocked=true;
-        if (n==3 && p.count!=3) {
-            p.originX=x;
-            p.originY=y;
-            p.arrow=0;
-        }
-        if (n==3 && !p.arrow) {
-            const int sx=x-p.originX, sy=y-p.originY;
-            const int ax=sx<0?-sx:sx, ay=sy<0?-sy:sy;
-            // 300 units per contact. Swipe left reveals the space on the right.
-            if (ax>=900 && ax>ay*2) p.arrow=sx<0?0x4f:0x50;
-            if (ay>=900 && ay>ax*2) p.arrow=sy<0?0x52:0x51;
-        }
-    }
-    if (n!=p.count || p.peak>=3) {
-        p.remainder=0;
-    } else if (n==1) {
-        int dx=(x-p.x)/2, dy=(y-p.y)/2;
-        r.dx=dx>127?127:dx< -127?-127:dx;
-        r.dy=dy>127?127:dy< -127?-127:dy;
-    } else if (n==2) {
-        // Sum of both Y coordinates preserves half-unit centroid movements.
-        const int delta=p.remainder+p.y-y;
-        const int steps=delta/16;
-        p.remainder=delta%16;
-        r.wheel=steps>127?127:steps< -127?-127:steps;
-    }
-    r.send=buttons!=p.buttons || r.dx || r.dy || r.wheel;
-    p.buttons=buttons;
-    p.count=n;
-    p.x=x;
-    p.y=y;
-    return r;
-}
+#include "Tb710fuPogoPad.h"
 
 struct tb710fu_pogo_state {
     Region se7;
@@ -182,7 +117,7 @@ struct tb710fu_pogo_state {
     uint32_t txSeq;
     uint8_t rxRaw[512];
     size_t rxRawLen;
-    LapisPad pad;
+    PogoPad pad;
     uint32_t rxFrames;
     uint32_t rxErrors;
     uint32_t txFrames;

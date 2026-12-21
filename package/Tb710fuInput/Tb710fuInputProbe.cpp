@@ -1281,7 +1281,6 @@ bool pogo_mouse_submit(uint8_t buttons, int8_t dx, int8_t dy, int8_t wheel)
     return submit_report(gPogoMouseDevice, gBuf->pogoMouseVtable, gPogoMouseReport, report, sizeof(report)) == kIOReturnSuccess;
 }
 
-static bool lapisKeyHeld;
 void pogo_keyboard_submit(const uint8_t report[8])
 {
     if (!gKeyboardDevice || !gKeyboardVtableReady || !gKeyboardReport || !report) return;
@@ -2509,7 +2508,6 @@ void keys_start(void)
                     gPogoState.pad = {};
                     __atomic_store_n(&gPogoMediaBits, 0u, __ATOMIC_RELEASE);
                     uint8_t emptyKb[8] = {};
-                    lapisKeyHeld=false;
                     pogo_keyboard_submit(emptyKb);
                     pogo_mouse_submit(0u, 0, 0, 0);
                     pogo_power_set(&gPogoState, false);
@@ -2569,13 +2567,11 @@ void keys_start(void)
                                             plen > 5 ? pay[5] : 0u);
                             }
                             if (evt == TB710FU_POGO_EVT_KEYPRESS && plen >= 10) {
-                                lapisKeyHeld = pay[2]!=0;
-                                for (int k=4; k<10; ++k) lapisKeyHeld |= pay[k]!=0;
-                                if (lapisKeyHeld && gPogoState.pad.count) gPogoState.pad.blocked=true;
                                 pogo_keyboard_submit(&pay[2]);
                             } else if (evt == TB710FU_POGO_EVT_MMKEY && plen >= 4) {
                                 const uint16_t c0 = (uint16_t)pay[2] | ((uint16_t)pay[3] << 8);
                                 const uint16_t c1 = (plen >= 6) ? ((uint16_t)pay[4] | ((uint16_t)pay[5] << 8)) : 0u;
+                                pogo_pad_toggle(gPogoState.pad, c0 == 0x0392u || c1 == 0x0392u);
                                 uint32_t mbits = 0u;
                                 const uint16_t codes[2] = {c0, c1};
                                 for (unsigned ci = 0u; ci < 2u; ++ci) {
@@ -2588,26 +2584,7 @@ void keys_start(void)
                                 __atomic_store_n(&gPogoMediaBits, mbits, __ATOMIC_RELEASE);
                                 TB710FU_LOG("pogo: mmkey c0=0x%04x c1=0x%04x bits=0x%x\n", c0, c1, mbits);
                             } else if (evt == TB710FU_POGO_EVT_TOUCH && plen >= 3) {
-                                auto &p = gPogoState.pad;
-                                const int prev = p.count;
-                                if (lapisKeyHeld) p.blocked=true;
-                                const PadReport r = lapis_pad(p, pay, plen);
-                                if (r.arrow && !lapisKeyHeld) {
-                                    uint8_t chord[8]={1,0,r.arrow};
-                                    pogo_keyboard_submit(chord);
-                                    chord[0]=chord[2]=0;
-                                    pogo_keyboard_submit(chord);
-                                    TB710FU_LOG("E179 gesture: ctrl arrow=%x\n",r.arrow);
-                                }
-                                static unsigned frames, wheels, rejected;
-                                ++frames;
-                                if (r.wheel) ++wheels;
-                                if (r.send && !pogo_mouse_submit(p.buttons,r.dx,r.dy,r.wheel)) ++rejected;
-                                if (prev != p.count || (frames & 63u)==1u || (r.wheel && wheels<=4)) {
-                                    TB710FU_LOG("E179 pad: len=%d declared=%u flags=%x/%x n=%d sum=%d,%d wheel=%d attempts=%u rejected=%u\n",
-                                       plen,pay[1],plen>3?pay[3]:0,plen>8?pay[8]:0,p.count,p.x,p.y,
-                                       (int)r.wheel,wheels,rejected);
-                                }
+                                pogo_pad_frame(gPogoState.pad, pay, plen, now_ns());
                             }
                             gPogoState.rxRawLen = 0u;
                         } else if (gPogoState.rxRawLen > 128u) {
@@ -2616,7 +2593,8 @@ void keys_start(void)
                         }
                     }
                 }
-                IOSleep(5);
+                pogo_pad_release(gPogoState.pad, now_ns());
+                IOSleep(2);
             }
             thread_terminate(current_thread());
         };
