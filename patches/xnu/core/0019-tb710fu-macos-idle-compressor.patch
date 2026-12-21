@@ -7,8 +7,8 @@ On arm64 without __ARM_16K_PG__, PAGE_SHIFT expands to runtime extern int PAGE_S
 4 KiB checks must run at runtime (PAGE_SHIFT == 12) rather than #if PAGE_SHIFT == 12. Scale macOS
 free-page limits 4x in vm_page_free_reserve() (27/55/64 MiB byte parity with Apple Silicon 16 KiB)
 and start a MAXPRI_THROTTLE VM_idle_compress thread that runs vm_pageout_page_queue() in <= 4096-page
-(16 MiB) sub-batches up to vm_idle_compress_batch_pages total per tick (default target 3200 MiB,
-delay 30s), re-checking used/compressor/free/hibernation guards before every sub-batch, backing off
+(16 MiB) sub-batches up to vm_idle_compress_batch_pages total per tick (target 70% of usable RAM and
+delay 180s above 8 GiB), re-checking used/compressor/free/hibernation guards before every sub-batch, backing off
 after a cold-sweep streak on hot working sets, and never invoking swap directly.
 The adaptive default yields to pageout and heavy refaults, budgets at most one sub-batch
 per tick, and keeps active pages for the ordinary VM scanner.
@@ -72,7 +72,7 @@ diff --git a/osfmk/vm/vm_pageout.c b/osfmk/vm/vm_pageout.c
  	}
  
  	if (vm_page_free_target < vm_page_free_min + 5) {
-@@ -6004,6 +6019,280 @@ vm_pageout(void)
+@@ -6004,6 +6019,305 @@ vm_pageout(void)
  
  
  
@@ -133,6 +133,24 @@ diff --git a/osfmk/vm/vm_pageout.c b/osfmk/vm/vm_pageout.c
 +	    vm_compressor_low_on_space() ||
 +	    vm_compressor_out_of_space() ||
 +	    vm_page_free_count < vm_page_free_min) {
++		return false;
++	}
++
++	/* Leave half the compressor pool available for demand paging. */
++	if (c_segment_pages_compressed_limit > 0 &&
++	    (uint64_t)vm_compressor_pages_compressed() >=
++	    ((uint64_t)c_segment_pages_compressed_limit * 50ULL) / 100ULL) {
++		return false;
++	}
++	uint64_t incore_segs = os_atomic_load(&c_segment_count, relaxed);
++#if CONFIG_FREEZE
++	if (freezer_incore_cseg_acct) {
++		const uint64_t swapped = (uint64_t)os_atomic_load(&c_swappedout_count, relaxed) +
++		    (uint64_t)os_atomic_load(&c_swappedout_sparse_count, relaxed);
++		incore_segs = (incore_segs > swapped) ? (incore_segs - swapped) : 0;
++	}
++#endif /* CONFIG_FREEZE */
++	if (c_segments_nearing_limit > 0 && incore_segs >= (c_segments_nearing_limit / 2u)) {
 +		return false;
 +	}
 +
@@ -275,8 +293,9 @@ diff --git a/osfmk/vm/vm_pageout.c b/osfmk/vm/vm_pageout.c
 +		 */
 +		if (moved >= 512u) {
 +			zero_move_streak = 0;
-+			if (sleep_sec > 2u) {
-+				sleep_sec = 2u;
++			const uint32_t min_sleep = sleep_sec > 4u ? sleep_sec / 2u : 2u;
++			if (sleep_sec > min_sleep) {
++				sleep_sec = min_sleep;
 +			}
 +		} else if (moved > 0u) {
 +			zero_move_streak = 0;
@@ -286,7 +305,7 @@ diff --git a/osfmk/vm/vm_pageout.c b/osfmk/vm/vm_pageout.c
 +			}
 +			if (zero_move_streak >= VM_IDLE_COMPRESS_BACKOFF_STREAK) {
 +				uint32_t backoff = vm_idle_compress_interval_sec * 4u;
-+				uint32_t cap = (sleep_sec > 15u) ? sleep_sec : 15u;
++				uint32_t cap = sleep_sec > 5u ? sleep_sec * 3u : 15u;
 +				sleep_sec = (backoff > cap) ? cap : backoff;
 +			}
 +		}
@@ -301,6 +320,12 @@ diff --git a/osfmk/vm/vm_pageout.c b/osfmk/vm/vm_pageout.c
 +	if (!VM_CONFIG_COMPRESSOR_IS_PRESENT || PAGE_SHIFT != 12 ||
 +	    max_mem <= (4ULL * 1024ULL * 1024ULL * 1024ULL)) {
 +		return;
++	}
++	if (max_mem > (8ULL << 30)) {
++		vm_idle_compress_target_mb = (uint32_t)(max_mem >> 20) * 7u / 10u;
++		vm_idle_compress_interval_sec = 10;
++		vm_idle_compress_batch_pages = 8192;
++		vm_idle_compress_startup_delay_sec = 180;
 +	}
 +	PE_parse_boot_argn("vm_idle_compress_target_mb",
 +	    &vm_idle_compress_target_mb, sizeof(vm_idle_compress_target_mb));
@@ -353,7 +378,7 @@ diff --git a/osfmk/vm/vm_pageout.c b/osfmk/vm/vm_pageout.c
  kern_return_t
  vm_pageout_internal_start(void)
  {
-@@ -6087,6 +6376,9 @@ vm_pageout_internal_start(void)
+@@ -6087,6 +6401,9 @@ vm_pageout_internal_start(void)
  			panic("vm_pageout: Unable to create compressor thread no. %d (%d)\n", i, result);
  		}
  	}
