@@ -152,6 +152,17 @@ def find_tool(name: str, extra_paths: tuple[str, ...] = ()) -> str | None:
 
 
 def resolve_macos_tools(framework: Path) -> dict[str, str]:
+    if sys.platform == "linux":
+        sdk = os.environ["SDKROOT"]
+        require((Path(sdk) / "System/Library/PrivateFrameworks/IOGPU.framework/IOGPU.tbd").is_file(),
+                "SDKROOT must provide IOGPU.tbd")
+        return {
+            "sdk": sdk, "clang": "clang", "clang++": "clang++",
+            "ar": "llvm-ar", "strip": "llvm-strip", "otool": "llvm-otool",
+            "nm": "llvm-nm", "lipo": "llvm-lipo", "llvm_objcopy": "llvm-objcopy",
+            "cargo": "cargo", "ld": os.environ["LD64"],
+            "rust_pac_rewrite": str(Path(__file__).with_name("rust-pac-rewrite.py")),
+        }
     sdk = capture(["xcrun", "--sdk", "macosx", "--show-sdk-path"])
     clang = capture(["xcrun", "--sdk", "macosx", "--find", "clang"])
     clangxx = capture(["xcrun", "--sdk", "macosx", "--find", "clang++"])
@@ -307,6 +318,10 @@ def prepare_mesa_compiler_archives(framework: Path, mesa_src: Path, mesa_build: 
     env = {k: v for k, v in os.environ.items() if not k.startswith(("IR3_", "FD_MESA_", "NIR_", "MESA_SHADER_", "TU_"))}
     env.update(CC=tools["clang"], CXX=tools["clang++"], CFLAGS="", CXXFLAGS="", CPPFLAGS="", LDFLAGS="")
 
+    if sys.platform == "linux":
+        # Meson only builds compiler archives. The bundle itself requires Darwin ld64.
+        env.update(CC_LD="lld", CXX_LD="lld", OBJC_LD="lld")
+
     meson = find_tool("meson")
     ninja = find_tool("ninja")
     require(bool(meson) and bool(ninja), f"meson ({meson}) and ninja ({ninja}) are required")
@@ -443,7 +458,8 @@ def build_native_metal_v2(
         require(req.exists(), f"Missing NativeMetal input: {req}")
 
     schema_test = work / "schema_layout_test"
-    run([tools["clang++"], "-std=c++20", "-isysroot", tools["sdk"], "-I", schema_inc,
+    host_sdk = [] if sys.platform == "linux" else ["-isysroot", tools["sdk"]]
+    run([tools["clang++"], "-std=c++20", *host_sdk, "-I", schema_inc,
          source / "schema/tests/schema_layout_test.cpp", "-o", schema_test])
     run([schema_test])
     obj_dir = work / "objs"
@@ -492,6 +508,9 @@ def build_native_metal_v2(
         "-isystem", pm4_dir / "third_party/mesa-registers/generated",
         "-isystem", pm4_dir / "third_party/mesa-registers",
     ]
+    if sys.platform == "linux":
+        # Clang 23 warns on omitted zero-valued register fields in C++20 initializers.
+        pm4_inc.append("-Wno-missing-designated-field-initializers")
     pm4_objs = []
     for name in PM4_SOURCES:
         src = pm4_dir / "src" / name
@@ -579,6 +598,8 @@ def build_native_metal_v2(
     run([tools["ar"], "rcs", air_lib, *air_objs])
 
     # 4. Link arm64e MH_BUNDLE
+    if sys.platform == "linux":
+        common_flags.append("--ld-path=" + tools["ld"])
     out_dir.mkdir(parents=True, exist_ok=True)
     out_bundle = out_dir / "NativeAdrenoMetal.bundle"
     if out_bundle.exists():
@@ -632,7 +653,7 @@ def build_native_metal_v2(
     hygiene = audit_post_link_macho(exe, tools)
     gpu_build = {
         "backend": "native_adreno750",
-        "board": "tb710fu",
+        "board": "tb520fu",
         "chip_id": "0x43051401",
         "driver": "NativeAdrenoMetalV2",
         "driver_repository": "https://github.com/UniXNU/NativeMetal",
@@ -649,13 +670,18 @@ def build_native_metal_v2(
     }
     (res_dir / "gpu-build.json").write_text(json.dumps(gpu_build, indent=2) + "\n", encoding="utf-8")
 
-    run([tools["codesign"], "--force", "--sign", "-", "--pagesize", "4096", "--identifier", "org.blu-sharky.NativeAdrenoMetal", out_bundle])
-    run([tools["codesign"], "--verify", "--strict", out_bundle])
-    sig = subprocess.run([tools["codesign"], "--display", "--verbose=4", str(out_bundle)], check=True, capture_output=True, text=True).stderr
-    require(bool(re.search(r"^Page size=4096$", sig, re.M)), "Signature must use 4 KiB pages")
-    cdhash_m = re.search(r"^CDHash=([0-9a-f]{40})$", sig, re.M)
-    require(cdhash_m is not None, f"Could not extract CDHash from codesign output:\n{sig}")
-    cdhash = cdhash_m.group(1)
+    if sys.platform == "linux":
+        from metal_signature import cdhash as read_cdhash
+        run(["rcodesign", "sign", "-C", "/dev/null", out_bundle])
+        cdhash = read_cdhash(exe.read_bytes(), out_bundle).hex()
+    else:
+        run([tools["codesign"], "--force", "--sign", "-", "--pagesize", "4096", "--identifier", "org.blu-sharky.NativeAdrenoMetal", out_bundle])
+        run([tools["codesign"], "--verify", "--strict", out_bundle])
+        sig = subprocess.run([tools["codesign"], "--display", "--verbose=4", str(out_bundle)], check=True, capture_output=True, text=True).stderr
+        require(bool(re.search(r"^Page size=4096$", sig, re.M)), "Signature must use 4 KiB pages")
+        cdhash_m = re.search(r"^CDHash=([0-9a-f]{40})$", sig, re.M)
+        require(cdhash_m is not None, f"Could not extract CDHash from codesign output:\n{sig}")
+        cdhash = cdhash_m.group(1)
 
     # 7. Pack NGPUADD2 container using official UniXNU/scripts/make-gpu-addon.py
     addon_bin = out_dir / "gpuaddon.bin"
@@ -697,10 +723,10 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--source", type=Path, default=Path("external/NativeMetal"), help="Clean checkout of the pinned UniXNU/NativeMetal commit")
     ap.add_argument("--framework", type=Path, default=Path(".work/UniXNU"), help="Pinned UniXNU framework checkout")
-    ap.add_argument("--mesa-src", type=Path, default=Path(".work/mesa-src"), help="Mesa 85fda3b36405 sparse checkout")
-    ap.add_argument("--mesa-build", type=Path, default=Path(".work/mesa-compiler-macos27"), help="Mesa compiler-only arm64e build dir")
+    ap.add_argument("--mesa-src", type=Path, default=Path("out/mesa-src"), help="Mesa 85fda3b36405 sparse checkout")
+    ap.add_argument("--mesa-build", type=Path, default=Path("out/mesa-compiler-macos27"), help="Mesa compiler-only arm64e build dir")
     ap.add_argument("--out", type=Path, default=Path("build/tb710fu-native-metal-v2"), help="Output directory")
-    ap.add_argument("--work", type=Path, default=Path(".work/native-metal-v2-work"), help="Intermediate build dir")
+    ap.add_argument("--work", type=Path, default=Path("out/native-metal-v2-work"), help="Intermediate build dir")
     ap.add_argument("--publish", action="store_true", help="Include GPUBundles/NativeAdrenoMetal.publish marker")
     ap.add_argument("--budget-bytes", type=int, default=12 * 1024 * 1024, help="Max compressed NGPUADD2 size")
     args = ap.parse_args(argv)
