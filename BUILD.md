@@ -63,15 +63,17 @@ JOBS=12 ./release/release01/build.sh "$deps"
 
 ## 扬声器 HAL 与信任缓存
 
-复现音频实测版本使用 `27377cb`，构建当前版本使用本地 `tb520fu`。Linux 构建复用 NativeMetal 的 SDK、ld64 和 rcodesign，输出目录下有三份配套文件。
+复现音频实测版本使用 `27377cb`，构建本轮清理版本使用 `fix/audio-remove-legacy-defaults`。Linux 构建复用 NativeMetal 的 SDK、ld64 和 rcodesign，输出目录下有三份配套文件。
 
 - `audio/Tb710fuAudio.driver/` 是签名后的 arm64e 插件。保留整个目录，包括 Info.plist 和 CodeResources。
 - `audio/trust.json` 记录本次 HAL 的 CDHash。
-- `images/tc-audio.bin` 写入 FAT 的 `EFI/UniXNU/Payloads/kernel.macho.trustcache`。构建替换 GPU 条目，加入新 HAL 并保留 Data 上的旧 HAL，重排 owner 模块并更新后续模块偏移。
+- `images/tc-audio.bin` 写入 FAT 的 `EFI/UniXNU/Payloads/kernel.macho.trustcache`。清理版将基础缓存中的 GPU 和旧 HAL 条目分别替换为本次构建的 CDHash。owner 模块排序后条目总数不变，其余模块及偏移保持原样。
 
 HAL 独立安装在 Data 卷的 `/Library/Audio/Plug-Ins/HAL/Tb710fuAudio.driver`。仅临时启动不会替换 HAL。安装前备份原目录，配套使用同次构建的镜像和插件。回到仅信任旧 HAL 的镜像前恢复原插件。
 
-实测版本的 HAL CDHash 为 `cf6ab9329c18709f20461f3dc28c970b9da1fab2`。核对时以当前构建的 `audio/trust.json` 为准。用 `codesign --verify --strict` 检查插件目录，并将 `codesign -dv --verbose=4` 的 CDHash 与记录比对。重启后先读取音量和静音，再进行播放测试。
+清理版本需配套更换 HAL。仅启动新镜像可能导致 Data 上的旧插件无法加载。
+
+`27377cb` 实测版本的 HAL CDHash 为 `cf6ab9329c18709f20461f3dc28c970b9da1fab2`。核对时以当前构建的 `audio/trust.json` 为准。用 `codesign --verify --strict` 检查插件目录，并将 `codesign -dv --verbose=4` 的 CDHash 与记录比对。重启后先读取音量和静音，再进行播放测试。
 
 Linux 音频驱动与回调检查使用 `python3 scripts/check-tb710fu-audio-host.py` 和 `python3 scripts/check-tb710fu-mic-host.py`。macOS 上可执行以下存储测试，模拟 CoreAudio 主机和 IOKit 调用，无需播放声音。
 
