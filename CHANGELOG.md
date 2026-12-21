@@ -4,9 +4,11 @@
 
 基于 `v0.2-release02`，主线插件固定在 UniXNU/NativeMetal `db624fa1`，配套 limingerf/UniXNU-tb710fu `627d65fa` 的 18 个补丁和 `cf03f362` 的间接绘制依赖测试。包括 IOSurface 空几何恢复、A750 VSC 按需分配、AIR 参数编码及 FP16 修复。板级 GPU 内核驱动和显示配置沿用 RELEASE02。
 
-- 主机验证通过 C++ 结构布局、PM4 A740 ASan/UBSan 测试、53 项 metal-plan 及 23 项 XNU 后端测试。
-- Linux 离线全量构建 `b73e89a` 生成 66,551,808 字节临时镜像。80 MiB FAT 余量 169,472 字节，Block ABI、AVB 和 10 组 BootShim 模拟通过。
-- 插件为 arm64e，4 KiB 页签名通过 Apple `codesign --verify --strict` 独立校验。主线插件的实机运行状态需通过 [六项 Metal 测试](tests/tb520fu_metal.js) 和转码对照确认。构建与 Data 卷更新行为见 [BUILD.md](BUILD.md)。
+- 直接派发在管线特化前检查网格和线程组大小，非法参数写入命令缓冲区错误。按线程派发仅为不完整的末组设置尾组大小。
+- A750 上单层、单级、单采样且无着色器写入的共享 BGRA8 二维渲染目标使用线性布局，上传和读回走 CPU 行复制。
+- 新增[六项原生 Metal 测试](tests/tb520fu_metal.m)，与原 JavaScript 测试对照。编译与 Data 卷更新行为见 [BUILD.md](BUILD.md)，实机验收范围见 [KNOWN_ISSUES.md](KNOWN_ISSUES.md)。
+- 主机 PM4 ASan/UBSan 测试覆盖两种线程组规模、4,096 线程整组、4,097 线程尾组及非法维度。53 项 metal-plan 和 23 项 XNU 后端测试通过。
+- Linux 离线全量构建 `2aa4e63` 生成 66,555,904 字节临时镜像。80 MiB FAT 余量 176,128 字节，插件签名检查、Block ABI、AVB 和 10 组 BootShim 模拟通过。
 
 ## RELEASE02 · 2026-12-21 · P0 第一批移植
 

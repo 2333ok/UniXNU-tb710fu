@@ -59,7 +59,21 @@ JOBS=12 ./release/release01/build.sh "$deps"
 
 **实机行为**　`gpu-addon=1` 会在启动时将有变化的插件文件写入 Data 的 `/Library/GPUBundles/NativeAdrenoMetal.bundle`，临时启动也会更新。使用 RELEASE02 临时启动可重新部署原插件。运行版本以该目录下 `Contents/Resources/gpu-build.json` 的 `driver_rev` 及 `codesign -dv --verbose=4` 的 CDHash 为准。仅核对内核 UUID 无法区分用户态插件。
 
-在平板上以 `osascript -l JavaScript < tests/tb520fu_metal.js` 运行六项图形测试，也可通过现有 SSH 标准输入传入脚本。测试有失败时返回非零。
+## 六项 Metal 对照测试
+
+在仓库根目录使用上面的 SDK 和工具链编译[原生测试](tests/tb520fu_metal.m)。
+
+```bash
+mkdir -p out/metal-grid-check
+clang -target arm64-apple-macos27.0 -isysroot "$SDKROOT" \
+  --ld-path="$PWD/out/nm-tools/darwin/bin/ld" -fobjc-arc -Wall -Wextra -Werror -O2 \
+  -framework Foundation -framework Metal tests/tb520fu_metal.m -o out/metal-grid-check/tb520fu-metal
+out/nm-tools/sign/bin/rcodesign sign -C /dev/null out/metal-grid-check/tb520fu-metal
+```
+
+在 macOS 上运行 `./tb520fu-metal`。程序直接传递 `MTLSize` 和 `MTLRegion`，对两种线程组规模和 `dispatchThreads` 各执行 32 轮，每轮重置并核对全部输出。纹理测试检查上传、普通渲染和缓冲区支持的渲染结果，逐像素比较 512×512 BGRA8 数据。普通纹理读回前将目标填为 `0xa5`，便于区分未写入和读到零。任一项目失败时退出码非零。
+
+保留 `osascript -l JavaScript < tests/tb520fu_metal.js` 作为历史对照。比较两个版本时分别运行同一份原生程序和同一份脚本，记录插件版本、各项结果和首个错误。
 
 ## 输出与校验
 
