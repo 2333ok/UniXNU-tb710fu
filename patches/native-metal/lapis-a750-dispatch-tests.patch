@@ -1,0 +1,50 @@
+Subject: [TB520FU] Check A750 direct dispatch dimensions and tail registers
+
+Upstream-Ref: UniXNU/NativeMetal@db624fa171b0a414a6fd400b20a479749941d123
+
+--- a/cpp/pm4-a740/tests/pm4_a740_test.cpp
++++ b/cpp/pm4-a740/tests/pm4_a740_test.cpp
+@@ -11623,6 +11623,43 @@
+         assert(got_nd7 == exp_nd7);
+         nm_pm4_a740_result_free(&res);
+ 
++        // A750: uniform dispatchThreadgroups and exact/tail dispatchThreads.
++        cfg.chip_id = NM_ADRENO750_CHIP_ID;
++        auto check_grid = [&](uint32_t groups, uint32_t local, uint32_t tail, uint32_t total) {
++            NmCommandRecord grid = disp;
++            grid.inline_args[0] = groups | (1ULL << 32);
++            grid.inline_args[1] = 1ULL | (uint64_t(tail) << 32) | (uint64_t(tail != 0) << 48);
++            grid.inline_args[2] = local | (1ULL << 32);
++            grid.inline_args[3] = 1ULL | (uint64_t(tail != 0) << 32);
++            auto bytes = build_batch(as_gen, {bind, grid}, ress,
++                                     {NmRelocEntry{0, 0, 0, ress[0].gpu_addr.va, 4, 0}}, {}, {});
++            const auto status = nm_pm4_a740_emit_batch_inprocess(bytes.data(), bytes.size(), as_gen, &cfg, &res);
++            if (!total) {
++                assert(status == NM_EMIT_ERR_INVALID_ARGUMENT);
++                return;
++            }
++            assert(status == NM_EMIT_OK);
++            uint32_t mask = 0;
++            const auto full = SP_CS_NDRANGE_0(A7XX, .kerneldim = 3, .localsizex = local - 1,
++                                              .localsizey = 0, .localsizez = 0);
++            const auto last = SP_CS_NDRANGE_7(A7XX, .localsizex = (tail ? tail : local) - 1,
++                                              .localsizey = 0, .localsizez = 0);
++            for (const auto &[reg, val] : extract_reg_writes(res.words, res.word_count)) {
++                if (reg == nd0_reg) { assert(val == full.value); mask |= 1; }
++                if (reg == nd0_reg + 1) { assert(val == total); mask |= 2; }
++                if (reg == nd0_reg + 3) { assert(val == 1); mask |= 4; }
++                if (reg == nd0_reg + 5) { assert(val == 1); mask |= 8; }
++                if (reg == nd7_reg) { assert(val == last.value); mask |= 16; }
++            }
++            assert(mask == 31);
++            nm_pm4_a740_result_free(&res);
++        };
++        check_grid(16384, 64, 0, 1048576);
++        check_grid(64, 64, 0, 4096);
++        check_grid(32, 128, 128, 4096);
++        check_grid(33, 128, 1, 4097);
++        check_grid(0, 64, 0, 0);
++        check_grid(64, 0, 0, 0);
+         // Negative: llx = 17 > lx = 16 -> NM_EMIT_ERR_INVALID_ARGUMENT
+         NmCommandRecord bad_llx = disp;
+         bad_llx.inline_args[1] = 1ULL | (17ULL << 32) | (7ULL << 48);
