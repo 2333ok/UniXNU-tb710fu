@@ -1,5 +1,10 @@
 # TB520FU 变更记录
 
+## RELEASE04 之后 · RootPolicies 与 dyld
+
+- 移除 XNU 0042。SourceStorage 在加载 APFS 和创建 NativeUfs 前统一验证根策略，验证失败仍停止启动。
+- 移植 [c3e8526](https://github.com/limingerf/UniXNU-tb710fu/commit/c3e8526a476af4eadb7bb849344a68b4d863f8d4)，在 4 KiB 页上为符合条件的用户空间预留保持 16 KiB 对齐。实机 32 次预留和 14 个系统动态库基址均满足对齐要求。
+
 ## RELEASE04 之后 · Terminal 短横线
 
 - 移植 [NativeMetal 0043](https://github.com/limingerf/UniXNU-tb710fu/commit/d3e08794c05c207106bf0d8666fc8c031d2db595)，在新建 IOSurface 导入前逐页预读。Adreno740 恢复上游 `fabdf173` 的只读映射策略，移除 E220 特例。

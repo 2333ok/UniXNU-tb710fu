@@ -15,6 +15,12 @@
 目标为 TB520FU（lapis），macOS 27.3（26C5035r），arm64e。
 构建入口为 `release/release01/build.sh`。每次从当前提交和本机只读依赖建立新的构建树，重新编译 UEFI、XNU 和驱动，完成 prelink、镜像打包和主机校验。
 
+## RootPolicies 与 dyld 实机对照
+
+`3e9ddaf` 的运行内核 UUID 为 `544720AC-91FD-357B-AA75-40B4B053CED0`。用 `sysctl -n kern.uuid` 对照构建目录内 `mach.development.bcm2837.unstripped` 的 UUID，外层 `kernel.macho` 有独立 UUID。
+
+临时启动验证了 1712 字节 RootPolicies 交接、只读密封根卷与 App 卷、192 GiB Data 跨重启读回和 16 MiB 文件复制。Calculator、Chess 可启动，原生与 JavaScript Metal 各通过六项，IOSurface 通过 27 组，转码 90 帧时间戳与输入一致。
+
 ## 运行
 
 在本机发布项目根目录执行以下命令。该目录包含 `work/UniXNU-tb520fu` 和 `device-dump/boot-chain`。
