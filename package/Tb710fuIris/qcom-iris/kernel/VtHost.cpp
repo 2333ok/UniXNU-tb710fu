@@ -1882,7 +1882,12 @@ void retireFrame(Session *s, Session::Frame *f) {
 
 // A coded CAPTURE buffer: its parameter sets kept, its picture handed over.
 void handleCoded(Session *s, unsigned index, uint32_t bytesused, uint32_t flags, int64_t frame) {
-    const uint8_t *p = s->capture[index].bytes, *end = p + bytesused;
+    // CAPTURE is reused. Discard lines speculatively loaded while the VPU owned it
+    // before looking for start codes or reading parameter sets.
+    Mapped &coded = s->capture[index];
+    if (bytesused > coded.length) { failed(102, int32_t(bytesused)); return; }
+    coded.buffer->performOperation(kIOMemoryIncoherentIOFlush, 0, bytesused);
+    const uint8_t *p = coded.bytes, *end = p + bytesused;
     uint8_t *avcc = static_cast<uint8_t *>(IOMalloc(bytesused + 64));
     if (!avcc) return;
     uint32_t avccSize = 0;
