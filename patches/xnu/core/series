@@ -28,3 +28,4 @@
 0052-lapis-kqueue-discover-only.patch
 0053-lapis-outside-best-cluster.patch
 0055-lapis-block-abi.patch
+0056-locationd-state.patch
