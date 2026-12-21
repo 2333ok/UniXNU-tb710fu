@@ -1,0 +1,158 @@
+diff --git a/NativeAdrenoPublish.cpp b/NativeAdrenoPublish.cpp
+index 594c2ff..f021175 100644
+--- a/NativeAdrenoPublish.cpp
++++ b/NativeAdrenoPublish.cpp
+@@ -28,7 +28,6 @@
+ #include "NativeAdrenoSubmitDiagnostic.h"
+ #include "NativeAdrenoGpuContext.h"
+ #include "NativeAdrenoPool.h"
+-#include "NativeGpuTrace.inc"
+ 
+ extern "C" void proc_selfname(char *, int);
+ extern "C" int proc_selfpid(void);
+@@ -53,7 +52,6 @@ extern "C" void native_adreno_submit_rejected(uint32_t stage,uint32_t index,
+         pid,stage,index,status,(unsigned long long)handle,(unsigned long long)iova,
+         (unsigned long long)bytes,(unsigned long long)mapped_iova,
+         (unsigned long long)mapped_bytes,(unsigned long long)detail);
+-    gpuTraceEvent(GpuTraceSubmitRejected,pid,stage,index,status,handle,iova,bytes,mapped_iova,mapped_bytes,detail);
+ }
+ /* The system's render server, the process that composes the display: backboardd on iPadOS, WindowServer on macOS. It gets the
+  * reserved row 0 and its mailbox page, the cache export and its own report line. */
+@@ -442,7 +440,6 @@ static void recoveryLine(const char *text)
+     IOLog("[adreno recovery] %s\n",text);
+     uint64_t values[12]={};
+     strlcpy(reinterpret_cast<char *>(&values[1]),text,sizeof(values)-sizeof(values[0]));
+-    native_gpu_trace_record(GpuTraceProblem,0,values,12);
+ }
+ /* The board's GPU restart (a6xx_recover's reset and hw_init), installed before or after publication. */
+ extern "C" void native_adreno_set_restart(NativeAdrenoRestart restart,void *cookie)
+@@ -523,9 +520,6 @@ static void nativeAdrenoHangcheck(void *,wait_result_t)
+                     row[5]=result.replayed;row[6]=(g.submit->lastRecoveryStranded()?1u:0u)|(result.guilty?2u:0u)|(result.fault_status?4u:0u);row[7]=g.submit->deadReason();
+                     for(unsigned i=0;i<4;++i)row[8+i]=g.submit->recoveryInfo(i);
+                     native_adreno_recover_log_count=n+1;
+-                    gpuTraceEvent(GpuTraceRecovery,0,result.fence,result.completed,result.replayed,row[6],row[7],
+-                        row[8],row[11],uint32_t(status?status:result.status),result.fault_status,
+-                        uint64_t(fault[2])<<32|fault[1],fault[3],fault_table);
+                 }
+                 if(status)g.status.noteFault();
+                 if(!status)g.status.noteSuspend();
+@@ -1254,15 +1248,6 @@ static volatile uint32_t *noteRows(volatile uint32_t **slot)
+ }
+ IOReturn AGXDeviceUserClient::runTimed(uint32_t method,const void *input,size_t input_size,void *output,size_t output_size,uint64_t *lockWait)
+ {
+-    if(method==NativeGpuTraceMethod) {
+-        if(!input || input_size!=sizeof(NativeGpuTraceRecord) || output_size)return kIOReturnBadArgument;
+-        const auto *record=static_cast<const NativeGpuTraceRecord *>(input);
+-        if(record->event!=GpuTraceThread && record->event!=GpuTraceProblem && record->event!=GpuTraceTurnipPass &&
+-           record->event!=GpuTraceTurnipGmemSide && record->event!=GpuTraceTurnipAttachment)return kIOReturnBadArgument;
+-        native_gpu_trace_record(record->event,proc_selfpid(),record->value,12);
+-        return kIOReturnSuccess;
+-    }
+-
+     if(method>=NativeAdrenoHandoffBase && method<=NativeAdrenoHandoffLast)
+         return native_gop_handoff_call(method-NativeAdrenoHandoffBase,current_task(),input,input_size,output,output_size);
+     if(method==NativeAdrenoExportMethod) {
+@@ -1356,9 +1341,6 @@ IOReturn AGXDeviceUserClient::externalMethod(uint32_t selector,IOExternalMethodA
+     IOExternalMethodDispatch *,OSObject *target,void *reference)
+ {
+     if(glSurfaceOnly_)return handleGlSurfaceMethod(selector,arguments);
+-    if(selector==NativeGpuTraceMethod && arguments)
+-        return run(selector,arguments->structureInput,arguments->structureInputSize,
+-                   arguments->structureOutput,arguments->structureOutputSize);
+     /* One entry per ABI method; sizes are the exact wire records. */
+     static const IOExternalMethodDispatch table[]={
+         {&action,0,0,0,sizeof(NativeAdrenoAbiParams)},
+@@ -1966,7 +1948,6 @@ extern "C" IOReturn native_adreno_publish(NativeAdrenoVm *vm,NativeAdrenoSubmit
+     uint32_t input_bits,uint32_t output_bits)
+ {
+     if(g.published || !vm || !submit || !ring || !clock || !clock->now_us)return kIOReturnBadArgument;
+-    gpuTraceInit();
+     g.lock=IOLockAlloc();
+     gGlSurfaceLock=IOLockAlloc();
+     NativeAdrenoGpuPublished *service=new NativeAdrenoGpuPublished;
+@@ -2025,11 +2006,6 @@ extern "C" IOReturn native_adreno_publish(NativeAdrenoVm *vm,NativeAdrenoSubmit
+         if(gStatusPageEnabled)publishSharedStatus();
+     }
+     g.service=service;g.published=true;
+-    gpuTraceEvent(GpuTraceConfig,0,1,submit->tableMode(),submit->preemption(),input_bits,output_bits,submit->preemptionMode());
+-#ifdef NATIVE_GPU_BUILD_ID
+-    const uint64_t build[]={NATIVE_GPU_BUILD_ID};
+-    native_gpu_trace_record(GpuTraceBuild,0,build,1);
+-#endif
+     {
+         thread_t thread=nullptr;
+         if(kernel_thread_start(nativeAdrenoHangcheck,nullptr,&thread)==KERN_SUCCESS)thread_deallocate(thread);
+diff --git a/NativeAdrenoSubmit.cpp b/NativeAdrenoSubmit.cpp
+index 04e3322..f025b20 100644
+--- a/NativeAdrenoSubmit.cpp
++++ b/NativeAdrenoSubmit.cpp
+@@ -1,5 +1,4 @@
+ #define NATIVE_GPU_TRACE_OPTIONAL
+-#include "NativeGpuTrace.h"
+ /* SPDX-License-Identifier: MIT */
+ #include "NativeAdrenoSubmit.h"
+ #include "NativeAdrenoSubmitDiagnostic.h"
+@@ -760,7 +759,6 @@ IOReturn NativeAdrenoSubmit::setPreemption(NativeAdrenoRing *high,NativeAdrenoRi
+     }
+     preempt_aging_us_=aging;preempt_min_slice_us_=min_slice;preempt_nudges_=0;
+     rings_[0]=high;rings_[1]=low;ring_count_=2;
+-    gpuTraceEvent(GpuTraceConfig,0,2,setup.mode,table_mode_,PreemptSwitchTimeoutUs,preempt_aging_us_,PreemptAgingSliceUs);
+     high->setCurrent(true);low->setCurrent(false);
+     preempt_setup_=setup;low_service_us_=low_slice_until_=0;aging_grant_=false;
+     const IOReturn attached_preempt=preempt_.attach(&setup.io,setup.pages,0,setup.now,setup.clock);
+@@ -786,7 +784,6 @@ IOReturn NativeAdrenoSubmit::release(Job &job,bool acquire_imports)
+         uint64_t start=0,end=0;
+         NativeAdrenoRing *r=ringOfFence(job.fence);
+         const uint32_t stamped=r?r->timeline(job.fence,&start,&end):0;
+-        gpuTraceEvent(GpuTraceRetire,job.owner,job.fence,job.queue,job.ring,job.submit_us,start,end,stamped,job.replays);
+         noteJobTime(job,stamped,start,end);
+         if(native_adreno_tl_cap) {
+             const uint32_t n=native_adreno_tl_count;volatile uint64_t *slot=native_adreno_tl[n&(native_adreno_tl_cap-1)];
+@@ -1051,7 +1048,6 @@ IOReturn NativeAdrenoSubmit::submit(NativeAdrenoVm *vm,const NativeAdrenoSubmitB
+     job->writes_complete=vm_->collectWriteTargets(pending_manifest_,job->writes,Job::JobWriteMax,&job->write_count);
+     recordSurfaceWrites(job->writes,job->write_count,job->writes_complete);
+     memcpy(&job->manifest,&pending_manifest_,sizeof(job->manifest));memset(&pending_manifest_,0,sizeof(pending_manifest_));
+-    gpuTraceEvent(GpuTraceSubmit,job->owner,value,queue,index,job->priority,job->role,job->loaded,job->flight,job->context,job->submit_us,handle_count);
+     for(size_t i=0;i<word_count;++i)job->words[i]=words[i];
+     ++stats_.submissions;
+     if(outstanding()>stats_.peak_jobs)stats_.peak_jobs=outstanding();
+diff --git a/NativeAdrenoUserClient.cpp b/NativeAdrenoUserClient.cpp
+index d983796..c939bbb 100644
+--- a/NativeAdrenoUserClient.cpp
++++ b/NativeAdrenoUserClient.cpp
+@@ -1,5 +1,4 @@
+ #define NATIVE_GPU_TRACE_OPTIONAL
+-#include "NativeGpuTrace.h"
+ /* SPDX-License-Identifier: MIT */
+ #include "NativeAdrenoUserClient.h"
+ #include "NativeAdrenoSubmitDiagnostic.h"
+@@ -356,11 +355,6 @@ IOReturn NativeAdrenoUserClient::mapBo(const NativeAdrenoAbiBoMap *request,
+         if(!entry->memory.ownerUncached())
+             return kIOReturnUnsupported;
+     }
+-    /* Imported memory is the owner's cacheable memory (IOSurfaces, no-copy buffers): once the board proved IO coherence, the GPU maps it
+-     * write-back inner-shareable (Linux's IOMMU_CACHE PTE) and the CPU caches over it need no maintenance. The GPU's own BOs stay
+-     * non-cacheable: their CPU view is write-combined, and a snoop could find a stale line of the kernel's cacheable alias. */
+-    /* Only memory the GPU never writes is mapped coherent: sysmem passes written through write-back inner-shareable mappings stopped
+-     * the GPU inside its end-of-pass cache clean (BR and BV idle at the clean events), while non-coherent mappings never did. */
+     /* Opt-in WB-IS coherence for non-compositor VM_WIMG_DEFAULT RW imports: reject if IO coherence is off,
+      * disabled via boot-arg, caller is render server (DPU scanout is non-coherent), backing pages are
+      * non-cacheable/WC (ownerUncached), or shareability is not inner-shareable (3). */
+@@ -368,9 +362,14 @@ IOReturn NativeAdrenoUserClient::mapBo(const NativeAdrenoAbiBoMap *request,
+         if(!importRwCoherentAllowed() || entry->memory.ownerUncached() || request->shareability!=3u)
+             return kIOReturnBadArgument;
+     }
+-    const bool coherent=(entry->memory.imported() && native_adreno_io_coherent && !(permissions&2u)) || (!entry->memory.imported() && ownedCoherent());
+-    const IOReturn status=vm_->map(&entry->memory,0,request->iova,permissions,
+-        coherent?1u:request->writeback,coherent?3u:request->shareability,&handle);
++    /* Keep read-only imports of uncached pages NC/outer-shareable. A WB alias
++     * can expose stale 64-byte runs when compositing an updated surface. */
++    const bool readImport=entry->memory.imported() && native_adreno_io_coherent && !(permissions&2u);
++    const bool uncached=readImport && entry->memory.ownerUncached();
++    const bool coherent=(readImport && !uncached) || (!entry->memory.imported() && ownedCoherent());
++    const unsigned writeback=uncached?0u:coherent?1u:request->writeback;
++    const unsigned shareability=uncached?2u:coherent?3u:request->shareability;
++    const IOReturn status=vm_->map(&entry->memory,0,request->iova,permissions,writeback,shareability,&handle);
+     if(status)return status;
+     if(entry->memory.imported())submit_->trackImportedSurfaceMap(&entry->memory);
+     entry->mapped=handle;entry->iova=request->iova;entry->mapped_state=true;
