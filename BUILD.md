@@ -1,4 +1,4 @@
-# RELEASE02 本地 Linux 构建
+# TB520FU NativeMetal 主线分支本地构建
 
 `v0.2-release02` 包含 [P0 第一批移植及实机验证](CHANGELOG.md)，沿用 RELEASE01 的打包文件名。原始 RELEASE01 回退点为 `c98e45fb`。
 
@@ -11,13 +11,14 @@
 
 ```bash
 deps="$PWD"
-git clone --branch v0.2-release02 --no-hardlinks "$deps/work/UniXNU-tb520fu" release01-check
-cd release01-check
+git clone --branch port/nativemetal-mainline --no-hardlinks "$deps/work/UniXNU-tb520fu" metal-check
+cd metal-check
+export SDKROOT=/path/to/MacOSX26.1.sdk
 git status --short --branch
 JOBS=12 ./release/release01/build.sh "$deps"
 ```
 
-已有检出可直接执行最后一条命令，参数为发布项目根目录的绝对路径。构建使用 Git HEAD 中的源码，未提交的修改不参与编译。主机需要 Bash、Git、Python 3.11+、bubblewrap（支持临时 overlay）、LLVM/Clang、LLD、Make、CMake、Ninja、unifdef、Perl、mtools、dosfstools 和 avbtool。工作路径使用不含空格的普通目录，避开构建沙箱的临时目录 `/tmp`。
+已有检出需设置 `SDKROOT` 后执行最后一条命令，参数为发布项目根目录的绝对路径。构建使用 Git HEAD 中的源码，未提交的修改不参与编译。主机需要 Bash、Git、Python 3.11+、bubblewrap（支持临时 overlay）、LLVM/Clang、LLD、Make、CMake、Ninja、unifdef、Perl、mtools、dosfstools 和 avbtool。工作路径使用不含空格的普通目录，避开构建沙箱的临时目录 `/tmp`。
 
 脚本禁用网络，将主机文件系统只读挂载，在 `out/release01-XXXXXXXX/` 下创建独立的可写构建树。内核阶段使用本地 Darwin 工具及 `release/release01/clang-arm64e-block` 选择内核 ABI。UEFI 使用 `RELEASE_CLANGPDB`、`SHIP_MODE=TRUE` 和原版 SMBIOS 构建日期。
 
@@ -43,6 +44,22 @@ JOBS=12 ./release/release01/build.sh "$deps"
 - `.work/linux-tools`、`.work/otg-binaries-cache` 和 `.work/lapis/sim`。
 - `.work/lapis/release01/` 下的 `base-payload.fat`、`lapis_8g9.adt`、`power-wifi.addon`、`tc-audio.bin`、`data192.dbr`。信任缓存匹配现有 Data 卷上的 HAL。
 - 发布项目根目录 `device-dump/boot-chain/` 下的原厂 `boot_b.img`、`vendor_boot_b.img` 和 `pineapplep-v2.dtb`。
+
+## NativeMetal 离线输入
+
+本分支从 `external/NativeMetal` 的 Git 对象检出 `db624fa171b0a414a6fd400b20a479749941d123`。板级补丁顺序见 `scripts/build-tb710fu-native-metal-v2.py`。以下依赖位置相对于上面的本机依赖仓库，构建时只读。SDK 需提供 IOGPU.tbd。
+
+- `out/upstream/mesa` 是 Mesa `85fda3b36405bcaea8bffc64aa4f2651dc90770d` 的 Git 仓库。只编译 NIR 和 IR3 需要的 11 个静态库。
+- `out/nm-tools/venv` 为 Python 环境，包含 Meson、Mako、PyYAML、packaging、ply 和 zopfli。主机提供 Ninja、Clang 23、LLVM 的 ar、objcopy、strip、otool、nm、lipo 和 LLD。
+- `out/nm-tools/rustup` 为 Rust 1.98.0 的 RUSTUP_HOME，含 rust-src。主机提供 rustup 及 cargo 代理。`out/nm-tools/cargo/registry/{index,cache}` 需包含该版本标准库的 build-std 依赖。构建复制这两个目录到本次输出并使用离线模式。
+- `out/nm-tools/darwin/bin/ld` 为 cctools-port `0fe50ced` 构建的 ld64 956.6，链接 apple-libtapi `2a570547`，需支持 arm64e 和 SDK 的 TAPI v4。Meson 配置使用 LLD，最终插件由 ld64 链接。
+- `out/nm-tools/sign/bin/rcodesign` 来自 apple-codesign 0.29.0，生成 4 KiB 页的 ad hoc 签名。构建校验可执行页、Info.plist 与 CodeResources，将新插件的 CDHash 写入原 owner 模块并保持排序，其余信任模块按原字节保留。
+
+构建只替换原始 `power-wifi.addon` 内的四个插件文件，保留发布标记、Wi-Fi 和其余附件。内核采用 LZMA preset 8，ADSP 固件使用 Zopfli 生成相同格式的 zlib 流，解压后与原文件逐字节比对。FAT 仍为 80 MiB。
+
+**实机行为**　`gpu-addon=1` 会在启动时将有变化的插件文件写入 Data 的 `/Library/GPUBundles/NativeAdrenoMetal.bundle`，临时启动也会更新。使用 RELEASE02 临时启动可重新部署原插件。运行版本以该目录下 `Contents/Resources/gpu-build.json` 的 `driver_rev` 及 `codesign -dv --verbose=4` 的 CDHash 为准。仅核对内核 UUID 无法区分用户态插件。
+
+在平板上以 `osascript -l JavaScript < tests/tb520fu_metal.js` 运行六项图形测试，也可通过现有 SSH 标准输入传入脚本。测试有失败时返回非零。
 
 ## 输出与校验
 
