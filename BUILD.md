@@ -73,7 +73,22 @@ out/nm-tools/sign/bin/rcodesign sign -C /dev/null out/metal-grid-check/tb520fu-m
 
 在 macOS 上运行 `./tb520fu-metal`。程序直接传递 `MTLSize` 和 `MTLRegion`，对两种线程组规模和 `dispatchThreads` 各执行 32 轮，每轮重置并核对全部输出。纹理测试检查上传、普通渲染和缓冲区支持的渲染结果，逐像素比较 512×512 BGRA8 数据。普通纹理读回前将目标填为 `0xa5`，便于区分未写入和读到零。任一项目失败时退出码非零。
 
-保留 `osascript -l JavaScript < tests/tb520fu_metal.js` 作为历史对照。比较两个版本时分别运行同一份原生程序和同一份脚本，记录插件版本、各项结果和首个错误。
+使用 `osascript -l JavaScript < tests/tb520fu_metal.js` 运行同一组用例。脚本通过 `NSInvocation` 按 arm64 的 64 位字段布局传递网格和区域，检查命令缓冲区状态并抽检输出。两种测试均应逐项核对，原生程序覆盖全部元素和像素。
+
+### 纹理布局与持续负载
+
+在候选系统上分别启动以下进程。比对 `NM-TEX-LAY` 中 512×512、格式 80、用法 0x5 的纹理，默认组应为 `UBWC`，对照组应为 `LIN`。
+
+```bash
+NATIVE_METAL_LOG_TEX_LAYOUT=1 ./tb520fu-metal
+NATIVE_METAL_LOG_TEX_LAYOUT=1 NATIVE_METAL_DISABLE_SHARED_RT_UBWC=1 ./tb520fu-metal
+NATIVE_METAL_LOG_TEX_LAYOUT=1 osascript -l JavaScript < tests/tb520fu_metal.js
+NATIVE_METAL_LOG_TEX_LAYOUT=1 NATIVE_METAL_DISABLE_SHARED_RT_UBWC=1 osascript -l JavaScript < tests/tb520fu_metal.js
+```
+
+`caffeinate -di ./tb520fu-metal --stress 1800` 在六项通过后运行 30 分钟。每轮向 1,048,576 个元素连续派发 8 次位运算，轮换抽检 1,024 个结果。随后执行 32 次小规模计算、一次纹理上传读回及两组各 16 帧渲染读回。程序按分钟输出累计轮数、派发和绘制次数，计数不含开头六项。记录进程退出码、WindowServer、Dock、Finder 的 PID 和 `pmset -g batt`、`pmset -g therm` 输出。
+
+在 Safari 打开[图形测试页](tests/tb520fu_webgl.html)，检查 Canvas 2D 单像素读回及 WebGL 2 连续 600 帧绘制读回。页面标题显示结果。通过本机 HTTP 服务加载时，页面还会请求 `/result/<结果>`，可从访问日志读取。
 
 ## 输出与校验
 

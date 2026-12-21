@@ -5,10 +5,11 @@
 基于 `v0.2-release02`，主线插件固定在 UniXNU/NativeMetal `db624fa1`，配套 limingerf/UniXNU-tb710fu `627d65fa` 的 18 个补丁和 `cf03f362` 的间接绘制依赖测试。包括 IOSurface 空几何恢复、A750 VSC 按需分配、AIR 参数编码及 FP16 修复。板级 GPU 内核驱动和显示配置沿用 RELEASE02。
 
 - 直接派发在管线特化前检查网格和线程组大小，非法参数写入命令缓冲区错误。按线程派发仅为不完整的末组设置尾组大小。
-- A750 上单层、单级、单采样且无着色器写入的共享 BGRA8 二维渲染目标使用线性布局，上传和读回走 CPU 行复制。
-- 新增[六项原生 Metal 测试](tests/tb520fu_metal.m)，与原 JavaScript 测试对照。编译与 Data 卷更新行为见 [BUILD.md](BUILD.md)，实机验收范围见 [KNOWN_ISSUES.md](KNOWN_ISSUES.md)。
+- A750 共享 BGRA8 渲染目标沿用上游布局选择。512×512 普通纹理在默认 UBWC 和线性布局下均通过上传与渲染读回。
+- [原生程序](tests/tb520fu_metal.m)和[JavaScript 脚本](tests/tb520fu_metal.js)在候选上各通过六项，RELEASE02 各通过三项纹理测试。编译与 Data 卷更新行为见 [BUILD.md](BUILD.md)，实机验收范围见 [KNOWN_ISSUES.md](KNOWN_ISSUES.md)。
 - 主机 PM4 ASan/UBSan 测试覆盖两种线程组规模、4,096 线程整组、4,097 线程尾组及非法维度。53 项 metal-plan 和 23 项 XNU 后端测试通过。
-- Linux 离线全量构建 `2aa4e63` 生成 66,555,904 字节临时镜像。80 MiB FAT 余量 176,128 字节，插件签名检查、Block ABI、AVB 和 10 组 BootShim 模拟通过。
+- Linux 离线全量构建 `14203b6` 生成 66,555,904 字节临时镜像。80 MiB FAT 余量 174,592 字节，插件签名检查、Block ABI、AVB 和 10 组 BootShim 模拟通过。
+- 默认 UBWC 路径下完成 30 分钟混合压测，74,550 轮共 2,982,000 次计算派发和 2,385,600 次绘制，结果校验通过。WindowServer、Dock 和 Finder 的 PID 保持不变。测试期间 USB 供电，电量由 44% 降至 37%。
 
 ## RELEASE02 · 2026-12-21 · P0 第一批移植
 

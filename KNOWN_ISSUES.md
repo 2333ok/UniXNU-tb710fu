@@ -5,14 +5,14 @@
 1. **WCN7850 高负载 Wi-Fi 固件复位**：在持续高负载双向并发传输下偶发 firmware assertion / RDDM 复位（驱动可自动恢复重连）。该问题尚未彻底消除；本版本按要求保留 RDDM 恢复及首条 SFR 故障原因输出，不得将裁剪日志视为故障已解决。
 2. **电脑 USB 口供电净放电**：连接主机普通 USB 口（500 mA SDP）时，系统可识别 `ExternalConnected=Yes`，但在较高负载下可能处于净放电状态（实机测试 73% 电量下为 `AC attached; not charging`），需使用 PD 充电器充电。
 3. **深度休眠、蓝牙配对、麦克风采集**：延续 E226/E227 状态，当前配置 `platform-sleep=0`、`bt=0`，深度休眠、蓝牙配对和麦克风采集未作为本发布版已验收功能。短按电源键仅关闭双 KTZ8866 背光，系统锁屏由 macOS 管理。
-4. **NativeMetal V2 计算和纹理读回**：RELEASE01 与 P0 使用同一份 `power-wifi.addon`。A750 上的 `dispatchThreadgroups` 测试（4,096 及 1,048,576 线程）均在首次提交返回 `rc=-4`，`dispatchThreads` 测试首个结果不匹配。512×512 BGRA8 普通纹理写入及渲染后读回的首 16 字节均为零。共享缓冲区纹理连续绘制 16 帧后像素抽检通过。
+4. **RELEASE02 的计算提交**　原生程序和修正后的 JavaScript 脚本均在两种规模的 `dispatchThreadgroups` 和 `dispatchThreads` 首次提交时返回 `rc=-4`。两者在 RELEASE02 上均通过三项纹理测试。旧脚本直接传递结构体时驱动收到全零网格，旧脚本的读回结果也不能作为驱动缺陷的依据。
 5. **视频转码**：两个版本使用同一段 1280×720、30 fps、3 秒的 H.264 测试片。两次 `avconvert --preset Preset640x480` 均记录两次 Metal 提交失败，仍输出 640×360 的 90 帧，整体 SSIM 均为 0.979577。此项只验证转码结果，未单独确认 IRIS33 路径。
 
-### NativeMetal 主线候选的验证范围
+### NativeMetal 主线候选的应用兼容性
 
-RELEASE02 与初版主线候选在 JavaScript 测试中均仅通过缓冲区纹理渲染。初版候选的两种线程组提交均在 PM4 指令 11 返回 `-1`，`dispatchThreads` 的命令缓冲区完成但记录了零次派发。相同候选的转码日志中有 16 次成功的计算提交。有效网格在主机 PM4 测试中可正常编码，现有日志无法确定脚本传入的实际维度。
-
-当前分支的网格校验和共享纹理布局变更尚待[原生测试与脚本对照](BUILD.md#六项-metal-对照测试)。线性布局省去读回所需的 A2D 转换，对应渲染目标失去 UBWC 压缩，带宽影响尚未测量。
+- **Safari**　RELEASE02 两次在 OpenGL 初始化期间触发 `MTLReleaseAssertionFailure` 并退出。候选镜像 `14203b6` 能启动 Safari、通过 Canvas 2D 像素读回并播放本地 H.264 到结束。[WebGL 2 测试](tests/tb520fu_webgl.html)在持续负载和停止负载后均于顶点着色器编译时报告上下文丢失。Safari 主进程加载了插件，独立的 `com.apple.WebKit.GPU` 进程日志显示文件系统沙箱拒绝映射 `/Library/GPUBundles/NativeAdrenoMetal.bundle/Contents/MacOS/NativeAdrenoMetal`。
+- **转码**　候选在持续负载下三次 `avconvert` 中两次成功。失败时日志列出的 16 次 Metal 提交均成功，VTEncoderXPCService 报告 SampleBuffer 错误 `-12731` 和 FigXPCUtilities 错误 `-16151`，根因待查。停止负载后复测成功。三份成功输出均为 640×360、90 帧 H.264。
+- **桌面应用**　预览打开 PNG，QuickTime Player 打开 MP4，国际象棋创建窗口。三者均加载了候选插件。未验证 QuickTime 播放进度、棋局交互或窗口视觉质量。
 
 ## 2. RELEASE01 原始镜像的保留诊断项与验收范围
 
