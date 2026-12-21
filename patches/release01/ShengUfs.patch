@@ -1,0 +1,67 @@
+diff --git a/NativeUfs.cpp b/NativeUfs.cpp
+index 4560ea7..66a975b 100644
+--- a/NativeUfs.cpp
++++ b/NativeUfs.cpp
+@@ -2591,44 +2591,6 @@ IOReturn NativeUfsBlock::doAsyncReadWrite (IOMemoryDescriptor *buffer, UInt64 bl
+ //                     filled, refused table pages (read error or hash mismatch); all 0 with native-vroot-cache=0
+ //   vtc n/KiB         table cache pages (0 when every whole table is wired) and wired verified-root bytes (policies, tables or
+ //                     page hashes and index, cache) in KiB
+-extern "C" void native_ufs_stats_text (char *out, size_t size)
+-{
+-  if (!out || !size) return;
+-  const auto us = [] (uint64_t ticks) { uint64_t ns = 0; absolutetime_to_nanoseconds (ticks, &ns); return static_cast<unsigned long long> (ns / 1000); };
+-  const auto count = [] (const volatile uint64_t &value) { return static_cast<unsigned long long> (__atomic_load_n (&value, __ATOMIC_RELAXED)); };
+-#if defined(NATIVE_VERIFIED_BLOCK) && NATIVE_VERIFIED_BLOCK
+-  const unsigned long long verified = count (native_ufs_verified_blocks);
+-  const VrootCacheStats &vt = gVrootCache.stats;
+-  const unsigned long long vtHits = count (vt.hits), vtMisses = count (vt.misses), vtReads = count (vt.reads),
+-                           vtEvictions = count (vt.evictions), vtWaits = count (vt.waits), vtFailures = count (vt.failures),
+-                           vtPages = gVrootCache.count, vtWiredKiB = count (native_ufs_vroot_wired_bytes) >> 10;
+-#else
+-  const unsigned long long verified = 0, vtHits = 0, vtMisses = 0, vtReads = 0, vtEvictions = 0, vtWaits = 0, vtFailures = 0,
+-                           vtPages = 0, vtWiredKiB = 0;
+-#endif
+-  const uint32_t kind = __atomic_load_n (&gStoreMaxKind, __ATOMIC_RELAXED);
+-  uint64_t spins = 0, spinTicks = 0, oldest = 0;
+-  unsigned oldSlot = 0;
+-  for (unsigned slot = 0; slot < kSlots; ++slot) { spins += gSlotSpin[slot].pauses; spinTicks += gSlotSpin[slot].ticks; }
+-  const uint64_t now = mach_absolute_time ();
+-  for (unsigned slot = 0; slot < kSlots; ++slot) {
+-    const uint64_t at = __atomic_load_n (&gSlotIssuedAt[slot], __ATOMIC_RELAXED);
+-    if (at && at < now && now - at > oldest) { oldest = now - at; oldSlot = slot; }
+-  }
+-  snprintf (out, size, "UFS direct=%llu staged=%llu busy=%llu long=%c/%u pauses=%llu/%lluus spins=%llu/%lluus yields=%llu "
+-            "done=%llu/%llu/%llu/%llu/%llu old=%llu/%x/%u takers=%u poison=%u/%x/%x irqs=%llu sleeps=%llu wakes=%llu/%lluus "
+-            "max=%lluus timeouts=%llu win=%llu/%lluM/%llums wait=%llu/%llums vb=%llu vt=%llu/%llu/%llu/%llu/%llu/%llu vtc=%llu/%llu",
+-            count (gDirectCommands), count (gStagedCommands), count (gBusyRetries), kind ? static_cast<char> (kind) : '-',
+-            __atomic_load_n (&gStoreMaxBlocks, __ATOMIC_RELAXED), count (gWaitPauses), us (count (gWaitPauseTicks)),
+-            static_cast<unsigned long long> (spins), us (spinTicks), count (gWaitYields), count (gWaitRange[0]), count (gWaitRange[1]),
+-            count (gWaitRange[2]), count (gWaitRange[3]), count (gWaitRange[4]), us (oldest) / 1000,
+-            oldest ? gSlotOpcode[oldSlot] : 0U, oldest ? oldSlot : 0U, gSlotWaitersNow, gHost.poisoned ? 1U : 0U,
+-            gHost.poisoned ? gRootDiagnostic.result : 0U, gHost.poisoned ? gRootDiagnostic.opcode : 0U,
+-            count (native_ufs_irqs), count (native_ufs_irq_sleeps), count (gIrqWakes), us (count (gIrqWakeTicks)),
+-            us (count (gIrqWakeMaxTicks)), count (gIrqTimeouts), count (gWindowRequests), count (gWindowBytes) >> 20,
+-            us (count (gWindowTicks)) / 1000, count (gBounceWaits), us (count (gBounceWaitTicks)) / 1000, verified,
+-            vtHits, vtMisses, vtReads, vtEvictions, vtWaits, vtFailures, vtPages, vtWiredKiB);
+-}
+ 
+ void NativeUfsBlock::free ()
+ {
+@@ -2881,7 +2843,7 @@ bool NativeUfs::start (IOService *provider)
+     return false;
+   }
+   unsigned diagnostic = 0;
+-  PE_parse_boot_argn ("native-ufs-diagnostics", &diagnostic, sizeof (diagnostic));
++  diagnostic = 0;
+   gRootDiagnosticEnabled = diagnostic == 1;
+   if (probe == 2) {
+     inspect ();
+@@ -2959,7 +2921,7 @@ bool NativeUfs::start (IOService *provider)
+   }
+   if (probe == 13) {
+     unsigned delay = 12;
+-    PE_parse_boot_argn ("native-ufs-stats-delay", &delay, sizeof (delay));
++    delay = 0;
+     if (!startRoot (provider)) {
+       panic ("NATIVE_UFS memory snapshot: root start failed");
+     }
