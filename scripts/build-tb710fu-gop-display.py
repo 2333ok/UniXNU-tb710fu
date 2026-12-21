@@ -979,52 +979,6 @@ OSDefineOperatorMethods(NativeLegacyDisplay)'''
             raise SystemExit('NativeLegacyDisplay.cpp plane-layout patch anchor changed: ' + before.split('\n')[0])
         text = text.replace(before, after, 1)
 
-    sample_patches = (
-        ('extern "C" void native_legacy_copy_timing_observed(uint64_t ticks,uint64_t bytes);\n',
-         'extern "C" void native_legacy_copy_timing_observed(uint64_t ticks,uint64_t bytes);\n'
-         'extern "C" uint64_t native_legacy_gop_sample_begin(uint32_t *,unsigned,const void *,uint64_t,uint64_t,\n'
-         '    const volatile void *,uint64_t,uint64_t,uint32_t,uint32_t);\n'
-         'extern "C" void native_legacy_gop_sample_end(uint64_t,uint64_t,const uint32_t *,const void *,uint64_t,uint64_t,uint32_t,\n'
-         '    const volatile void *,uint64_t,uint32_t,uint32_t);\n'
-         'extern "C" bool native_legacy_gop_frame_begin(const void *,uint64_t,uint64_t,\n'
-         '    const volatile void *,uint64_t,uint64_t,uint32_t,uint32_t);\n'
-         'extern "C" void native_legacy_gop_frame_abort(void);\n'
-         'extern "C" void native_legacy_gop_frame_end(uint64_t,uint32_t,const volatile void *,uint64_t,uint32_t,uint32_t);\n'),
-        ('        uint64_t copyStart;__asm__ volatile("isb\\n\\tmrs %0, cntpct_el0":"=r"(copyStart));\n'
-         '        uint64_t stored=UINT64_MAX;\n',
-         '        const volatile void *scanout=reinterpret_cast<const volatile void *>(bootMapping->getVirtualAddress());\n'
-         '        uint32_t sampledSource[64];\n'
-         '        const uint64_t sampleFrame=native_legacy_gop_sample_begin(sampledSource,64,sourcePixels,sourceBytes,\n'
-         '            sourceStride,scanout,bootMapping->getLength(),video.v_rowBytes,width,height);\n'
-         '        const uint64_t sampleTime=sampleFrame?nowUs():0;\n'
-         '        const bool captureFrame=native_legacy_gop_frame_begin(sourcePixels,sourceBytes,sourceStride,\n'
-         '            scanout,bootMapping->getLength(),video.v_rowBytes,width,height);\n'
-         '        const uint64_t captureTime=captureFrame?nowUs():0;\n'
-         '        uint64_t copyStart;__asm__ volatile("isb\\n\\tmrs %0, cntpct_el0":"=r"(copyStart));\n'
-         '        uint64_t stored=UINT64_MAX;\n'),
-        ('                sourceBytes,sourceStride,width,height)) {\n'
-         '                OSSafeReleaseNULL(source);native_legacy_transfer_observed(kIOReturnBadArgument,request,0);return;\n'
-         '            }\n'
-         '            stored=length;\n',
-         '                sourceBytes,sourceStride,width,height)) {\n'
-         '                if(captureFrame)native_legacy_gop_frame_abort();\n'
-         '                OSSafeReleaseNULL(source);native_legacy_transfer_observed(kIOReturnBadArgument,request,0);return;\n'
-         '            }\n'
-         '            stored=length;\n'),
-        ('native_legacy_copy_timing_observed(copyEnd-copyStart,stored);}\n'
-         '        OSSafeReleaseNULL(source);transferred=true;countFormat(8);\n',
-         'native_legacy_copy_timing_observed(copyEnd-copyStart,stored);}\n'
-         '        if(sampleFrame)native_legacy_gop_sample_end(sampleFrame,sampleTime,sampledSource,sourcePixels,\n'
-         '            sourceStride,sourceOffset,native_legacy_surface_format(surface),scanout,video.v_rowBytes,width,height);\n'
-         '        if(captureFrame)native_legacy_gop_frame_end(captureTime,native_legacy_surface_format(surface),\n'
-         '            scanout,video.v_rowBytes,width,height);\n'
-         '        OSSafeReleaseNULL(source);transferred=true;countFormat(8);\n'),
-    )
-    for before, after in sample_patches:
-        if text.count(before) != 1:
-            raise SystemExit('NativeLegacyDisplay.cpp pixel-observation patch anchor changed: ' + before.split('\n')[0])
-        text = text.replace(before, after, 1)
-
     # pl126: the panel has no gamma hardware and the render server never calls
     # setGammaTable - the hardware log of a working boot shows only mode 5, 2 and
     # 6 ever asked for, so nothing between the compositor and the scanout encodes
@@ -1620,9 +1574,7 @@ OSDefineOperatorMethods(NativeLegacyDisplay)'''
          '        if(!native_legacy_prepare_scanout()) {\n'
          '            native_legacy_transfer_observed(kIOReturnNotReady,request,0);return;\n'
          '        }\n'),
-        ('                if(captureFrame)native_legacy_gop_frame_abort();\n'
-         '                OSSafeReleaseNULL(source);native_legacy_transfer_observed(kIOReturnBadArgument,request,0);return;\n',
-         '                if(captureFrame)native_legacy_gop_frame_abort();\n'
+        ('                OSSafeReleaseNULL(source);native_legacy_transfer_observed(kIOReturnBadArgument,request,0);return;\n',
          '                native_legacy_transfer_observed(kIOReturnBadArgument,request,0);return;\n'),
         ('        OSSafeReleaseNULL(source);transferred=true;countFormat(8);\n',
          '        transferred=true;countFormat(8);\n'),
@@ -2641,6 +2593,11 @@ OSDefineOperatorMethods(NativeLegacyDisplay)'''
                         '    }')
     assert text.count('#include <IOKit/IOMemoryDescriptor.h>') == 1
     text = text.replace('#include <IOKit/IOMemoryDescriptor.h>', '#include <IOKit/IOMemoryDescriptor.h>\n#include <IOKit/IOBufferMemoryDescriptor.h>')
+    import re as _re
+    text = text.replace('#include "NativeGpuTrace.h"\n', '')
+    text = _re.sub(r'^[ \t]*gpuTraceEvent\([^;]*\);\n?', '', text, flags=_re.M)
+    text = _re.sub(r'gpuTraceEvent\([^;]*\);', '', text)
+    text = _re.sub(r'[ \t]*if\(&native_gpu_trace_enabled && native_gpu_trace_enabled\(\)\) \{[\s\S]*?\n[ \t]*\}\n', '', text)
     return text
 
 

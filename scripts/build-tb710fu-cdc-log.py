@@ -14,8 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = ROOT / 'kits/tb710fu/Tb710fuUsbCdc'
 OUT = ROOT / 'build/tb710fu-cdc-log'
 RECORD = ROOT / 'build/xnu/ios-obj/DEVELOPMENT_ARM64_BCM2837/osfmk/DEVELOPMENT/startup.o.json'
-SOURCES = [PACKAGE / name for name in ('CdcKernelTap.c', 'CdcLogRing.c',
-           'CdcAcmProtocol.c', 'CdcTransportGuard.c', 'CdcDwc3.c', 'CdcXnu.c')]
+SOURCES = [PACKAGE / 'CdcXnu.c']
 
 
 def sha(path):

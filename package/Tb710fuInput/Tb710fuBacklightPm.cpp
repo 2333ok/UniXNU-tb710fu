@@ -879,12 +879,8 @@ static bool lapisKtz(unsigned chip, bool probe, bool off, uint32_t *outLevel = n
     }
     bb_release(bus);
     const uint32_t lvl = ((uint32_t)hi << 3) | ((uint32_t)lo & 7u);
-    if (probe) {
-        if (outLevel) *outLevel = lvl;
-        BL_LOG("KTZ%u probe ok=%u enable=%x brightness=%u mux=%x/%x\n",
-               chip, ok, en, lvl, cfg[0], cfg[1]);
-    } else {
-        BL_LOG("KTZ%u target=%x read=%x ok=%u\n", chip, target, en, ok);
+    if (probe && outLevel) {
+        *outLevel = lvl;
     }
     return ok && en == target;
 }
@@ -990,8 +986,6 @@ extern "C" void lapis_ktz_sync(bool blank)
             const uint32_t target = lapis_ktz_clamp(wanted);
             const bool ok0 = lapisKtzSetLevel(0, target);
             const bool ok1 = lapisKtzSetLevel(1, target);
-            BL_LOG("KTZ brightness=%u (lo=%u hi=%u) ok=%u/%u\n",
-                   target, target & 7u, (target >> 3) & 0xFFu, ok0 ? 1u : 0u, ok1 ? 1u : 0u);
             if (ok0 && ok1) {
                 applied = target;
                 failedWanted = 0u;
@@ -1235,19 +1229,3 @@ extern "C" void tb710fu_backlight_submit_native(uint64_t bits)
     lapis_ktz_submit_sy_level(syLevel);
 }
 
-extern "C" void tb710fu_backlight_report(void)
-{
-    printf("TB710FU Backlight: enabled=%u off=%u rc=%d sleeps=%u wakes=%u sets=%u native=%u votes=%x/%x/%x\n",
-           gBlEnabled ? 1u : 0u, (unsigned)__atomic_load_n(&gBlPanelOff, __ATOMIC_ACQUIRE),
-           gBlLastResult, gBlSleeps, gBlWakes, gBlSets,
-           __atomic_load_n(&gBlNativeSets, __ATOMIC_RELAXED), gBlVoteBefore, gBlVoteHeld, gBlVoteAfter);
-    for (unsigned i = 0; i < 2u; ++i) {
-        const auto &e = gEngines[i];
-        printf("TB710FU Backlight:   se=%u mode=%s present=%u id=0x%02x ctl=0x%02x 12bit=%u "
-               "led=0x%02x cur=%u saved=%u pins=%x/%x branch=%x fw=%x if=%x clk=%x scl=%x err=%x\n",
-               e.seNum, e.usedGpio ? "gpio" : "geni", e.present ? 1u : 0u,
-               (unsigned)e.devId, (unsigned)e.devCtl, e.is12Bit ? 1u : 0u,
-               (unsigned)e.savedLedEnable, e.curLevel, e.savedLevel, e.pins[0], e.pins[1],
-               e.branch, e.fw, e.ifDis, e.clk, e.scl, e.failure);
-    }
-}

@@ -259,7 +259,6 @@ volatile uint32_t gCoverOpens = 0u;
 volatile int32_t  gTorchMa = 0;
 volatile uint64_t gTorchDeadlineNs = 0u;
 volatile int32_t  gDtwEnabled = 1;
-volatile uint32_t gDtwWakes = 0u;
 volatile uint32_t gTouchReady = 0u;
 volatile uint32_t gKeysReady = 0u;
 volatile uint32_t gTouchSpiMode = 0u;
@@ -1247,12 +1246,6 @@ void pointer_submit(int down, uint16_t x, uint16_t y, bool forced = false)
         kIOReturnSuccess) {
         return;
     }
-    static bool pressed = false;
-    if (pressed != (down != 0)) {
-        pressed = down != 0;
-        TB710FU_LOG("pointer %s x=%u y=%u forced=%u\n", down ? "down" : "up",
-                    (unsigned)x, (unsigned)y, forced ? 1u : 0u);
-    }
     memcpy(gLastPointer, report, length);
     gPointerReportSent = true;
     __atomic_add_fetch(&gPointerReports, 1u, __ATOMIC_RELAXED);
@@ -1606,9 +1599,7 @@ void touch_loop(void)
                             dtwHaveFirst = false;
                             waitForLift = false;
                             __atomic_store_n(&gTapWakePending, 1u, __ATOMIC_RELEASE);
-                            const uint32_t wakes = __atomic_add_fetch(&gDtwWakes, 1u, __ATOMIC_RELAXED);
-                            TB710FU_LOG("touch: double-tap wake at (%u,%u) wakes=%u\n",
-                                        (unsigned)dtwDownX, (unsigned)dtwDownY, wakes);
+
                         } else {
                             dtwHaveFirst = true;
                             dtwFirstUpNs = tNow;
@@ -2194,7 +2185,6 @@ void keys_submit(unsigned keys)
         TB710FU_LOG("keys: report rejected\n");
         return;
     }
-    TB710FU_LOG("keys: submitted bits=%u\n", keys);
     memcpy(gLastKeys, report, sizeof(gLastKeys));
     gKeysReportSent = true;
 }
@@ -2243,7 +2233,6 @@ void keys_loop(void)
             pwrSleepDeadlineNs = 0;
             if (!lapis_display_blank() && !tb710fu_backlight_is_off()) {
                 __atomic_store_n(&gManualBlank, 1u, __ATOMIC_RELEASE);
-                TB710FU_LOG("keys: short press requested KTZ off\n");
             }
         }
         if (sysSleepDeadlineNs != 0u && now >= sysSleepDeadlineNs) {
@@ -2272,11 +2261,9 @@ void keys_loop(void)
 
             if (rising & TB710FU_KEY_SAMPLE_VOLUME_UP) {
                 __atomic_add_fetch(&gKeyVolUpPresses, 1u, __ATOMIC_RELAXED);
-                TB710FU_LOG("keys: vol_up down\n");
             }
             if (rising & TB710FU_KEY_SAMPLE_VOLUME_DOWN) {
                 __atomic_add_fetch(&gKeyVolDownPresses, 1u, __ATOMIC_RELAXED);
-                TB710FU_LOG("keys: vol_down down\n");
             }
             if (rising & TB710FU_KEY_SAMPLE_POWER) {
                 __atomic_add_fetch(&gKeyPowerPresses, 1u, __ATOMIC_RELAXED);
@@ -2286,7 +2273,6 @@ void keys_loop(void)
                     __atomic_load_n(&gManualBlank, __ATOMIC_ACQUIRE)) {
                     __atomic_store_n(&gManualBlank, 0u, __ATOMIC_RELEASE);
                     pwrSwallowed = true;
-                    TB710FU_LOG("keys: power down (asleep) -> request wake\n");
                     if (auto *root = ::IOService::getPMRootDomain()) {
                         root->requestUserActive(gKeysDevice, "PowerButton");
                     }
@@ -2297,14 +2283,10 @@ void keys_loop(void)
                     // macOS debounces Consumer Power for 350 ms. Keep short
                     // taps visible to loginwindow only when resume is armed.
                     holdUntilNs = now + 420000000ull;
-                    TB710FU_LOG("keys: power down (awake)\n");
                 }
             }
             if (falling & TB710FU_KEY_SAMPLE_POWER) {
                 const uint64_t heldMs = pwrDownNs ? ((now - pwrDownNs) / 1000000ull) : 0ull;
-                TB710FU_LOG("keys: power up held=%llums swallowed=%u bl_off=%u\n",
-                            (unsigned long long)heldMs, pwrSwallowed ? 1u : 0u,
-                            tb710fu_backlight_is_off() ? 1u : 0u);
                 if (!pwrSwallowed && heldMs > 0ull && heldMs < 1500ull && !tb710fu_backlight_is_off()) {
                     // Let the HID release finish before switching off both LED controllers.
                     pwrSleepDeadlineNs = (now > holdUntilNs ? now : holdUntilNs) + 100000000ull;
@@ -2678,76 +2660,6 @@ extern "C" uint32_t tb710fu_qup1_vote_update(uint32_t mask, uint32_t value)
     return prev;
 }
 
-extern "C" void tb710fu_input_type(const char *text)
-{
-    if (!gKeyboardDevice || !gKeyboardVtableReady || !gKeyboardReport || !gBuf) {
-        printf("TB710FU Keyboard: unavailable\n");
-        return;
-    }
-    auto sendKey = [](uint8_t mod, uint8_t code) {
-        uint8_t rep[8] = {mod, 0u, code, 0u, 0u, 0u, 0u, 0u};
-        (void)submit_report(gKeyboardDevice, gBuf->keyboardVtable, gKeyboardReport, rep, 8u);
-        IOSleep(30);
-        uint8_t up[8] = {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u};
-        (void)submit_report(gKeyboardDevice, gBuf->keyboardVtable, gKeyboardReport, up, 8u);
-        IOSleep(30);
-    };
-    unsigned sent = 0u;
-    if (text) {
-        for (const char *p = text; *p != '\0'; ++p) {
-            const char c = *p;
-            uint8_t mod = 0u;
-            uint8_t code = 0u;
-            if (c >= 'a' && c <= 'z') {
-                code = (uint8_t)(0x04u + (c - 'a'));
-            } else if (c >= 'A' && c <= 'Z') {
-                mod = 0x02u;
-                code = (uint8_t)(0x04u + (c - 'A'));
-            } else if (c >= '1' && c <= '9') {
-                code = (uint8_t)(0x1Eu + (c - '1'));
-            } else if (c == '0') {
-                code = 0x27u;
-            } else if (c == ' ') {
-                code = 0x2Cu;
-            } else if (c == '-') {
-                code = 0x2Du;
-            } else if (c == '_') {
-                mod = 0x02u; code = 0x2Du;
-            } else if (c == '.') {
-                code = 0x37u;
-            } else if (c == '/') {
-                code = 0x38u;
-            } else if (c == '=') {
-                code = 0x2Eu;
-            } else if (c == '+') {
-                mod = 0x02u; code = 0x2Eu;
-            } else if (c == ';') {
-                code = 0x33u;
-            } else if (c == ':') {
-                mod = 0x02u; code = 0x33u;
-            } else if (c == '\'') {
-                code = 0x34u;
-            } else if (c == '"') {
-                mod = 0x02u; code = 0x34u;
-            } else if (c == '~') {
-                mod = 0x02u; code = 0x35u;
-            } else if (c == '|') {
-                mod = 0x02u; code = 0x31u;
-            } else if (c == '@') {
-                mod = 0x02u; code = 0x1Fu;
-            } else if (c == '!') {
-                mod = 0x02u; code = 0x1Eu;
-            }
-            if (code) {
-                sendKey(mod, code);
-                ++sent;
-            }
-        }
-    }
-    sendKey(0u, 0x28u); /* Return / Enter */
-    printf("TB710FU Keyboard: typed %u chars + Enter\n", sent);
-}
-
 static int flash_spmi_write8(uint8_t reg, uint8_t value)
 {
     if (gFlashCh.va == 0) return -1;
@@ -2872,57 +2784,6 @@ extern "C" int tb710fu_torch_set_ma(int ma)
     }
     IOLockUnlock(gTorchLock);
     return rc == 0 ? 0 : EIO;
-}
-
-extern "C" void tb710fu_input_report(void)
-{
-    printf("TB710FU Input: touch_ready=%u mode=%u fw=0x%02x buf=0x%06x frames=%u errors=%u contacts=%u last=%u,%u ptr=%u "
-           "keys_ready=%u pwr=%u wakes=%u sleeps=%u vol_up=%u vol_down=%u bl_off=%u touch_hid=%u touch_hid_fail=%u "
-           "cover=%d(%u/%u) torch=%dmA dtw=%d(%u) pen=%d(rc=%d,f=%u) pogo=%d(att=%d,uart=%u,rx=%u/%u)\n",
-           __atomic_load_n(&gTouchReady, __ATOMIC_RELAXED),
-           __atomic_load_n(&gTouchSpiMode, __ATOMIC_RELAXED),
-           __atomic_load_n(&gTouchFwVer, __ATOMIC_RELAXED),
-           gChip.event_buf,
-           __atomic_load_n(&gTouchFrames, __ATOMIC_RELAXED),
-           __atomic_load_n(&gTouchErrors, __ATOMIC_RELAXED),
-           __atomic_load_n(&gTouchContacts, __ATOMIC_RELAXED),
-           __atomic_load_n(&gTouchLastX, __ATOMIC_RELAXED),
-           __atomic_load_n(&gTouchLastY, __ATOMIC_RELAXED),
-           __atomic_load_n(&gPointerReports, __ATOMIC_RELAXED),
-           __atomic_load_n(&gKeysReady, __ATOMIC_RELAXED),
-           __atomic_load_n(&gKeyPowerPresses, __ATOMIC_RELAXED),
-           __atomic_load_n(&gKeyWakes, __ATOMIC_RELAXED),
-           __atomic_load_n(&gKeySleeps, __ATOMIC_RELAXED),
-           __atomic_load_n(&gKeyVolUpPresses, __ATOMIC_RELAXED),
-           __atomic_load_n(&gKeyVolDownPresses, __ATOMIC_RELAXED),
-           tb710fu_backlight_is_off() ? 1u : 0u,
-           __atomic_load_n(&gTouchActiveReports, __ATOMIC_RELAXED),
-           __atomic_load_n(&gTouchReportFailures, __ATOMIC_RELAXED),
-           (int)__atomic_load_n(&gCoverClosed, __ATOMIC_RELAXED),
-           __atomic_load_n(&gCoverCloses, __ATOMIC_RELAXED),
-           __atomic_load_n(&gCoverOpens, __ATOMIC_RELAXED),
-           (int)__atomic_load_n(&gTorchMa, __ATOMIC_RELAXED),
-           (int)__atomic_load_n(&gDtwEnabled, __ATOMIC_RELAXED),
-           __atomic_load_n(&gDtwWakes, __ATOMIC_RELAXED),
-           (int)__atomic_load_n(&gPenEnabled, __ATOMIC_RELAXED),
-           (int)__atomic_load_n(&gPenLastCmdRc, __ATOMIC_RELAXED),
-           __atomic_load_n(&gPenFrames, __ATOMIC_RELAXED),
-           (int)__atomic_load_n(&gPogoEnabled, __ATOMIC_RELAXED),
-           tb710fu_pogo_attached_get(),
-           gPogoState.uartReady ? 1u : 0u,
-           gPogoState.rxFrames,
-           gPogoState.rxErrors);
-    printf("TB710FU Standby: ready=%u fail=%d entries=%u phase=%u reason=%u intid=%u ticks=%u sp=%u masked=%u cf=%u\n",
-           __atomic_load_n(&tb710fu_wake_ready, __ATOMIC_RELAXED),
-           (int)__atomic_load_n(&gStandbyFail, __ATOMIC_RELAXED),
-           armcpu_sleep_stats.entries,
-           armcpu_sleep_stats.phase,
-           armcpu_sleep_stats.last_reason,
-           armcpu_sleep_stats.last_intid,
-           armcpu_sleep_stats.ticks,
-           armcpu_sleep_stats.spurious,
-           armcpu_sleep_stats.masked,
-           armcpu_sleep_stats.cpu_off_failures);
 }
 
 /* ---- entry point used by the boot-time service list ---- */
@@ -3076,11 +2937,6 @@ extern "C" int tb710fu_input_start(void)
         if (PE_parse_boot_argn("tb710fu-touch-irq", &value, sizeof(value)) &&
             (value == 0 || value == 1))
             gOptions.use_irq = value;
-        if (PE_parse_boot_argn("tb710fu-input-verbose", &value, sizeof(value)) &&
-            (value == 0 || value == 1))
-            gOptions.verbose = value;
-        if (PE_parse_boot_argn("tb710fu-input-frames", &value, sizeof(value)) && value >= 0)
-            gOptions.frame_limit = value > 100000 ? 100000 : value;
     }
 
     TB710FU_LOG("options touch=%d keys=%d backlight=%d fuse=%d irq=%d verbose=%d frames=%d\n",

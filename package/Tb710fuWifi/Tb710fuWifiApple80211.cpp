@@ -1042,7 +1042,7 @@ void post_if_attached() {
 
 // While joined, every 10 s: the address, the packet counts and the kinds of traffic (whoever made the join).
 void trafficLog(void *, wait_result_t) {
-  uint32_t diagnostics = 0; PE_parse_boot_argn("log-wifi", &diagnostics, sizeof diagnostics);
+  uint32_t diagnostics = 0;
 #if SHENG_WIFI_ETHERNET
   while (!gIf) {
     gIf = sheng_ethernet_ifnet();
@@ -1133,7 +1133,7 @@ extern "C" void sheng_wifi_net_start(const uint8_t mac[6]) {
 #endif
   memcpy(gMac, mac, 6);
   gGrp = lck_grp_alloc_init("wifi-net", LCK_GRP_ATTR_NULL); gLock = lck_mtx_alloc_init(gGrp, LCK_ATTR_NULL);
-  { uint32_t diagnostics = 0; PE_parse_boot_argn("log-wifi", &diagnostics, sizeof diagnostics); gRxProfile = diagnostics != 0; }
+  gRxProfile = false;
 #if SHENG_WIFI_ETHERNET
   (void)if_event_stub;
   // ShengEthernet starts with the late probes, long before the module's firmware is up; it is waited for a little all the same.

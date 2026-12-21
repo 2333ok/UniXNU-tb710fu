@@ -46,7 +46,6 @@ REQUIRED_SYMBOLS = (
     '_native_adreno_accelerator_allocate',
     '_tb710fu_a750_prepare_firmware',
     '_tb710fu_a750_start',
-    '_tb710fu_a750_report',
     '_native_gop_handoff_call',
     '_native_gop_handoff_memory',
 )

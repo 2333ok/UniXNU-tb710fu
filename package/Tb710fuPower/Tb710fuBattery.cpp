@@ -71,11 +71,6 @@ struct PowerSample {
 IOSimpleLock *gPowerSampleLock;
 PowerSample gPowerSample;
 
-bool hasSampleFields(uint32_t valid, uint32_t fields)
-{
-    return (valid & fields) == fields;
-}
-
 // One line per boot describing what the ADT says about the path this driver needs. Read-only.
 void survey()
 {
@@ -479,46 +474,6 @@ OSDefineMetaClassAndStructors(Tb710fuBattery, IOPMPowerSource)
 // Called by Macos27Services.cpp before postModLoad (the constructor below is deferred, like the AES class).
 extern "C" void tb710fu_battery_meta_init(void) __asm__("__GLOBAL__sub_I_Tb710fuBattery.cpp");
 
-extern "C" void tb710fu_battery_report(void)
-{
-    IOSimpleLock *lock = __atomic_load_n(&gPowerSampleLock, __ATOMIC_ACQUIRE);
-    if (!lock || !IOSimpleLockTryLock(lock)) {
-        printf("TB710FU power: PMIC GLINK sample unavailable\n");
-        return;
-    }
-    const PowerSample sample = gPowerSample;
-    IOSimpleLockUnlock(lock);
-    if (!sample.time) {
-        printf("TB710FU power: waiting for first PMIC GLINK refresh\n");
-        return;
-    }
-
-    uint64_t ageNs = 0;
-    absolutetime_to_nanoseconds(mach_absolute_time() - sample.time, &ageNs);
-    const Tb710fuBatterySnapshot &s = sample.readings;
-    printf("TB710FU power: source=pmic-glink cycle=%u age_ms=%llu external=%d charging=%d\n",
-           sample.cycle, (unsigned long long)(ageNs / 1000000),
-           hasSampleFields(sample.valid, 1u << BmUsbOnline) ? s.external : -1,
-           hasSampleFields(sample.valid, (1u << BmUsbOnline) | (1u << BmStatus)) ? s.charging : -1);
-    printf("TB710FU power: adapter_type=%d source_w=%d usb_max_ua=%d usb_limit_ua=%d pd_verified=%d input_suspended=%d\n",
-           s.adapter_type, s.source_watts, s.usb_max_ua, s.usb_limit_ua, s.pd_verified, s.input_suspended);
-    printf("TB710FU power: raw status=%d charge_type=%d usb_type=%d ctrl_limit=%d\n",
-           s.raw_status, s.raw_charge_type, s.raw_usb_type, s.ctrl_limit_ua);
-    if (hasSampleFields(sample.valid, (1u << BmPresent) | (1u << BmVoltage) | (1u << BmCurrent)) &&
-        s.present && s.voltage_mv > 0) {
-        printf("TB710FU power: battery_mv=%d battery_ma=%d battery_mw=%lld (negative=discharge)\n",
-               s.voltage_mv, s.current_ma, (long long)s.voltage_mv * s.current_ma / 1000);
-    } else {
-        printf("TB710FU power: battery sample unavailable\n");
-    }
-    if (hasSampleFields(sample.valid, (1u << BmUsbOnline) | (1u << BmUsbVoltage) | (1u << BmUsbCurrent)) &&
-        s.external && s.adapter_mv > 0) {
-        printf("TB710FU power: usb_mv=%d usb_ma=%d usb_mw=%lld\n",
-               s.adapter_mv, s.adapter_ma, (long long)s.adapter_mv * s.adapter_ma / 1000);
-    } else {
-        printf("TB710FU power: USB input sample unavailable\n");
-    }
-}
 
 extern "C" void tb710fu_battery_start(void)
 {

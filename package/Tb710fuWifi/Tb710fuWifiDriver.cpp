@@ -1907,69 +1907,6 @@ void wifiWorker(void *, wait_result_t)
 
 } /* namespace */
 
-extern "C" void tb710fu_wifi_cdc_command(const char *arg)
-{
-    if (!gAth12kActive) {
-        printf("TB710FU Wifi: not active (stage=%d err=%d)\n",
-               (int)native_tb710fu_wifi_stats[0], (int)native_tb710fu_wifi_stats[1]);
-        return;
-    }
-    while (arg && *arg == ' ') {
-        ++arg;
-    }
-    if (!arg || !*arg || strcmp(arg, "status") == 0) {
-        struct nw_wifi_status st = {};
-        nw_wifi_status_get(&st);
-        printf("TB710FU Wifi: nw_stage=%u sta=%u res=%d mac=%02x:%02x:%02x:%02x:%02x:%02x ch=%u bss=%u frames=%u msi=%u\n",
-               nw_wifi_stats.stage, st.state, st.result,
-               st.mac[0], st.mac[1], st.mac[2], st.mac[3], st.mac[4], st.mac[5],
-               st.channels, nw_wifi_stats.bss_seen, nw_wifi_stats.frames, (unsigned)gMsiCount);
-        onScanDone();
-        return;
-    }
-    if (strcmp(arg, "scan") == 0) {
-        /* A scan asked for by hand restarts the retry ladder at its floor, so the
-         * console does not have to wait out a window that drifted to 30 s. */
-        wifiScanBackoffReset();
-        const int rc = gCtrlSession ? sendCtrlRequest(NW_CONTROL_SCAN) : nw_wifi_scan(nullptr, 0);
-        if (rc == NW_CONTROL_OK && gCtrlSession) {
-            wifiScanBackoffArm(pNow());
-        }
-        printf("TB710FU Wifi: scan queued rc=%d (sess=%llu gen=%llu)\n",
-               rc, (unsigned long long)gCtrlSession, (unsigned long long)__atomic_load_n(&gCtrlGen, __ATOMIC_ACQUIRE));
-        return;
-    }
-    if (strcmp(arg, "off") == 0 || strcmp(arg, "disconnect") == 0) {
-        nw_wifi_disconnect();
-        printf("TB710FU Wifi: disconnect queued\n");
-        return;
-    }
-    if (strncmp(arg, "join ", 5) == 0) {
-        const char *p = arg + 5;
-        while (*p == ' ') ++p;
-        const char *sp = strchr(p, ' ');
-        char ssid[33] = {};
-        const char *pass = nullptr;
-        size_t slen = 0, plen = 0;
-        if (sp) {
-            slen = (size_t)(sp - p);
-            if (slen > 32) slen = 32;
-            memcpy(ssid, p, slen);
-            pass = sp + 1;
-            while (*pass == ' ') ++pass;
-            plen = strlen(pass);
-            if (!plen) pass = nullptr;
-        } else {
-            slen = strlen(p);
-            if (slen > 32) slen = 32;
-            memcpy(ssid, p, slen);
-        }
-        const int rc = nw_wifi_connect(reinterpret_cast<const uint8_t *>(ssid), slen, nullptr, pass, plen);
-        printf("TB710FU Wifi: join \"%s\" (%s) rc=%d\n", ssid, pass ? "psk" : "open", rc);
-        return;
-    }
-    printf("TB710FU Wifi: usage: wifi [status|scan|join <ssid> [pass]|disconnect]\n");
-}
 
 extern "C" void tb710fu_wifi_probe(void)
 {

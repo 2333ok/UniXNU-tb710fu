@@ -810,28 +810,6 @@ extern "C" IOLock *tb710fu_apps_smmu_lock(void) {
     return expected;
 }
 
-extern "C" void tb710fu_adsp_report(void) {
-    printf("TB710FU ADSP: stage=%d ipcc_irq=%d rsc_irq=%u rsc_for=%u ipcc_for=%u\n",
-           native_tb710fu_adsp_stats[0], native_tb710fu_adsp_stats[2],
-           __atomic_load_n(&gRscIrqCount, __ATOMIC_RELAXED),
-           __atomic_load_n(&gRscForeign, __ATOMIC_RELAXED),
-           __atomic_load_n(&gIpccForeign, __ATOMIC_RELAXED));
-    if (!gClientLock) return;
-    uint32_t queued = 0, sent = 0, done = 0;
-    bool found = false;
-    IOLockLock(gClientLock);
-    for (unsigned i = 0; i < gClientCount; ++i) {
-        const Tb710fuPowerLink &c = gClients[i];
-        if (strcmp(c.name, "adsp_apps")) continue;
-        queued = c.count;
-        sent = c.tx_data;
-        done = c.tx_done;
-        found = true;
-        break;
-    }
-    IOLockUnlock(gClientLock);
-    if (found) printf("TB710FU ADSP: adsp_apps queued=%u sent=%u rx_done=%u\n", queued, sent, done);
-}
 
 extern "C" void tb710fu_qrtr_als_start(void);
 extern "C" void tb710fu_qrtr_als_tick(void);

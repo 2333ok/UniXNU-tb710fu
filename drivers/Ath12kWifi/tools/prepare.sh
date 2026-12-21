@@ -128,15 +128,6 @@ for src, dst, old, new in ((sys.argv[1], sys.argv[2], 'vaddr = kzalloc(hw_desc_s
     if os.path.lexists(dst): os.remove(dst)
     open(dst, 'w').write(s)
 PY
-# The copy also shows the bytes of an event it does not know.
-python3 - "$O/wmi.c" <<'PY'
-import sys
-p = sys.argv[1]; s = open(p).read()
-mark = '\t\tath12k_dbg(ab, ATH12K_DBG_WMI, "Unknown eventid: 0x%x\\n", id);\n'
-assert mark in s, "unknown event mark"
-s = s.replace(mark, mark + '\t\tath12k_dbg_dump(ab, ATH12K_DBG_WMI, NULL, "", skb->data, skb->len);\n', 1)
-open(p, 'w').write(s)
-PY
 # Without debugfs the firmware's extended statistics are thrown away: the copy of dp_htt.c hands them to nw_htt_ext_stats, which logs them.
 rm -f $O/dp_htt.c; sed 's/^\t\tath12k_debugfs_htt_ext_stats_handler(ab, skb);/\t\t{ extern void nw_htt_ext_stats(struct ath12k_base *, struct sk_buff *); nw_htt_ext_stats(ab, skb); }/' $A/dp_htt.c > $O/dp_htt.c
 grep -q 'nw_htt_ext_stats' $O/dp_htt.c || { echo "dp_htt.c patch missed" >&2; exit 1; }
@@ -157,70 +148,15 @@ def before(marker, text):
     global s
     assert s.count(marker) == 1, marker
     s = s.replace(marker, text + marker)
-before('int ath12k_wmi_send_scan_start_cmd(', '''
-static struct {
-    unsigned seq, active, low, high, visits36, rx36, rx5, rx2;
-} lapis_scan;
-''')
 before('	cmd->notify_scan_events = cpu_to_le32(arg->notify_scan_events);', '''
     cmd->scan_priority = cpu_to_le32(arg->scan_priority);
-    unsigned n5 = 0, ch36 = 0;
-    for (unsigned k = 0; k < arg->num_chan; ++k) {
-        unsigned f = arg->chan_list[k];
-        if (f >= 4900 && f < 5925) n5++;
-        if (f == 5180) ch36++;
-    }
-    lapis_scan.seq++;
-    lapis_scan.low = lapis_scan.high = lapis_scan.visits36 = 0;
-    lapis_scan.rx36 = lapis_scan.rx5 = lapis_scan.rx2 = 0;
-    lx_log(6, "lapis WMI %u start v=%u n=%u n5=%u ch36=%u first=%u prio=%u passive=%u",
-           lapis_scan.seq, arg->vdev_id, arg->num_chan, n5, ch36,
-           arg->num_chan ? arg->chan_list[0] : 0, le32_to_cpu(cmd->scan_priority),
-           arg->scan_f_passive);
 ''')
-before('	if ((test_bit(ATH12K_FLAG_CAC_RUNNING, &ar->dev_flags)) ||', '''
-    if (lapis_scan.active) {
-        if (rx_ev.channel == 36) lapis_scan.rx36++;
-        if (rx_ev.channel >= 36 && rx_ev.channel <= ATH12K_MAX_5GHZ_CHAN)
-            lapis_scan.rx5++;
-        if (rx_ev.channel >= 1 && rx_ev.channel <= 14) lapis_scan.rx2++;
-    }
-''')
-before('	spin_lock_bh(&ar->data_lock);\n\n	ath12k_dbg(ab, ATH12K_DBG_WMI,\n		   "scan event', '''
-    unsigned kind = le32_to_cpu(scan_ev.event_type);
-    if (kind == WMI_SCAN_EVENT_STARTED) lapis_scan.active = 1;
-    if (kind == WMI_SCAN_EVENT_FOREIGN_CHAN) {
-        unsigned f = le32_to_cpu(scan_ev.channel_freq);
-        if (f == 5180) lapis_scan.visits36++;
-        if (f >= 4900 && f < 5925) lapis_scan.high++;
-        if (f >= 2400 && f < 2500) lapis_scan.low++;
-    }
-    if (kind == WMI_SCAN_EVENT_COMPLETED || kind == WMI_SCAN_EVENT_DEQUEUED ||
-        kind == WMI_SCAN_EVENT_START_FAILED) {
-        lapis_scan.active = 0;
-        lx_log(6, "lapis WMI %u end event=%u reason=%u visits2/5/36=%u/%u/%u mgmt2/5/36=%u/%u/%u",
-               lapis_scan.seq, kind, le32_to_cpu(scan_ev.reason),
-               lapis_scan.low, lapis_scan.high, lapis_scan.visits36,
-               lapis_scan.rx2, lapis_scan.rx5, lapis_scan.rx36);
-    }
-''')
-before('\t\tath12k_wmi_event_scan_completed(ar);', '''
+before('		ath12k_wmi_event_scan_completed(ar);', '''
 		if (ar->scan.state == ATH12K_SCAN_RUNNING && !ar->scan.is_roc &&
 		    le32_to_cpu(scan_ev.reason) != WMI_SCAN_REASON_COMPLETED)
 			ar->scan.state = ATH12K_SCAN_ABORTING;
 ''')
 p.write_text(s)
-for name, marker, addition in [
-    ('mhi.c', '\t\t\tset_bit(ATH12K_FLAG_CRASH_FLUSH, &ab->dev_flags);',
-     '\t\t\tath12k_warn(ab, "lapis MHI_CB_EE_RDDM prev=%u\\n", ab_pci->mhi_pre_cb);\n'),
-    ('mac.c', '\targ->peer_phymode = phymode;',
-     '\tath12k_warn(ar->ab, "lapis peer mode=%u\\n", phymode);\n')]:
-    dst = p.with_name(name)
-    s = dst.read_text()
-    before(marker, addition)
-    if dst.is_symlink():
-        dst.unlink()
-    dst.write_text(s)
 PY
 python3 - "$O/core.c" <<'PY'
 from pathlib import Path

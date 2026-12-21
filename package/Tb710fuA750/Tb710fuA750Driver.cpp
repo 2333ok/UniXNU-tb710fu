@@ -2152,35 +2152,3 @@ extern "C" int tb710fu_a750_temp_deci_c(void)
     return __atomic_load_n(&gDcvsTempDeciC, __ATOMIC_RELAXED);
 }
 
-extern "C" void tb710fu_a750_report(void)
-{
-    uint32_t sub = 0, ret = 0, closed = 0;
-    const bool haveFences = native_adreno_fences(&sub, &ret);
-    const uint32_t opened = native_adreno_publish_stats(&closed);
-    printf("TB710FU A750: stage=%u/%u live=%u fw=[%s]\n", gReachedStage, gTargetStage, gGraphicsLive ? 1u : 0u, gRepFw);
-    printf("TB710FU A750: CX=[%s] SMMU=[%s] GMU-CLK=[%s]\n", gRepCx, gRepSmmu, gRepGmuClk);
-    printf("TB710FU A750: GMU-DMA=[%s] GMU-FW=[%s]\n", gRepGmuDma, gRepGmuFw);
-    printf("TB710FU A750: HFI=[%s] GX=[%s]\n", gRepHfi, gRepGx);
-    printf("TB710FU A750: GPU-DMA=[%s] CP=[%s] ZAP=[%s]\n", gRepGpuDma, gRepCp, gRepZap);
-    printf("TB710FU A750: VM=[%s] GFX=[%s]\n", gRepClientVm, gRepGraphics);
-    printf("TB710FU A750: faults=g:%08x/gmu:%08x/gpu:%08x fences=%u:%u(%u) clients=%u/%u\n",
-           gSmmuGlobalFault, gSmmuGmuFault, gSmmuGpuFault, sub, ret, haveFences ? 1u : 0u, opened, closed);
-    printf("TB710FU A750: metal opens=%u grants=%u busy=%u bad=%u foreign=%u/%x name_rd=%u calls=%u tunnel=%u probes=%u last=%u/%08x bo=%uMiB imp=%uKiB\n",
-           native_adreno_metal_diag.opens, native_adreno_metal_diag.grants,
-           native_adreno_metal_diag.busy, native_adreno_metal_diag.bad,
-           native_adreno_metal_diag.foreign_opens, native_adreno_metal_diag.foreign_type,
-           native_adreno_metal_diag.name_reads, native_adreno_metal_diag.calls,
-           native_adreno_metal_diag.tunnel_calls, native_adreno_metal_diag.probes,
-           native_adreno_metal_diag.last_selector, native_adreno_metal_diag.last_status,
-           native_adreno_bo_memory[4], native_adreno_import_memory[1]);
-    printf("TB710FU A750: metal openers=[%s,%s,%s] starters=[%s,%s,%s] name_reader=%s report=[%s]\n",
-           native_adreno_metal_diag.opener[0], native_adreno_metal_diag.opener[1], native_adreno_metal_diag.opener[2],
-           native_adreno_metal_diag.starter[0], native_adreno_metal_diag.starter[1], native_adreno_metal_diag.starter[2],
-           native_adreno_metal_diag.name_reader, native_adreno_metal_diag.report);
-    printf("TB710FU A750: llcc gfx=%u(v=%08x b=%u r=%04x/%08x) htw=%u dcvs state=%u lvl=%u mhz=%u peak=%u busy=%u%% temp=%d.%dC bcl=%u\n",
-           gLlccGfx.stage, gLlccGfx.version, gLlccGfx.banks, gLlccGfx.route[0], gLlccGfx.route[1], gLlccHtw.stage,
-           gDcvsState, native_gpu_dcvs[1],
-           native_gpu_dcvs[1] < (sizeof(kTbGpuMHz) / sizeof(kTbGpuMHz[0])) ? kTbGpuMHz[native_gpu_dcvs[1]] : 0u,
-           gDcvsPeakMHz, gDcvsBusy, gDcvsTempDeciC / 10,
-           gDcvsTempDeciC >= 0 ? (gDcvsTempDeciC % 10) : ((-gDcvsTempDeciC) % 10), gDcvsBcl);
-}

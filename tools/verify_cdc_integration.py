@@ -8,8 +8,7 @@ from verify_storage_integration import (ROOT, LOCK, digest, force_load_count,
                                         load_audit, require)
 
 
-SOURCES = ('CdcKernelTap', 'CdcLogRing', 'CdcAcmProtocol', 'CdcTransportGuard',
-           'CdcDwc3', 'CdcXnu')
+SOURCES = ('CdcXnu',)
 
 
 def verify(tree, config, native_path):
@@ -59,11 +58,12 @@ def verify(tree, config, native_path):
             definitions[0]['kind'] & 1 and not definitions[0]['desc'] & 0x80,
             'Native kernel must strongly define CDC startup exactly once')
     symbols = image.nlists()
-    for name in ('_tb710fu_dwc3_start', '_tb710fu_dwc3_poll', '_tb710fu_cdc_log_tap_putc',
-                 '_tb710fu_cdc_log_tap_copy', '_tb710fu_cdc_log_tap_consume',
-                 '_tb710fu_cdc_classify_setup', '_tb710fu_cdc_preflight'):
+    for name in ('_tb710fu_cdc_owns_display', '_tb710fu_cdc_smmu_settled'):
         require(any(s['name'] == name and s['kind'] & 14 == 14 and not s['kind'] & 0xe0
-                    for s in symbols), 'Real CDC transport definition missing: ' + name)
+                    for s in symbols), 'Release display/SMMU coordinator definition missing: ' + name)
+    for forbidden in ('_tb710fu_dwc3_poll', '_tb710fu_cdc_log_tap_putc', '_tb710fu_cdc_log_tap_copy'):
+        require(not any(s['name'] == forbidden for s in symbols),
+                'Forbidden debug CDC symbol still linked: ' + forbidden)
     link = records / 'mach.development.bcm2837.link/mach.development.bcm2837.linkarchives'
     text = link.read_text()
     selected = str(config.get('XNU_EXTRA_LD_ARCHIVES', '')).replace('{tree}', str(tree))

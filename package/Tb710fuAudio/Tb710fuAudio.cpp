@@ -65,7 +65,6 @@ char native_tb710fu_audio_owner[32];
  * free-standing report can print them. Slot order matches the kTrace enum in the HAL:
  * 0 HasProperty, 1 GetPropertyDataSize, 2 GetPropertyData, 3 StartIO, 4 StopIO, 5 refused
  * queries, 6 the last refused selector, 7 dropped capture periods (kernel). */
-volatile int32_t native_tb710fu_audio_hal[8];
 static volatile uint32_t micReport[5];
 uint32_t tb710fu_qup1_vote_update(uint32_t mask, uint32_t value) __attribute__((weak_import));
 vm_offset_t tb710fu_cdc_smmu_va(void) __attribute__((weak_import));
@@ -1155,9 +1154,6 @@ void Tb710fuAudioDevice::tickOnce()
     native_tb710fu_audio_client[13] = sharedHeader ? (int32_t)sharedHeader->produced : -1;
     native_tb710fu_audio_client[14] = sharedHeader ? (int32_t)sharedHeader->consumed : -1;
     native_tb710fu_audio_client[15] = (int32_t)streamMask;
-    for (unsigned i = 0; i < sizeof(sharedHeader->reserved) / sizeof(sharedHeader->reserved[0]); ++i)
-        native_tb710fu_audio_hal[i] = sharedHeader ? (int32_t)sharedHeader->reserved[i] : -1;
-    native_tb710fu_audio_hal[7] = (int32_t)captureDrops;
     micReport[0] = micClockReady;
     micReport[1] = micHwOk;
     micReport[2] = graph.read_started;
@@ -1245,43 +1241,6 @@ static void survey()
     if (tlmm) tlmm->release();
 }
 
-extern "C" void tb710fu_audio_report(void)
-{
-    printf("TB710FU audio: stage=%d/%d amps=%d/%d wr=%d err=%x gpr=%d/%d/%d step=%d st=%x i2c=%d/%d playback-done=%d text=%s\n",
-           native_tb710fu_audio_stats[0], native_tb710fu_audio_stats[1],
-           native_tb710fu_audio_stats[2], native_tb710fu_audio_stats[3],
-           native_tb710fu_audio_stats[4], (unsigned)native_tb710fu_audio_stats[5],
-           native_tb710fu_audio_stats[6], native_tb710fu_audio_stats[7], native_tb710fu_audio_stats[8],
-           native_tb710fu_audio_stats[9], (unsigned)native_tb710fu_audio_stats[10],
-           native_tb710fu_audio_stats[11], native_tb710fu_audio_stats[12],
-           native_tb710fu_audio_stats[13], native_tb710fu_audio_text);
-    /* What user space asked for. open/close/map-refused locate a HAL that never attached;
-     * start/commit locate one that attached but was never driven; produced/consumed show whether
-     * the ring moved at all. */
-    printf("TB710FU audio-client: open=%d close=%d died=%d attached=%d map=%d/%d status=%d start=%d stop=%d "
-           "commit=%d/%d volume=%d mute=%d text=%d unsup=%d produced=%d consumed=%d streams=%d owner=%s\n",
-           native_tb710fu_audio_client[0], native_tb710fu_audio_client[1],
-           native_tb710fu_audio_client[16], native_tb710fu_audio_client[17],
-           native_tb710fu_audio_client[2], native_tb710fu_audio_client[3],
-           native_tb710fu_audio_client[4], native_tb710fu_audio_client[5],
-           native_tb710fu_audio_client[6], native_tb710fu_audio_client[7],
-           native_tb710fu_audio_client[8], native_tb710fu_audio_client[9],
-           native_tb710fu_audio_client[10], native_tb710fu_audio_client[11],
-           native_tb710fu_audio_client[12], native_tb710fu_audio_client[13],
-           native_tb710fu_audio_client[14], native_tb710fu_audio_client[15],
-           native_tb710fu_audio_owner);
-    /* The plugin's view of CoreAudio, sampled from the reserved words of the shared header by
-     * tickOnce. An all-zero row means the bundle never reached a property query; a refused count
-     * with a selector names the query that made CoreAudio drop the device. */
-    printf("TB710FU audio-hal: has=%d size=%d data=%d startio=%d stopio=%d refused=%d last=0x%x\n",
-           native_tb710fu_audio_hal[0], native_tb710fu_audio_hal[1],
-           native_tb710fu_audio_hal[2], native_tb710fu_audio_hal[3],
-           native_tb710fu_audio_hal[4], native_tb710fu_audio_hal[5],
-           (unsigned)native_tb710fu_audio_hal[6]);
-    printf("TB710FU audio-mic: clocks=0x%x hw=%u submitted=%u done=%u captured=%u fetched=%u drops=%u\n",
-           micReport[0], micReport[1], micReport[2], (unsigned)native_tb710fu_audio_stats[14],
-           micReport[3], micReport[4], (unsigned)native_tb710fu_audio_hal[7]);
-}
 
 bool Tb710fuAudioDevice::setup()
 {

@@ -716,8 +716,7 @@ bool startPlatform()
                          reinterpret_cast<volatile uint32_t *>(base + PadIrisSfrOffset),
                          v.uc.iova + (uint32_t)PadIrisSfrOffset, 4);
     {
-        uint32_t logging = 0;
-        if (PE_parse_boot_argn("log-video", &logging, sizeof logging) && logging)
+        if (false)
             v.core.debug_level = 1 | 2 | 8;
     }
     tb710fu_video_stats[0] = StQueues;
@@ -832,45 +831,6 @@ void QcomIrisDeviceReleaseInternal(void *handle)
     if (!b) return;
     QcomIrisDeviceRelease(b);
     IOFreeType(b, QcomIrisBuffer);
-}
-
-extern "C" unsigned tb710fu_iris33_report(char *dst, size_t size)
-{
-    const uint32_t p = __atomic_load_n(&startPhase, __ATOMIC_ACQUIRE);
-    const uint32_t bank = (uint32_t)tb710fu_video_stats[2] & 0xffu;
-    const uint32_t asid = ((uint32_t)tb710fu_video_stats[2] >> 8) & 0xffu;
-    const uint32_t oas  = ((uint32_t)tb710fu_video_stats[2] >> 24) & 0xffu;
-    int n = snprintf(dst, size,
-        "TB710FU iris33-video: phase=%u stage=%d err=%d cb=%u asid=%u oas=%u fault=%#x irqs=%d passes=%d core=%d sys_err=%#x susp=%d res=%d fw_rc=%d cc=%#x scm=(%d,%d) rpmh=%d bufs=%d pages=%d vtpv_rc=%d\n",
-        p, tb710fu_video_stats[0], tb710fu_video_stats[1], bank, asid, oas,
-        tb710fu_video_smmu_fault, tb710fu_video_stats[3], tb710fu_video_stats[4],
-        tb710fu_video_stats[5], tb710fu_video_stats[6], tb710fu_video_stats[8],
-        tb710fu_video_stats[9], tb710fu_video_stats[10],
-        tb710fu_video_stats[11], tb710fu_video_stats[12], tb710fu_video_stats[13],
-        tb710fu_video_stats[14], tb710fu_video_stats[17], tb710fu_video_stats[16],
-        tb710fu_vtpv_attach_rc);
-    if (n <= 0 || static_cast<size_t>(n) >= size) return 0;
-    if (&vt_paravirt_stage && &vt_host_sessions) {
-        const size_t used = static_cast<size_t>(n);
-        int m = snprintf(dst + used, size - used,
-            "TB710FU iris33-vtpv: stage=%u opens=%u msgs=%u sent=%u drop=%u ref=%u sessions=%u in=%u out=%u err=%u err_stage=%u err_val=%d media=(open=%u close=%u src=%u fail=%u fail_err=%#x in_q=%u out_q=%u pic=%u ioc_err=%#x) log=\"%s\" fw=\"%s\"\n",
-            vt_paravirt_stage, vt_paravirt_opens, vt_paravirt_messages, vt_paravirt_sent,
-            vt_paravirt_dropped, vt_paravirt_refused, vt_host_sessions, vt_host_frames_in,
-            vt_host_frames_out, vt_host_errors, vt_host_error_stage, vt_host_error_value,
-            &iris_media_stats ? iris_media_stats[0] : 0u,
-            &iris_media_stats ? iris_media_stats[1] : 0u,
-            &iris_media_stats ? iris_media_stats[2] : 0u,
-            &iris_media_stats ? iris_media_stats[4] : 0u,
-            &iris_media_stats ? iris_media_stats[5] : 0u,
-            &iris_media_stats ? iris_media_stats[9] : 0u,
-            &iris_media_stats ? iris_media_stats[10] : 0u,
-            &iris_media_stats ? iris_media_stats[11] : 0u,
-            &iris_media_stats ? iris_media_stats[13] : 0u,
-            tb710fu_video_last_log,
-            v.core.version[0] ? v.core.version : tb710fu_video_text);
-        if (m > 0 && static_cast<size_t>(m) < size - used) n += m;
-    }
-    return static_cast<unsigned>(n);
 }
 
 extern "C" int tb710fu_iris33_trigger(int start)

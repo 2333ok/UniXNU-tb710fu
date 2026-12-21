@@ -62,17 +62,7 @@ void tb710fu_iris_release_vfs_firmware(struct Tb710fuIrisVfsFirmware *fw)
     bzero(fw, sizeof(*fw));
 }
 
-extern unsigned tb710fu_iris33_report(char *dst, size_t size);
 extern int tb710fu_iris33_trigger(int start);
-
-static int iris33_status_sysctl SYSCTL_HANDLER_ARGS
-{
-    (void)oidp; (void)arg1; (void)arg2;
-    char buf[768];
-    buf[0] = '\0';
-    (void)tb710fu_iris33_report(buf, sizeof(buf));
-    return SYSCTL_OUT(req, buf, strlen(buf) + 1);
-}
 
 static int iris33_start_sysctl SYSCTL_HANDLER_ARGS
 {
@@ -84,10 +74,6 @@ static int iris33_start_sysctl SYSCTL_HANDLER_ARGS
     }
     return err;
 }
-
-SYSCTL_PROC(_hw, OID_AUTO, tb710fu_iris33_status,
-    CTLTYPE_STRING | CTLFLAG_RD | CTLFLAG_LOCKED,
-    NULL, 0, iris33_status_sysctl, "A", "TB710FU SM8650 Iris33 video decoder status");
 
 SYSCTL_PROC(_kern, OID_AUTO, tb710fu_iris33_start,
     CTLTYPE_INT | CTLFLAG_RW | CTLFLAG_LOCKED,
