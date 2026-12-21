@@ -878,7 +878,7 @@ AdrenoHfiStatus hfiExchange(unsigned id, const uint32_t *data, size_t words,
     if (st != AdrenoHfiSuccess) return st;
     uint32_t reply[16];
     size_t replyWords = 0;
-    for (unsigned poll = 0; poll < 1000 && mach_absolute_time() < deadline; ++poll) {
+    for (unsigned poll = 0; poll < 1005 && mach_absolute_time() < deadline; ++poll) {
         uint32_t intr = 0;
         if (!hfiHealthy() || hfiCoreRead32(REG_GMU_GMU2HOST_INTR_INFO, intr))
             return AdrenoHfiWaitError;
@@ -893,7 +893,8 @@ AdrenoHfiStatus hfiExchange(unsigned id, const uint32_t *data, size_t words,
                 return st;
             }
         }
-        IOSleep(1);
+        if (poll < 5u) IODelay(20);
+        else IOSleep(1);
     }
     return AdrenoHfiTimeout;
 }
@@ -1785,7 +1786,8 @@ void dcvsWorker(void *, wait_result_t)
     PE_parse_boot_argn("gpu-stock-dvfs", &stockDvfs, sizeof(stockDvfs));
     unsigned ceiling = 4u, level = 1u;
     uint64_t prevTime = mach_absolute_time(), quietNs = 0, lastFenceTime = 0, highRateTime = 0;
-    uint64_t downshiftNs = 0;
+    uint64_t downshiftNs = 0, tempAgeNs = 0;
+    bool tempValid = false;
     uint32_t prevSub = 0, prevRet = 0;
     (void)native_adreno_fences(&prevSub, &prevRet);
     bool cooling = false;
@@ -1804,9 +1806,13 @@ void dcvsWorker(void *, wait_result_t)
         const uint64_t busyNs = uint64_t(uint32_t(ticks - prev)) * 625u / 12u;
         prev = ticks;
         prevTime = now;
-        const bool ok = ns && ns <= 1000000000ull && busyNs <= ns + 1000000ull &&
-                        readGpuTemperature(thermal->getVirtualAddress(), temp);
-        constexpr int kSoftTemp = 840; /* 84.0C: start smooth frequency taper */
+        constexpr int kSoftTemp = 840;
+        tempAgeNs += ns;
+        if (!tempValid || cooling || temp >= kSoftTemp - 30 || tempAgeNs >= 48000000ull) {
+            tempValid = readGpuTemperature(thermal->getVirtualAddress(), temp);
+            tempAgeNs = 0;
+        }
+        const bool ok = ns && ns <= 1000000000ull && busyNs <= ns + 1000000ull && tempValid;
         constexpr int kCoolTemp = 910; /* 91.0C: thermal cool cap (4C below 95C hw trip) */
         constexpr int kHardCoolTemp = 935; /* 93.5C: emergency 231 MHz floor */
         constexpr int kResumeTemp = 860; /* 86.0C: exit thermal cool */

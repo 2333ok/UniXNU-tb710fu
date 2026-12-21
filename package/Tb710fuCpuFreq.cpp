@@ -112,6 +112,7 @@ struct BcmInfo {
 struct CpuDdrVoter {
     IOMemoryMap *rscMap;
     uintptr_t rscVa;
+    QcomRscLayout layout;
     BcmInfo sh0;
     BcmInfo mc0;
     BcmInfo acv;
@@ -276,6 +277,7 @@ bool initCpuDdrVoter() {
     gDdr.ready = (gDdr.rscVa != 0);
     gDdr.curLevel = 0;
     if (gDdr.ready) {
+        gDdr.layout = qcom_rsc_layout(rd32(gDdr.rscVa, 0u));
         printf("TB710FU cpufreq: DDR BCM voter ready (SH0=%#x MC0=%#x ACV=%#x cnt=%u)\n",
                gDdr.sh0.addr, gDdr.mc0.addr, gDdr.acv.addr, gDdr.count);
     }
@@ -288,7 +290,7 @@ bool sendCpuDdrVote(unsigned level) {
     if (!lock) { ++gDdr.votesFail; return false; }
     IOLockLock(lock);
 
-    const QcomRscLayout layout = qcom_rsc_layout(rd32(gDdr.rscVa, 0u));
+    const QcomRscLayout &layout = gDdr.layout;
     const uint32_t bit = 1u << kOwnedTcs;
     const uint32_t own = kRscTcs + kOwnedTcs * layout.tcs_stride;
     QcomRpmhWrite ops[32];
@@ -310,13 +312,13 @@ bool sendCpuDdrVote(unsigned level) {
     }
     for (unsigned i = 0; i < n; ++i) wr32(gDdr.rscVa, kRscTcs + ops[i].offset, ops[i].value);
     bool done = false;
-    for (unsigned i = 0; i < 3000u; ++i) {
+    for (unsigned i = 0; i < 3020u; ++i) {
         if ((rd32(gDdr.rscVa, kRscTcs + layout.irq_status) & bit) &&
             rd32(gDdr.rscVa, own + layout.status) == 1u) {
             done = true;
             break;
         }
-        IODelay(10);
+        IODelay(i < 25u ? 2u : 10u);
     }
     wr32(gDdr.rscVa, own + layout.control, 1u << 16);
     n = qcom_rpmh_finish(&layout, kOwnedTcs, ops, 32u);
