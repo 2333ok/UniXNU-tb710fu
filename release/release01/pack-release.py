@@ -193,6 +193,7 @@ _LapisLayout:
 
 def main():
     os.chdir(HERE)
+    panic_hold = "panic-hold.patch" in (ROOT / "patches/xnu/core/series").read_text().splitlines()
     kernel_path = RESOLVED / "kernel/kernel.macho"
     assert kernel_path.is_file(), f"missing {kernel_path}"
 
@@ -250,31 +251,32 @@ def main():
     fd = (HERE / "SILICIUM_UEFI.fd").read_bytes()
     assert len(fd) == FD_SIZE
     tree = (BACKUP / "pineapplep-v2.dtb").read_bytes()
-    temp_img = HERE / "tb520fu-xnu-release01.img"
+    temp_img = HERE / ("tb520fu-xnu-panic-hold.img" if panic_hold else "tb520fu-xnu-release01.img")
     res = build_temp_image(fd, fat, tree, temp_img)
     (HERE / "boot.json").write_text(json.dumps(res, indent=2) + "\n")
     print(f"PASS: temporary image {temp_img.name} ({res['image_bytes']:,} bytes)")
 
-    # 5. Build persistent boot.img and vendor_boot.img with AVB hash footers
-    stock_boot = (BACKUP / "boot_b.img").read_bytes()
-    stock_vb = (BACKUP / "vendor_boot_b.img").read_bytes()
-    boot_img = HERE / "boot.img"
-    vb_img = HERE / "vendor_boot.img"
+    if not panic_hold:
+        # 5. Build persistent boot.img and vendor_boot.img with AVB hash footers
+        stock_boot = (BACKUP / "boot_b.img").read_bytes()
+        stock_vb = (BACKUP / "vendor_boot_b.img").read_bytes()
+        boot_img = HERE / "boot.img"
+        vb_img = HERE / "vendor_boot.img"
 
-    p_shim_len, p_boot_body_len = build_persistent_boot(stock_boot, fd, tree, boot_img)
-    vb_body = build_vendor_boot(stock_vb, fat)
-    vb_img.write_bytes(vb_body)
-    run([
-        "avbtool", "add_hash_footer",
-        "--image", str(vb_img),
-        "--partition_name", "vendor_boot",
-        "--partition_size", str(len(stock_vb)),
-        "--algorithm", "NONE",
-        "--prop", f"{VBOOT_FP_PROP}:{VBOOT_FP_VAL}",
-    ])
-    run(["avbtool", "verify_image", "--image", str(vb_img)])
-    assert vb_img.stat().st_size == len(stock_vb)
-    print(f"PASS: persistent boot.img ({p_boot_body_len:,} B payload, AVB verified) & vendor_boot.img ({len(vb_body):,} B payload, AVB verified)")
+        p_shim_len, p_boot_body_len = build_persistent_boot(stock_boot, fd, tree, boot_img)
+        vb_body = build_vendor_boot(stock_vb, fat)
+        vb_img.write_bytes(vb_body)
+        run([
+            "avbtool", "add_hash_footer",
+            "--image", str(vb_img),
+            "--partition_name", "vendor_boot",
+            "--partition_size", str(len(stock_vb)),
+            "--algorithm", "NONE",
+            "--prop", f"{VBOOT_FP_PROP}:{VBOOT_FP_VAL}",
+        ])
+        run(["avbtool", "verify_image", "--image", str(vb_img)])
+        assert vb_img.stat().st_size == len(stock_vb)
+        print(f"PASS: persistent boot.img ({p_boot_body_len:,} B payload, AVB verified) & vendor_boot.img ({len(vb_body):,} B payload, AVB verified)")
 
     # 6. Run 7 Unicorn BootShim simulations on temporary image + 3 on persistent boot.img
     sim_py = str(WORK / "lapis/sim/bin/python")
@@ -287,7 +289,7 @@ from unicorn.arm64_const import UC_ARM64_REG_PC, UC_ARM64_REG_X0
 here = Path({str(HERE)!r})
 fd = (here / "SILICIUM_UEFI.fd").read_bytes()
 fat = (here / "payload.fat").read_bytes()
-img = (here / "tb520fu-xnu-release01.img").read_bytes()
+img = (here / {temp_img.name!r}).read_bytes()
 data = zlib.decompress(img[4096:], 31)
 assert struct.unpack_from("<Q", data, 16)[0] == len(data)
 
@@ -316,6 +318,9 @@ for fdt in (0xb2b45000, 0xb7025000):
     sim_temp(0xb2000000, fdt, False)
 sim_temp(0xa8000000, 0xb9000000, False)
 
+"""
+    if not panic_hold:
+        sim_code += """
 # Persistent boot.img simulation
 bimg = (here / "boot.img").read_bytes()
 ksz = struct.unpack_from("<I", bimg, 8)[0]
@@ -334,7 +339,7 @@ for base in (0xa8000000, 0xa8010000, 0xb2000000):
     print("PERSISTENT SIM PASS", hex(base))
 """
     run([sim_py, "-c", sim_code])
-    print("ALL 10 BOOTSHIM SIMULATIONS PASSED!")
+    print("ALL 7 TEMP BOOTSHIM SIMULATIONS PASSED!" if panic_hold else "ALL 10 BOOTSHIM SIMULATIONS PASSED!")
 
 
 if __name__ == "__main__":

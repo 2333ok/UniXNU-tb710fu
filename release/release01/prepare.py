@@ -47,7 +47,7 @@ def build_metal(cache, board, dest, stage):
                    cwd=board, env=env, check=True)
 
 
-def prepare(deps, dest):
+def prepare(deps, dest, panic_hold):
     source = Path(__file__).resolve().parents[2]
     cache = deps / 'work/UniXNU-tb520fu'
     inputs = cache / '.work'
@@ -57,6 +57,11 @@ def prepare(deps, dest):
     pins = json.loads((board / 'upstream.lock.json').read_text())
     feeds = tomllib.loads((board / 'unixnu.lock').read_text())['source']
     patches = board / 'patches/release01'
+    if panic_hold:
+        core = board / 'patches/xnu/core'
+        shutil.copyfile(patches / 'panic-hold.patch', core / 'panic-hold.patch')
+        with (core / 'series').open('a') as series:
+            series.write('panic-hold.patch\n')
     work = board / '.work'
     fw = work / 'uefi-sheng'
     unixnu = work / 'UniXNU'
@@ -132,7 +137,7 @@ def prepare(deps, dest):
 
 
 if __name__ == '__main__':
-    stage = prepare(Path(sys.argv[1]), Path(sys.argv[2]))
+    stage = prepare(Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3:] == ['--panic-hold'])
     subprocess.run(['./build-uefi.sh'], cwd=stage, check=True)
     subprocess.run(['./build-kernel.sh'], cwd=stage, check=True)
     subprocess.run([sys.executable, '-u', 'pack-release.py'], cwd=stage, check=True)
