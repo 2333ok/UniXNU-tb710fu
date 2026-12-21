@@ -252,6 +252,7 @@ public:
     void s64(uint32_t key, int64_t v) { uint8_t b[8]; put64(b, uint64_t(v)); para(key, cc("=s64"), b, 8); }
     void uuid(uint32_t key, const uint8_t *u) { para(key, cc("=uui"), u, 16); }
     void uuids(uint32_t key, const uint8_t *u, uint32_t count) { para(key, cc("=uu+"), u, 16 * count); }   // a CFUUID array
+    void sample(const uint8_t *data, uint32_t n) { para(cc(",sbf"), cc("=sbf"), data, n); }
     void plist(uint32_t key, const Plist &p, int top) {
         uint8_t prefix[16];
         const uint32_t start = len;
@@ -287,6 +288,36 @@ private:
         bytes(value, n);
     }
 };
+
+constexpr uint32_t MaxGuestMessage = 16384;
+
+// Eemt continuations carry neither a frame ID nor a request ID. The caller
+// serializes this whole sequence against all other producers on the queue.
+template <typename Enqueue>
+bool sendEncodedSample(uint8_t *message, const uint8_t *session, uint64_t request, int64_t frame,
+                       const uint8_t *uuid, int32_t error, const uint8_t *sample, uint32_t size, Enqueue sendPart) {
+    uint32_t sent = 0;
+    do {
+        Writer w(message, MaxGuestMessage);
+        w.header(cc("Eemt"), 0x10, session, 0);
+        if (!sent) {
+            w.s64(cc(",frm"), frame);
+            w.s32(cc(",err"), error);
+            w.u32(cc(",efl"), error ? 3 : 1);
+            w.uuid(cc(",uui"), uuid);
+        }
+        const uint32_t room = MaxGuestMessage - w.size() - 16; // para header, key and type
+        const uint32_t chunk = size - sent < room ? size - sent : room;
+        if (chunk) w.sample(sample + sent, chunk);
+        sent += chunk;
+        if (sent == size) {
+            put32(message + 12, FlagHostRequest);
+            put64(message + 32, request);
+        }
+        if (!w.ok() || !sendPart(message, w.size())) return false;
+    } while (sent < size);
+    return true;
+}
 
 // A QuickTime video ImageDescription ("=fds"): its codec, size and extension atoms (avcC, hvcC...).
 struct ImageDescription {

@@ -41,7 +41,7 @@
 extern kmod_info_t g_kernel_kmod_info;
 static IOBufferMemoryDescriptor *capture;
 extern "C" {
-void *vt_host_client_open(void *transport, bool (*send)(void *, const uint8_t *, uint32_t), task_t task, int pid);
+void *vt_host_client_open(void *transport, IOLock *sendLock, bool (*send)(void *, const uint8_t *, uint32_t), task_t task, int pid);
 bool vt_host_available(void);
 void vt_host_client_close(void *host);
 int vt_host_message(void *host, const uint8_t *m, uint32_t n, const uint32_t *surfaces, unsigned surfaceCount);
@@ -158,7 +158,7 @@ bool AppleVideoToolboxParavirtualizationUserClient::initWithTask(task_t task, vo
 bool AppleVideoToolboxParavirtualizationUserClient::start(IOService *provider) {
     if (!super::start(provider)) return false;
     vt_paravirt_opens = vt_paravirt_opens + 1;
-    host = vt_host_client_open(this, sendToGuest, owner, proc_selfpid());
+    host = vt_host_client_open(this, sendLock, sendToGuest, owner, proc_selfpid());
     return true;
 }
 
@@ -248,13 +248,11 @@ IOReturn AppleVideoToolboxParavirtualizationUserClient::message(uint64_t length,
     return kIOReturnSuccess;
 }
 
-// A message to the guest, into its queue (whose notification wakes the framework's dequeue loop).
+// VtHost holds sendLock across the entire logical message, including all Eemt fragments.
 bool AppleVideoToolboxParavirtualizationUserClient::sendToGuest(void *transport, const uint8_t *bytes, uint32_t size) {
     auto *self = static_cast<AppleVideoToolboxParavirtualizationUserClient *>(transport);
     captureMessage(bytes, size, 1);
-    IOLockLock(self->sendLock);
     const bool sent = self->queue && self->queue->enqueue(const_cast<uint8_t *>(bytes), size);
-    IOLockUnlock(self->sendLock);
     if (sent) vt_paravirt_sent = vt_paravirt_sent + 1;
     else vt_paravirt_dropped = vt_paravirt_dropped + 1;
     return sent;

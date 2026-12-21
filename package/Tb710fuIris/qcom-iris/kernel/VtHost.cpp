@@ -466,6 +466,7 @@ struct Session {
 
 struct Client {
     void *transport;
+    IOLock *sendLock;
     bool (*send)(void *transport, const uint8_t *bytes, uint32_t size);
     task_t task;
     int pid;
@@ -681,7 +682,10 @@ bool parameterSets(Session *s, const ImageDescription &d) {
 bool sendToGuest(Client *c, const Writer &w, const uint8_t *buffer) {
     if (!w.ok()) { failed(20, int32_t(w.size())); return false; }
     vt_host_replies = vt_host_replies + 1;
-    return c->send(c->transport, buffer, w.size());
+    IOLockLock(c->sendLock);
+    const bool sent = c->send(c->transport, buffer, w.size());
+    IOLockUnlock(c->sendLock);
+    return sent;
 }
 
 void replyStatus(Client *c, const Header &h, int32_t error) {
@@ -1575,7 +1579,6 @@ void workerMain(void *argument, wait_result_t) {
 void teardown(Session *s);
 
 enum : uint32_t { IocEncoderCmd = 77, EncCmdStart = 0, EncCmdStop = 1, BufFlagKeyframe = 0x8 };
-constexpr uint32_t MaxGuestMessage = 16384;
 
 // Atoms written as FigAtomWriter does: 32-bit big-endian size, type, body.
 class AtomOut {
@@ -1784,57 +1787,37 @@ void emitEncoded(Session *s, const Session::Frame &f, const uint8_t *data, uint3
     }
     // The head parameters, then the sample buffer in pieces of what fits a message.
     const uint64_t request = __atomic_fetch_add(&s->nextHostRequest, 1, __ATOMIC_RELAXED);
-    uint32_t sent = 0;
-    bool first = true;
-    for (;;) {
-        Writer w(message, MaxGuestMessage);
-        const uint32_t room = first ? MaxGuestMessage - 48 - 24 - 20 - 20 - 32 - 16 : MaxGuestMessage - 48 - 16;
-        const uint32_t chunk = sbufSize - sent < room ? sbufSize - sent : room;
-        const bool last = sent + chunk == sbufSize;
-        w.header(cc("Eemt"), last ? FlagHostRequest : 0x10, s->uuid, last ? request : 0);
-        if (first) {
-            w.s64(cc(",frm"), f.frame);
-            w.s32(cc(",err"), error);
-            w.u32(cc(",efl"), error ? 3 : 1);   // kVTEncodeInfo_Asynchronous, | FrameDropped
-            w.uuid(cc(",uui"), f.uuid);
-        }
-        if (chunk) {
-            uint8_t prefix[16];
-            put32(prefix, 16 + chunk);
-            put32(prefix + 4, cc("para"));
-            put32(prefix + 8, cc(",sbf"));
-            put32(prefix + 12, cc("=sbf"));
-            if (w.size() + 16 + chunk <= MaxGuestMessage) {
-                memcpy(message + w.size(), prefix, 16);
-                memcpy(message + w.size() + 16, sbuf + sent, chunk);
-            }
-        }
-        const uint32_t length = w.size() + (chunk ? 16 + chunk : 0);
-        sent += chunk;
-        first = false;
-        if (last) {
-            // The final piece is the host's request: sent and waited for as one.
-            IOLockLock(s->lock);
-            s->awaitedRequest = request;
-            s->replied = false;
-            IOLockUnlock(s->lock);
+    IOLockLock(s->lock);
+    s->awaitedRequest = request;
+    s->replied = false;
+    IOLockUnlock(s->lock);
+
+    Client *c = s->client;
+    IOLockLock(c->sendLock);
+    const bool queued = sendEncodedSample(message, s->uuid, request, f.frame, f.uuid, error, sbuf, sbufSize,
+        [c](const uint8_t *bytes, uint32_t length) {
             vt_host_replies = vt_host_replies + 1;
-            s->client->send(s->client->transport, message, length);
-            IOLockLock(s->lock);
-            AbsoluteTime deadline;
-            clock_interval_to_deadline(2000, kMillisecondScale, &deadline);
-            while (!s->replied && !s->stopping)
-                if (IOLockSleepDeadline(s->lock, &s->replied, deadline, THREAD_UNINT) == THREAD_TIMED_OUT) break;
-            const bool replied = s->replied;
-            s->awaitedRequest = 0;
-            IOLockUnlock(s->lock);
-            if (replied && !error) vt_host_frames_out = vt_host_frames_out + 1;
-            if (!replied) failed(83, int32_t(request));
-            break;
-        }
-        vt_host_replies = vt_host_replies + 1;
-        s->client->send(s->client->transport, message, length);
+            return c->send(c->transport, bytes, length);
+        });
+    IOLockUnlock(c->sendLock);
+
+    // The guest can issue a synchronous request before acknowledging Eemt.
+    // Release the producer lock before sleeping so that its reply can pass.
+    IOLockLock(s->lock);
+    if (queued) {
+        AbsoluteTime deadline;
+        clock_interval_to_deadline(2000, kMillisecondScale, &deadline);
+        while (!s->replied && !s->stopping)
+            if (IOLockSleepDeadline(s->lock, &s->replied, deadline, THREAD_UNINT) == THREAD_TIMED_OUT) break;
     }
+    const bool replied = s->replied;
+    const int32_t replyError = s->replyError;
+    s->awaitedRequest = 0;
+    IOLockUnlock(s->lock);
+    if (!queued) failed(100, int32_t(request));
+    else if (!replied) failed(83, int32_t(request));
+    else if (replyError) failed(101, replyError);
+    else if (!error) vt_host_frames_out = vt_host_frames_out + 1;
     IOFree(sbuf, capacity);
     IOFree(message, MaxGuestMessage);
 }
@@ -2829,7 +2812,7 @@ extern "C" {
 // Whether the board has a media decoder or encoder: the transport publishes Apple's driver only then.
 bool vt_host_available(void) { return decoderDevice() != ~0u || encoderDevice() != ~0u; }
 
-void *vt_host_client_open(void *transport, bool (*send)(void *, const uint8_t *, uint32_t), task_t task, int pid) {
+void *vt_host_client_open(void *transport, IOLock *sendLock, bool (*send)(void *, const uint8_t *, uint32_t), task_t task, int pid) {
     if (!gTableLock) {
         IOLock *lock = IOLockAlloc();
         if (!OSCompareAndSwapPtr(nullptr, lock, &gTableLock)) IOLockFree(lock);
@@ -2841,6 +2824,7 @@ void *vt_host_client_open(void *transport, bool (*send)(void *, const uint8_t *,
     Client *c = new Client();
     if (!c) return nullptr;
     c->transport = transport;
+    c->sendLock = sendLock;
     c->send = send;
     c->task = task;
     c->pid = pid;
