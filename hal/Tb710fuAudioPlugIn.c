@@ -46,7 +46,8 @@ static uint8_t *gChunksBase = NULL;
 static UInt32 gIoUsers = 0;
 /* There is no output state to migrate from older, volatile-only versions. */
 static Float32 gVolumeScalar = 0.0f;
-static Float32 gInVolumeScalar = 0.85f;
+#define kMicMaxMakeupGain 2.4f
+static Float32 gInVolumeScalar = 1.0f / kMicMaxMakeupGain; /* unity before the first input adjustment */
 static UInt32 gMuted = 1;
 static pthread_mutex_t gStorageLock = PTHREAD_MUTEX_INITIALIZER;
 static Float64 gHostTicksPerFrame = 0.0;
@@ -1033,7 +1034,7 @@ static OSStatus DoIOOperation(AudioServerPlugInDriverRef d, AudioObjectID obj, A
             for (UInt32 i = 0; i < take * kChannels; ++i)
                 dst[done * kChannels + i] = (Float32)src[i] / 32768.0f;
 #else
-            Float32 makeupGain = 2.4f * gInVolumeScalar;
+            Float32 makeupGain = kMicMaxMakeupGain * gInVolumeScalar;
             for (UInt32 f = 0; f < take; ++f) {
                 Float32 inL = (Float32)src[f * kChannels] / 32768.0f;
                 Float32 inR = (Float32)src[f * kChannels + 1] / 32768.0f;

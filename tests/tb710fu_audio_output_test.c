@@ -83,12 +83,14 @@ int main(void)
     const AudioObjectPropertySelector mute = kAudioBooleanControlPropertyValue;
     reload(0, 1);
     assert(!writes && !gShared);
+    assert(gInVolumeScalar * kMicMaxMakeupGain == 1.0f);
     assert(StartIO(NULL, kObjDevice, 0) != 0 && !gIoUsers);
     assert(!set(kObjVolume, scalar, &low));
     reload(low, 1);
     assert(!set(kObjMute, mute, &no));
     reload(low, 0);
     assert(!set(kObjInVolume, scalar, &low) && writes == 2);
+    assert(gInVolumeScalar == low);
     assert(set(kObjVolume, scalar, &bad) != 0 && writes == 2);
     readError = kAudioHardwareUnspecifiedError;
     reload(0, 1);
