@@ -20,7 +20,8 @@ export PYTHONDONTWRITEBYTECODE=1
 TARGET="${UEFI_TARGET:-RELEASE}"
 mkdir -p "$UEFI/Build"
 cd "$WORKSPACE"
-export SOURCE_DATE_EPOCH=$(git -C "$ROOT" log -1 --format=%ct 2>/dev/null || date +%s)
+# RELEASE01 SMBIOS build date from e2fea8ae.
+export SOURCE_DATE_EPOCH=1797758245
 
 build \
   -p Platforms/Lenovo/tb520fuPkg/tb520fu.dsc \
