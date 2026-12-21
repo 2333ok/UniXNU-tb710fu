@@ -1,5 +1,7 @@
 # RELEASE01 本地 Linux 构建
 
+本分支构建包含 [P0 第一批移植](CHANGELOG.md)，沿用 RELEASE01 打包文件名。
+
 目标为 TB520FU（lapis），macOS 27.3（26C5035r），arm64e。
 构建入口为 `release/release01/build.sh`。每次从当前提交和本机只读依赖建立新的构建树，重新编译 UEFI、XNU 和驱动，完成 prelink、镜像打包和主机校验。
 
@@ -21,14 +23,14 @@ JOBS=12 ./release/release01/build.sh "$deps"
 
 ## 源码与依赖
 
-以下路径相对于依赖根目录中的 `work/UniXNU-tb520fu/`。定制组件从本地 Git 对象检出指定提交，再应用本仓库的板级文件和补丁。构建使用的版本列在 `upstream.lock.json`、`unixnu.lock`、子模块 gitlink 和下表中。
+以下路径相对于依赖根目录中的 `work/UniXNU-tb520fu/`。定制组件从本地 Git 对象检出指定提交，再应用本仓库的板级文件和补丁。ShengUfs 的发布补丁由 UFS 适配器在导出固定提交后应用，随后依次应用 `patches/ufs/` 的 0013 至 0016。构建使用的版本列在 `upstream.lock.json`、`unixnu.lock`、子模块 gitlink 和下表中。
 
 | 组件 | 基线 | 仓库内的定制 |
 |---|---|---|
 | uefi-sheng | 66421cb7 | `uefi/tb520fuPkg/`、`firmware/patches/0001-simplefb-*.patch`、`patches/release01/uefi-sec.patch` |
-| UniXNU | 0c1bac3d | `patches/release01/unixnu-boot.patch`、`unixnu-xnu.patch` 和 `tools/linux/tb520fu/cc-kext.patch`（arm64e 运行库） |
+| UniXNU | 0c1bac3d | `patches/release01/unixnu-boot.patch`、`unixnu-xnu.patch`、`unixnu-swapin.patch`、`unixnu-ubsan.patch` 和 `tools/linux/tb520fu/cc-kext.patch`（arm64e 运行库） |
 | DarwinBoot | 5243c68e | `patches/release01/DarwinBoot.patch` |
-| Adreno740 R16 | fabdf173 | `patches/release01/Adreno740.patch` |
+| Adreno740 R16 | fabdf173 | `patches/release01/Adreno740.patch`、`Adreno740-smmu.patch` |
 | ArmCpu | 071fc8ef | `patches/release01/ArmCpu.patch` |
 | ShengUfs | 8f7ea0f2 | `patches/release01/ShengUfs.patch` |
 

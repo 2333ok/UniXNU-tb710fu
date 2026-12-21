@@ -694,10 +694,9 @@ bool Tb710fuAudioDevice::bringUpGraph()
 }
 
 /*
- * Qualcomm firmware can reject S2CR.TYPE=BYPASS. Share an existing VA64
- * Stage-1 identity bank, following the storage/CDC pass-through sequence.
- * The CDC route lives for the boot once its takeover completes. Audio owns
- * only its own stream entries and never changes the bank's registers.
+ * Keep verified firmware routes intact. For missing ADSP streams, reuse
+ * the CDC identity route or provision an unused VA64 bank under the shared
+ * APPS SMMU lock. Restore a newly allocated bank if route setup fails.
  */
 template <typename Read, typename Write>
 static const char *configureAudioSmmu(Read rd, Write wr)

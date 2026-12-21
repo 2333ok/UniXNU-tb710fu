@@ -1,0 +1,19 @@
+# TB520FU 变更记录
+
+## P0 第一批移植
+
+基线为 RELEASE01（`c98e45fb`）和本地构建流程（`054c4734`）。构建命令及依赖见 [BUILD.md](BUILD.md)。
+
+- UFS 使用原子忙槽计数，PRDT 直接写入传输描述符，保留 6 槽自适应等待阈值。导出的 ShengUfs 源码应用发布补丁，移除 `native_ufs_stats_text`。
+- `native-ufs-root=1` 启用按需换入 I/O 提级。可用内存超过 8 GiB 时，空闲压缩延迟 180 秒启动，目标为可用内存的 70%，在压缩池达到一半时暂停补充压缩。活跃换入期间让出 CPU，保留常规 VM 回收。
+- macOS 内核保留 DEVELOPMENT 引导参数，关闭 UBSan minimal runtime 和部分跟踪。仅为未指定活动模式的 locationd 设置 `OS_ACTIVITY_MODE=off`，规避同步状态采集与可达性回调间的死锁。
+- A750 发布 AppleMetalOpenGLRenderer。仅在 TTBR0 切换时对 SMMU StateMismatch 最多重试 64 次，每次间隔 3 微秒。低温时减少 TSENS 读取，缩短 HFI 和 RPMh 初始等待，保留 12 档 OPP 和 E227 熄屏限频。
+- ADSP 路由配置与其他设备共用 APPS SMMU 锁，缺少可共享的路由时选取空闲上下文，保留顶部 8 个 UFS bank。音频和蓝牙用户客户端启用默认锁，蓝牙增加管理员检查和接收长度限制。
+
+### 主机验证
+
+Linux 离线重编、arm64e 预链接、Block ABI、FAT、两张分离镜像 AVB 校验及 10 组 BootShim 模拟通过。UFS 主机测试、音频 798 项和蓝牙 326 项检查通过。
+
+### 验证范围
+
+尚待实机验证存储压力、换入延迟、系统服务、音频、图形及熄屏唤醒。沿用现有 HAL、信任缓存和 Wi-Fi 附件。WCN7850 高负载固件复位仍见 [KNOWN_ISSUES.md](KNOWN_ISSUES.md)。
