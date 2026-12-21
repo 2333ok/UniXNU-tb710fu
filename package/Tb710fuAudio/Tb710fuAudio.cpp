@@ -68,6 +68,7 @@ char native_tb710fu_audio_owner[32];
 static volatile uint32_t micReport[5];
 uint32_t tb710fu_qup1_vote_update(uint32_t mask, uint32_t value) __attribute__((weak_import));
 vm_offset_t tb710fu_cdc_smmu_va(void) __attribute__((weak_import));
+IOLock *tb710fu_apps_smmu_lock(void);
 int tb710fu_cdc_smmu_info(uint32_t *slot, uint32_t *bank) __attribute__((weak_import));
 }
 
@@ -741,8 +742,8 @@ static const char *configureAudioSmmu(Read rd, Write wr)
     Route freeSlots[kStreams] = {};
     unsigned freeCount = 0;
     uint32_t sharedBank = 0;
+    bool bankUsed[128] = {};
     bool haveShared = false;
-    uint32_t cdcS2crSeen = 0;
     unsigned cdcMatches = 0;
     for (unsigned g = groups; g-- > 0;) {
         const uint32_t smr = rd(0x800u + 4u * g);
@@ -751,10 +752,11 @@ static const char *configureAudioSmmu(Read rd, Write wr)
                 freeSlots[freeCount++] = {g, smr, rd(0xc00u + 4u * g)};
             continue;
         }
+        const uint32_t s2cr = rd(0xc00u + 4u * g);
+        if ((s2cr & 0x30000u) == 0 && (s2cr & 0xffu) < banks)
+            bankUsed[s2cr & 0xffu] = true;
         const uint32_t mask = (smr >> 16) & 0x7fffu;
         if (mask == 0u && (smr & 0x7fffu) == kDwc3Sid) {
-            const uint32_t s2cr = rd(0xc00u + 4u * g);
-            cdcS2crSeen = s2cr;
             if (++cdcMatches == 1u && identityBank(s2cr)) {
                 sharedBank = ((s2cr & 0x30000u) == 0x10000u) ? 0x10000u : (s2cr & 0xffu);
                 haveShared = true;
@@ -766,7 +768,6 @@ static const char *configureAudioSmmu(Read rd, Write wr)
         for (unsigned i = 0; i < kStreams; ++i) {
             if (mask != 0u || (smr & 0x7fffu) != kSids[i]) continue;
             if (matches[i].smr) return "overlapping ADSP stream entries";
-            const uint32_t s2cr = rd(0xc00u + 4u * g);
             if ((s2cr & 0x30000u) != 0x10000u && !identityBank(s2cr))
                 return "ADSP stream has a non-identity route";
             matches[i] = {g, smr, s2cr};
@@ -785,18 +786,39 @@ static const char *configureAudioSmmu(Read rd, Write wr)
     for (const Route &match : matches)
         if (!match.smr) ++needed;
     if (!needed) return nullptr;
-    if (!haveShared) {
-        const unsigned b = cdcS2crSeen & 0xffu;
-        printf("TB710FU audio: smmu diag cdcMatches=%u cdcS2cr=0x%x b=%u cbar=%x cba2r=%x sctlr=%x\n",
-               cdcMatches, cdcS2crSeen, b,
-               b < banks ? rd(0x1000u + 4u * b) : 0u,
-               b < banks ? rd(0x1800u + 4u * b) : 0u,
-               b < banks ? rd((pages + b) * 4096u) : 0u);
-        return "no verified USB CDC identity context for ADSP";
-    }
-    printf("TB710FU audio: smmu sharing targetS2cr=0x%x (cdcS2cr=0x%x) for %u ADSP SIDs\n",
-           sharedBank, cdcS2crSeen, needed);
     if (needed > freeCount) return "no free ADSP stream groups";
+
+    // Skip CB0 and the top eight UFS banks. Preserve existing identity and BYPASS routes.
+    uint32_t savedCtl = 0, savedBar = 0, savedAux = 0;
+    auto restoreBank = [&](unsigned bank) {
+        wr(0x1800u + 4u * bank, savedAux);
+        wr(0x1000u + 4u * bank, savedBar);
+        wr((pages + bank) * 4096u, savedCtl);
+    };
+    if (!haveShared) {
+        for (unsigned bank = banks; bank > kUfsReservedBanks + 1u; --bank) {
+            const unsigned candidate = bank - kUfsReservedBanks - 1u;
+            if (bankUsed[candidate]) continue;
+            const unsigned ctl = (pages + candidate) * 4096u;
+            const unsigned bar = 0x1000u + 4u * candidate;
+            const unsigned aux = 0x1800u + 4u * candidate;
+            savedCtl = rd(ctl);
+            if (savedCtl & 1u) continue;
+            savedBar = rd(bar);
+            savedAux = rd(aux);
+            wr(ctl, 0u);
+            if (rd(ctl) == 0u) {
+                wr(aux, 1u);
+                wr(bar, 0x10000u);
+                if (rd(aux) == 1u && rd(bar) == 0x10000u && rd(ctl) == 0u) {
+                    sharedBank = candidate;
+                    break;
+                }
+            }
+            restoreBank(candidate);
+        }
+        if (!sharedBank) return "no free VA64 identity context for ADSP";
+    }
 
     unsigned applied = 0;
     uint32_t newSmrs[kStreams] = {};
@@ -832,6 +854,7 @@ static const char *configureAudioSmmu(Read rd, Write wr)
             if (rd(smrOff) == newSmrs[applied]) wr(smrOff, route.smr);
             if (rd(smrOff) == route.smr && rd(s2crOff) != route.s2cr) wr(s2crOff, route.s2cr);
         }
+        if (!haveShared) restoreBank(sharedBank);
     }
     return error;
 }
@@ -857,7 +880,13 @@ static const char *setupAudioSmmu()
     auto wr = [va](uint32_t off, uint32_t value) {
         __asm__ volatile("str %w0, [%1]\n\tdsb sy" :: "r"(value), "r"(va + off) : "memory");
     };
-    const char *error = va ? configureAudioSmmu(rd, wr) : "APPS SMMU map has no address";
+    IOLock *lock = tb710fu_apps_smmu_lock();
+    const char *error = "APPS SMMU lock unavailable";
+    if (lock) {
+        IOLockLock(lock);
+        error = va ? configureAudioSmmu(rd, wr) : "APPS SMMU map has no address";
+        IOLockUnlock(lock);
+    }
     if (map) map->release();
     return error;
 }
