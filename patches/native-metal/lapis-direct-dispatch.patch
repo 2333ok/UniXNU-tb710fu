@@ -1,0 +1,199 @@
+Subject: [TB520FU] Validate Metal grid geometry before pipeline specialization and encode only partial tails
+
+Upstream-Ref: UniXNU/NativeMetal@db624fa171b0a414a6fd400b20a479749941d123
+
+--- a/objc/NativeAdrenoMetalV2/NativeAdrenoMetalV2.mm
++++ b/objc/NativeAdrenoMetalV2/NativeAdrenoMetalV2.mm
+@@ -6,6 +6,7 @@
+ #include <TargetConditionals.h>
+ #import <Foundation/Foundation.h>
+ #import <Metal/Metal.h>
++#include "DirectDispatch.h"
+ #if __has_include(<IOSurface/IOSurface.h>)
+ #import <IOSurface/IOSurface.h>
+ #else
+@@ -32536,12 +32537,31 @@
+         [self useHeap:(heaps ? heaps[i] : nil)];
+     }
+ }
+-- (void)_dispatchInternalWithGrid:(MTLSize)threadgroupsPerGrid
+-                nonUniformThreads:(MTLSize)nonUniformThreads
++- (void)_dispatchInternalWithGrid:(MTLSize)grid
++                        inThreads:(BOOL)inThreads
+                    indirectBuffer:(NMV2Buffer *)indirectBuf
+                    indirectOffset:(NSUInteger)indirectOffset
+             threadsPerThreadgroup:(MTLSize)threadsPerThreadgroup {
+     if (!_cmdBuf || !_cmdBuf->_batch) return;
++    NmDirectDispatch direct{};
++    if (!indirectBuf) {
++        const uint64_t extent[] = {grid.width, grid.height, grid.depth};
++        const uint64_t local[] = {threadsPerThreadgroup.width, threadsPerThreadgroup.height,
++                                  threadsPerThreadgroup.depth};
++        if (!direct.set(extent, local, inThreads)) {
++            NSString *message = [NSString stringWithFormat:
++                @"Invalid %@ grid %lux%lux%lu, group %lux%lux%lu",
++                inThreads ? @"thread" : @"threadgroup",
++                grid.width, grid.height, grid.depth, threadsPerThreadgroup.width,
++                threadsPerThreadgroup.height, threadsPerThreadgroup.depth];
++            NMV2_LOCK(_cmdBuf) {
++                if (!_cmdBuf->_error) _cmdBuf->_error = nm_make_error(NM_V2_ERR_INVALID_ARG, message);
++            }
++            return;
++        }
++    }
++    const MTLSize threadgroupsPerGrid = MTLSizeMake(direct.groups[0], direct.groups[1], direct.groups[2]);
++    const MTLSize nonUniformThreads = inThreads ? grid : MTLSizeMake(0, 0, 0);
+     if (!_pipeline || _pipeline->_shaderRes.token_id == 0) {
+         NMV2_LOCK(_cmdBuf) {
+             _cmdBuf->_error = nm_make_error(NM_V2_ERR_UNSUPPORTED,
+@@ -33638,14 +33658,6 @@
+             _hasLastDpWords = NO;
+         }
+     } else {
+-        uint32_t llx = 0u, lly = 0u, llz = 0u;
+-        if (nonUniformThreads.width > 0 && nonUniformThreads.height > 0 && nonUniformThreads.depth > 0 &&
+-            threadsPerThreadgroup.width > 0 && threadsPerThreadgroup.height > 0 &&
+-            threadsPerThreadgroup.depth > 0) {
+-            llx = (uint32_t)(((nonUniformThreads.width - 1u) % threadsPerThreadgroup.width) + 1u);
+-            lly = (uint32_t)(((nonUniformThreads.height - 1u) % threadsPerThreadgroup.height) + 1u);
+-            llz = (uint32_t)(((nonUniformThreads.depth - 1u) % threadsPerThreadgroup.depth) + 1u);
+-        }
+         // R15-3: Submit bindless + embedded UBO + immediate consts + driver params + dispatch
+         // in ONE single-lock FFI call (`nm_v2_batch_commit_compute_bundle`).
+         NmV2ComputeBundle bundle{};
+@@ -33696,9 +33708,9 @@
+         bundle.lx = (uint32_t)threadsPerThreadgroup.width;
+         bundle.ly = (uint32_t)threadsPerThreadgroup.height;
+         bundle.lz = (uint32_t)threadsPerThreadgroup.depth;
+-        bundle.last_lx = llx;
+-        bundle.last_ly = lly;
+-        bundle.last_lz = llz;
++        bundle.last_lx = direct.tail[0];
++        bundle.last_ly = direct.tail[1];
++        bundle.last_lz = direct.tail[2];
+         bundle.bound_ids = dispBoundCount ? _cachedCsBoundIds : nullptr;
+         bundle.bound_gens = dispBoundCount ? _cachedCsBoundGens : nullptr;
+         bundle.bound_kinds = dispBoundCount ? _cachedCsBoundKinds : nullptr;
+@@ -33761,24 +33773,15 @@
+ - (void)dispatchThreadgroups:(MTLSize)threadgroupsPerGrid
+        threadsPerThreadgroup:(MTLSize)threadsPerThreadgroup {
+     [self _dispatchInternalWithGrid:threadgroupsPerGrid
+-                  nonUniformThreads:MTLSizeMake(0, 0, 0)
++                           inThreads:NO
+                      indirectBuffer:nil
+                      indirectOffset:0
+               threadsPerThreadgroup:threadsPerThreadgroup];
+ }
+ - (void)dispatchThreads:(MTLSize)threadsPerGrid
+   threadsPerThreadgroup:(MTLSize)threadsPerThreadgroup {
+-    if (threadsPerGrid.width == 0 || threadsPerGrid.height == 0 || threadsPerGrid.depth == 0 ||
+-        threadsPerThreadgroup.width == 0 || threadsPerThreadgroup.height == 0 ||
+-        threadsPerThreadgroup.depth == 0) {
+-        return;
+-    }
+-    const MTLSize groups = MTLSizeMake(
+-        (threadsPerGrid.width + threadsPerThreadgroup.width - 1u) / threadsPerThreadgroup.width,
+-        (threadsPerGrid.height + threadsPerThreadgroup.height - 1u) / threadsPerThreadgroup.height,
+-        (threadsPerGrid.depth + threadsPerThreadgroup.depth - 1u) / threadsPerThreadgroup.depth);
+-    [self _dispatchInternalWithGrid:groups
+-                  nonUniformThreads:threadsPerGrid
++    [self _dispatchInternalWithGrid:threadsPerGrid
++                           inThreads:YES
+                      indirectBuffer:nil
+                      indirectOffset:0
+               threadsPerThreadgroup:threadsPerThreadgroup];
+@@ -33796,7 +33799,7 @@
+         return;
+     }
+     [self _dispatchInternalWithGrid:MTLSizeMake(0, 0, 0)
+-                  nonUniformThreads:MTLSizeMake(0, 0, 0)
++                           inThreads:NO
+                      indirectBuffer:(NMV2Buffer *)indirectBuffer
+                      indirectOffset:indirectBufferOffset
+               threadsPerThreadgroup:threadsPerThreadgroup];
+--- /dev/null
++++ b/objc/NativeAdrenoMetalV2/DirectDispatch.h
+@@ -0,0 +1,23 @@
++// SPDX-License-Identifier: BSD-2-Clause-Patent
++#pragma once
++#include <stdint.h>
++
++// The direct PM4 packet encodes global extents as uint32_t and the last
++// group separately. A zero tail selects the full group on that axis.
++struct NmDirectDispatch {
++    uint32_t groups[3];
++    uint32_t tail[3];
++
++    bool set(const uint64_t grid[3], const uint64_t local[3], bool inThreads) {
++        if (!local[0] || !local[1] || !local[2] ||
++            local[0] > 1024 || local[1] > 1024 || local[2] > 64 ||
++            local[0] * local[1] * local[2] > 1024) return false;
++        for (unsigned i = 0; i < 3; ++i) {
++            if (!grid[i] || grid[i] > (inThreads ? UINT32_MAX : UINT32_MAX / local[i]))
++                return false;
++            groups[i] = inThreads ? 1 + (grid[i] - 1) / local[i] : grid[i];
++            tail[i] = inThreads ? grid[i] % local[i] : 0;
++        }
++        return true;
++    }
++};
+--- a/cpp/pm4-a740/tests/pm4_a740_test.cpp
++++ b/cpp/pm4-a740/tests/pm4_a740_test.cpp
+@@ -19,6 +19,7 @@
+ #include "native_metal/command_batch.h"
+ #include "pm4_a740/ib_writer.hpp"
+ #include "pm4_a740/descriptors_a740.h"
++#include "../../../objc/NativeAdrenoMetalV2/DirectDispatch.h"
+ #include "pm4_a740/pm4_a740_cabi.h"
+ #include "pm4_a740/ubwc_a740.h"
+ 
+@@ -11625,12 +11626,22 @@
+ 
+         // A750: uniform dispatchThreadgroups and exact/tail dispatchThreads.
+         cfg.chip_id = NM_ADRENO750_CHIP_ID;
+-        auto check_grid = [&](uint32_t groups, uint32_t local, uint32_t tail, uint32_t total) {
++        auto check_grid = [&](uint32_t count, uint32_t local, bool threads, uint32_t total) {
++            const uint64_t extent[] = {count, 1, 1}, size[] = {local, 1, 1};
++            NmDirectDispatch direct{};
++            const bool valid = direct.set(extent, size, threads);
++            assert(valid == (total != 0));
++            const uint32_t groups = valid ? direct.groups[0] : count;
++            const uint32_t tail = valid ? direct.tail[0] : 0;
++            if (valid) {
++                assert(groups == (total + local - 1) / local);
++                assert(tail == total % local);
++            }
+             NmCommandRecord grid = disp;
+             grid.inline_args[0] = groups | (1ULL << 32);
+-            grid.inline_args[1] = 1ULL | (uint64_t(tail) << 32) | (uint64_t(tail != 0) << 48);
++            grid.inline_args[1] = 1ULL | (uint64_t(tail) << 32);
+             grid.inline_args[2] = local | (1ULL << 32);
+-            grid.inline_args[3] = 1ULL | (uint64_t(tail != 0) << 32);
++            grid.inline_args[3] = 1ULL;
+             auto bytes = build_batch(as_gen, {bind, grid}, ress,
+                                      {NmRelocEntry{0, 0, 0, ress[0].gpu_addr.va, 4, 0}}, {}, {});
+             const auto status = nm_pm4_a740_emit_batch_inprocess(bytes.data(), bytes.size(), as_gen, &cfg, &res);
+@@ -11654,12 +11665,17 @@
+             assert(mask == 31);
+             nm_pm4_a740_result_free(&res);
+         };
+-        check_grid(16384, 64, 0, 1048576);
+-        check_grid(64, 64, 0, 4096);
+-        check_grid(32, 128, 128, 4096);
+-        check_grid(33, 128, 1, 4097);
+-        check_grid(0, 64, 0, 0);
+-        check_grid(64, 0, 0, 0);
++        check_grid(16384, 64, false, 1048576);
++        check_grid(64, 64, false, 4096);
++        check_grid(4096, 128, true, 4096);
++        check_grid(4097, 128, true, 4097);
++        check_grid(0, 64, false, 0);
++        check_grid(64, 0, true, 0);
++        const uint64_t extent[] = {60, 15, 1}, local[] = {16, 8, 1};
++        NmDirectDispatch direct{};
++        assert(direct.set(extent, local, true));
++        assert(direct.groups[0] == 4 && direct.groups[1] == 2 && direct.groups[2] == 1);
++        assert(direct.tail[0] == 12 && direct.tail[1] == 7 && direct.tail[2] == 0);
+         // Negative: llx = 17 > lx = 16 -> NM_EMIT_ERR_INVALID_ARGUMENT
+         NmCommandRecord bad_llx = disp;
+         bad_llx.inline_args[1] = 1ULL | (17ULL << 32) | (7ULL << 48);
