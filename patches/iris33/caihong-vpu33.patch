@@ -437,7 +437,7 @@ diff -ruN a/kernel/VtHost.cpp b/kernel/VtHost.cpp
      bool captureP010 = false;   // CAPTURE is P010 (16 bits a sample, the value in the top 10), not NV12: a 10-bit stream on the reference decoder
      // P3: the CAPTURE buffers are the guest's own pool surfaces, taken ahead with Dbuf (which the guest answers from the pool,
      // whatever the frame), the device decoding into them in place: a decoded frame goes over with its buffer's UUID, no copy,
-@@ -1821,15 +1822,18 @@
+@@ -1851,22 +1852,25 @@
      const int64_t frame = f->frame;
      IOLockUnlock(s->lock);
      Mapped &out = s->output[index];
@@ -447,9 +447,16 @@ diff -ruN a/kernel/VtHost.cpp b/kernel/VtHost.cpp
 +    const uint32_t scanline = s->encScanline ? s->encScanline : h;
 +    const uint32_t need = stride * scanline * 3 / 2;
      IOMemoryDescriptor *memory = IOMemoryDescriptor::withAddressRange(view.base, view.size, kIODirectionInOut, s->client->task);
-     IOMemoryMap *map = memory && memory->prepare() == kIOReturnSuccess ? memory->createMappingInTask(kernel_task, 0, kIOMapAnywhere) : nullptr;
+     const bool prepared = memory && memory->prepare() == kIOReturnSuccess;
+     IOMemoryMap *map = prepared ? memory->createMappingInTask(kernel_task, 0, kIOMapAnywhere) : nullptr;
      const uint8_t *surface = map ? reinterpret_cast<const uint8_t *>(map->getVirtualAddress()) : nullptr;
-     if (surface && need <= out.length) {
+     const auto fits = [&](unsigned i, uint32_t rows) {
+         const auto &plane = view.plane[i];
+         return plane.height >= rows && plane.bytesPerRow >= w && plane.offset <= view.size &&
+                rows <= (view.size - plane.offset) / plane.bytesPerRow;
+     };
+     const bool ready = surface && need <= out.length && fits(0, h) && fits(1, h / 2);
+     if (ready) {
          for (uint32_t y = 0; y < h && y < view.plane[0].height; ++y)
 -            memcpy(out.bytes + uint64_t(y) * w, surface + view.plane[0].offset + y * view.plane[0].bytesPerRow, w);
 +            memcpy(out.bytes + uint64_t(y) * stride, surface + view.plane[0].offset + y * view.plane[0].bytesPerRow, w);

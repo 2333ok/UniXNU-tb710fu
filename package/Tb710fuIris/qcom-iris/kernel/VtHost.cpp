@@ -453,6 +453,10 @@ struct Session {
     uint8_t sps[256] = {}, pps[256] = {}, vps[256] = {};
     uint32_t spsSize = 0, ppsSize = 0, vpsSize = 0;
     bool describedToGuest = false;
+    int32_t encodeError = 0;   // first failed delivery, owned by the encoder worker
+    void failEncode(int32_t error = -12911) {
+        if (!encodeError) encodeError = error;
+    }
 
     // The host's own requests to the guest (Dbuf, Demt) and the guest's replies to them.
     uint64_t nextHostRequest = 100;
@@ -1239,12 +1243,13 @@ unsigned discardInputs(Session *s, int64_t *frames, unsigned room) {
     return n;
 }
 
-void requeueCapture(Session *s, unsigned index) {
+bool requeueCapture(Session *s, unsigned index) {
     V4l2Buffer b = {};
     b.index = index; b.type = TypeCaptureMplane;
     const int r = queueBuffer(s, b, s->capture[index]);
     if (r) failed(54, r);
     else s->capture[index].queued = true;
+    return !r;
 }
 
 // The highest temporal layer given to the device: the least that still makes about 30 frames a second, layers taken as halving
@@ -1726,7 +1731,7 @@ void emitEncoded(Session *s, const Session::Frame &f, const uint8_t *data, uint3
     const uint32_t capacity = size + 4096;
     uint8_t *sbuf = static_cast<uint8_t *>(IOMalloc(capacity));
     uint8_t *message = static_cast<uint8_t *>(IOMalloc(MaxGuestMessage));
-    if (!sbuf || !message) { if (sbuf) IOFree(sbuf, capacity); if (message) IOFree(message, MaxGuestMessage); return; }
+    if (!sbuf || !message) { s->failEncode(-12904); if (sbuf) IOFree(sbuf, capacity); if (message) IOFree(message, MaxGuestMessage); return; }
     uint32_t sbufSize = 0;
     if (data) {
         AtomOut a(sbuf, capacity);
@@ -1814,6 +1819,8 @@ void emitEncoded(Session *s, const Session::Frame &f, const uint8_t *data, uint3
     const int32_t replyError = s->replyError;
     s->awaitedRequest = 0;
     IOLockUnlock(s->lock);
+    if (!queued || !replied) s->failEncode();
+    else if (error || replyError) s->failEncode(error ? error : replyError);
     if (!queued) failed(100, int32_t(request));
     else if (!replied) failed(83, int32_t(request));
     else if (replyError) failed(101, replyError);
@@ -1821,6 +1828,8 @@ void emitEncoded(Session *s, const Session::Frame &f, const uint8_t *data, uint3
     IOFree(sbuf, capacity);
     IOFree(message, MaxGuestMessage);
 }
+
+void retireFrame(Session *s, Session::Frame *f);
 
 // The oldest frame not yet fed, into a free OUTPUT buffer as tightly packed NV12 (the lock held, released for the copy).
 bool feedFrame(Session *s) {
@@ -1844,9 +1853,16 @@ bool feedFrame(Session *s) {
     Mapped &out = s->output[index];
     const uint32_t w = s->width, h = s->height, need = w * h * 3 / 2;
     IOMemoryDescriptor *memory = IOMemoryDescriptor::withAddressRange(view.base, view.size, kIODirectionInOut, s->client->task);
-    IOMemoryMap *map = memory && memory->prepare() == kIOReturnSuccess ? memory->createMappingInTask(kernel_task, 0, kIOMapAnywhere) : nullptr;
+    const bool prepared = memory && memory->prepare() == kIOReturnSuccess;
+    IOMemoryMap *map = prepared ? memory->createMappingInTask(kernel_task, 0, kIOMapAnywhere) : nullptr;
     const uint8_t *surface = map ? reinterpret_cast<const uint8_t *>(map->getVirtualAddress()) : nullptr;
-    if (surface && need <= out.length) {
+    const auto fits = [&](unsigned i, uint32_t rows) {
+        const auto &plane = view.plane[i];
+        return plane.height >= rows && plane.bytesPerRow >= w && plane.offset <= view.size &&
+               rows <= (view.size - plane.offset) / plane.bytesPerRow;
+    };
+    const bool ready = surface && need <= out.length && fits(0, h) && fits(1, h / 2);
+    if (ready) {
         for (uint32_t y = 0; y < h && y < view.plane[0].height; ++y)
             memcpy(out.bytes + uint64_t(y) * w, surface + view.plane[0].offset + y * view.plane[0].bytesPerRow, w);
         for (uint32_t y = 0; y < h / 2 && y < view.plane[1].height; ++y)
@@ -1855,14 +1871,21 @@ bool feedFrame(Session *s) {
         failed(84, int32_t(need));
     }
     OSSafeReleaseNULL(map);
-    if (memory) { memory->complete(); memory->release(); }
+    if (prepared) memory->complete();
+    OSSafeReleaseNULL(memory);
     V4l2Buffer b = {};
     b.index = index; b.type = TypeOutputMplane;
     b.sec = frame;
     b.plane.bytesused = need;
-    const int r = queueBuffer(s, b, out);
+    const int r = ready ? queueBuffer(s, b, out) : -12911;
+    if (r) {
+        if (ready) failed(85, r);
+        const Session::Frame rejected = *f;
+        retireFrame(s, f);
+        emitEncoded(s, rejected, nullptr, 0, false, -12911);
+    }
     IOLockLock(s->lock);
-    if (r) { failed(85, r); out.queued = false; }
+    if (r) out.queued = false;
     return true;
 }
 
@@ -1875,6 +1898,7 @@ Session::Frame *findFrame(Session *s, int64_t frame) {
 // A frame handed over: out of the ring (whose tail moves past every frame handed over).
 void retireFrame(Session *s, Session::Frame *f) {
     IOLockLock(s->lock);
+    if (s->finishWanted) clock_interval_to_deadline(FinishMs, kMillisecondScale, &s->finishDeadline);
     f->frame = INT64_MIN;
     while (s->frameTail != s->frameHead && s->frames[s->frameTail % 64].frame == INT64_MIN) ++s->frameTail;
     IOLockUnlock(s->lock);
@@ -1885,11 +1909,11 @@ void handleCoded(Session *s, unsigned index, uint32_t bytesused, uint32_t flags,
     // CAPTURE is reused. Discard lines speculatively loaded while the VPU owned it
     // before looking for start codes or reading parameter sets.
     Mapped &coded = s->capture[index];
-    if (bytesused > coded.length) { failed(102, int32_t(bytesused)); return; }
+    if (bytesused > coded.length) { failed(102, int32_t(bytesused)); s->failEncode(); return; }
     coded.buffer->performOperation(kIOMemoryIncoherentIOFlush, 0, bytesused);
     const uint8_t *p = coded.bytes, *end = p + bytesused;
     uint8_t *avcc = static_cast<uint8_t *>(IOMalloc(bytesused + 64));
-    if (!avcc) return;
+    if (!avcc) { s->failEncode(-12904); return; }
     uint32_t avccSize = 0;
     bool picture = false, key = flags & BufFlagKeyframe;
     const bool hevc = hevcSession(s);
@@ -1932,8 +1956,12 @@ void handleCoded(Session *s, unsigned index, uint32_t bytesused, uint32_t flags,
     if (picture && !f) failed(86, int32_t(frame));
     if (f) {
         if (!s->describedToGuest) s->describedToGuest = describeToGuest(s);
-        emitEncoded(s, *f, avcc, avccSize, key, 0);
+        // The guest can submit the next efrm before acknowledging this Eemt.
+        // Keep the metadata locally so the ring slot is available to that request.
+        const Session::Frame completed = *f;
         retireFrame(s, f);
+        if (s->describedToGuest) emitEncoded(s, completed, avcc, avccSize, key, 0);
+        else emitEncoded(s, completed, nullptr, 0, false, -12911);
     }
     IOFree(avcc, bytesused + 64);
 }
@@ -1959,6 +1987,10 @@ void answerEncodeFinish(Session *s) {
         return;
     }
     if (pending && mach_absolute_time() < s->finishDeadline) return;
+    if (pending) {
+        failed(103, int32_t(s->frameHead - s->frameTail));
+        s->failEncode();
+    }
     while (s->frameTail != s->frameHead) {
         Session::Frame f = s->frames[s->frameTail % 64];
         ++s->frameTail;
@@ -1973,7 +2005,7 @@ void answerEncodeFinish(Session *s) {
     h.request = s->finishRequest;
     s->finishWanted = false;
     IOLockUnlock(s->lock);
-    replyStatus(s->client, h, 0);
+    replyStatus(s->client, h, s->encodeError);
     IOLockLock(s->lock);
 }
 
@@ -2011,11 +2043,12 @@ void encoderWorkerMain(void *argument, wait_result_t) {
             s->capture[e.index].queued = false;
             if (e.bytesused && !(e.flags & BufFlagError)) handleCoded(s, e.index, e.bytesused, e.flags, e.sec);
             if (e.flags & BufFlagLast) endEncodeDrain(s);
-            requeueCapture(s, e.index);
+            if (!requeueCapture(s, e.index)) s->failEncode();
         } else if (e.kind == MediaEvtEvent && e.type == EventEos) {
             endEncodeDrain(s);
         } else if (e.kind == MediaEvtError) {
             failed(89, 0);
+            s->failEncode();
         }
     }
     s->workerRunning = false;
@@ -2065,6 +2098,7 @@ int prepareEncoder(Session *s) {
     if (o.enhancementLayers() < 0 || (!o.temporal && o.enhancementLayers()) ||
         uint64_t(o.clean[0]) + 2ull * o.clean[2] > width ||
         uint64_t(o.clean[1]) + 2ull * o.clean[3] > height) return -12902;
+    s->encodeError = 0;
     s->spsSize = s->ppsSize = s->vpsSize = 0;
     s->describedToGuest = false;
     s->frameHead = s->frameTail = 0;
@@ -2108,7 +2142,7 @@ int prepareEncoder(Session *s) {
     s->captureCount = captures[0] < MaxCaptureBuffers ? captures[0] : MaxCaptureBuffers;
     for (unsigned i = 0; i < s->captureCount; ++i) {
         if (!mapBuffer(s, TypeCaptureMplane, i, s->capture[i])) return -12904;
-        requeueCapture(s, i);
+        if (!requeueCapture(s, i)) return -12911;
     }
     uint32_t type = TypeOutputMplane;
     r = ioctl(s, IocStreamon, &type, 4, 0);
