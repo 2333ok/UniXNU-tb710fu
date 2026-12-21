@@ -14,6 +14,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+import tomllib
 import zlib
 
 HERE = Path(__file__).resolve().parent
@@ -210,7 +211,12 @@ def main():
 
     # 3. Build payload.fat from base-payload.fat
     toml_text = (HERE / "unixnu.toml").read_text()
-    assert "data-persist=2" in toml_text, "missing data-persist=2"
+    config = tomllib.loads(toml_text)
+    args = next(entry["args"] for entry in config["entry"] if entry["id"] == config["boot"]["default"])
+    assert len(args.encode()) < 1020, "DarwinBoot argument budget exceeded"
+    for required in ("data-persist=2", "gpu-metal=1", "gpu-addon=1", "gpu-bundle-system=1"):
+        key = required.split("=")[0] + "="
+        assert [arg for arg in args.split() if arg.startswith(key)] == [required], required
     assert "data-reset" not in toml_text, "FORBIDDEN data-reset in unixnu.toml"
     assert "tb710fu-gop-frame" not in toml_text, "FORBIDDEN tb710fu-gop-frame in unixnu.toml"
 
