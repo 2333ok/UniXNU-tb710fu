@@ -1,0 +1,31 @@
+Subject: [TB520FU] Keep shared A750 BGRA render targets CPU-linear for readback
+
+Upstream-Ref: UniXNU/NativeMetal@db624fa171b0a414a6fd400b20a479749941d123
+
+--- a/objc/NativeAdrenoMetalV2/NativeAdrenoMetalV2.mm
++++ b/objc/NativeAdrenoMetalV2/NativeAdrenoMetalV2.mm
+@@ -39077,8 +39077,15 @@
+         (desc.storageMode == MTLStorageModePrivate || desc.storageMode == MTLStorageModeMemoryless);
+     const uint32_t texGpuMask = (isPrivOrMem && sPrivNonCohTex) ? 0x13u : 3u;
+     const BOOL skipPrivPool = (isPrivOrMem && sPrivNonCohTex);
++    const BOOL isBgra8Fmt = (fmt == NM_FMT_BGRA8_UNORM || fmt == NM_FMT_BGRA8_UNORM_SRGB);
++    // CPU-visible BGRA targets use the linear copy path. A tiled target
++    // requires a separate A2D queue for both replaceRegion and getBytes.
++    const BOOL linearBgraTarget =
++        isA750 && isBgra8Fmt && desc.textureType == MTLTextureType2D &&
++        sampleCount == 1 && mips == 1 && layers == 1 &&
++        (desc.usage & MTLTextureUsageRenderTarget) && !(desc.usage & MTLTextureUsageShaderWrite);
+     const BOOL isSharedRtUbwc =
+-        (nm_v2_shared_rt_ubwc_allowed(chipId) && desc.storageMode == MTLStorageModeShared &&
++        (!linearBgraTarget && nm_v2_shared_rt_ubwc_allowed(chipId) && desc.storageMode == MTLStorageModeShared &&
+          ((desc.usage & (MTLTextureUsageRenderTarget | MTLTextureUsageShaderWrite)) != 0 || isDepthStencil));
+     // v329: Promote large (>= 128 KiB) power-of-two single-mip/single-slice Shared 2D ShaderRead
+     // textures (e.g. SNL volumetric noise/cloud 512x512/512x256 RGBA8 & 256x512/128x1024 R8 LUTs)
+@@ -39093,7 +39100,6 @@
+          desc.width >= 64 && desc.height >= 64 &&
+          ((desc.width & (desc.width - 1)) == 0) &&
+          ((desc.height & (desc.height - 1)) == 0));
+-    const BOOL isBgra8Fmt = (fmt == NM_FMT_BGRA8_UNORM || fmt == NM_FMT_BGRA8_UNORM_SRGB);
+     const uint64_t srRawBytes = (uint64_t)desc.width * (uint64_t)desc.height * (uint64_t)srBpp;
+     const BOOL isSharedSrTiled =
+         (isA750 && !sDisableSharedSrTiled && desc.storageMode == MTLStorageModeShared &&
