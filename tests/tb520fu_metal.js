@@ -19,11 +19,35 @@ const source = [
 const lib = device.newLibraryWithSourceOptionsError($(source), $.MTLCompileOptions.alloc.init, error)
 if (lib.isNil()) throw Error(ObjC.unwrap(error[0].localizedDescription))
 
+// JXA passes zeroed MTLSize and MTLRegion arguments on arm64. Supply the
+// NSUInteger fields by value through the selector's Objective-C signature.
+function invoke(target, name, ...args) {
+    const selector = $.NSSelectorFromString(name)
+    const call = $.NSInvocation.invocationWithMethodSignature(target.methodSignatureForSelector(selector))
+    call.selector = selector
+    args.forEach((arg, index) => {
+        const data = $.NSMutableData.dataWithLength(Array.isArray(arg) ? 8 * arg.length : 8)
+        const bytes = data.mutableBytes
+        if (Array.isArray(arg)) {
+            arg.forEach((value, i) => {
+                for (let j = 0; j < 4; j++) bytes[i * 8 + j] = (value >>> (8 * j)) & 255
+            })
+        } else {
+            $.NSValue.valueWithPointer(arg).getValueSize(bytes, 8)
+        }
+        call.setArgumentAtIndex(bytes, index + 2)
+    })
+    call.invokeWithTarget(target)
+}
+
 function submit(cmd, encoder) {
     encoder.endEncoding
     cmd.commit
     cmd.waitUntilCompleted
-    if (Number(cmd.status) !== 4) throw Error('command buffer status ' + cmd.status)
+    if (Number(cmd.status) !== 4) {
+        const detail = cmd.error.isNil() ? '' : ' ' + ObjC.unwrap(cmd.error.localizedDescription)
+        throw Error('command buffer status ' + cmd.status + detail)
+    }
 }
 
 function compute(count, useThreads) {
@@ -36,9 +60,9 @@ function compute(count, useThreads) {
         enc.setComputePipelineState(pipe)
         enc['setBuffer:offset:atIndex:'](output, 0, 0)
         if (useThreads) {
-            enc.dispatchThreadsThreadsPerThreadgroup($.MTLSizeMake(count, 1, 1), $.MTLSizeMake(128, 1, 1))
+            invoke(enc, 'dispatchThreads:threadsPerThreadgroup:', [count, 1, 1], [128, 1, 1])
         } else {
-            enc.dispatchThreadgroupsThreadsPerThreadgroup($.MTLSizeMake(count / 64, 1, 1), $.MTLSizeMake(64, 1, 1))
+            invoke(enc, 'dispatchThreadgroups:threadsPerThreadgroup:', [count / 64, 1, 1], [64, 1, 1])
         }
         submit(cmd, enc)
     }
@@ -54,7 +78,7 @@ function compute(count, useThreads) {
 
 function texture(upload, shared) {
     const size = 512 * 512 * 4
-    const region = $.MTLRegionMake2D(0, 0, 512, 512)
+    const region = [0, 0, 0, 512, 512, 1]
     const td = $.MTLTextureDescriptor.texture2DDescriptorWithPixelFormatWidthHeightMipmapped(80, 512, 512, false)
     td.usage = 5
     td.storageMode = 0
@@ -67,7 +91,7 @@ function texture(upload, shared) {
         enc.fillBufferRangeValue(input, $.NSMakeRange(0, size), 93)
         submit(cmd, enc)
         if (Number(input.contents[0]) !== 93 || Number(input.contents[1024]) !== 93) throw Error('buffer fill')
-        tex.replaceRegionMipmapLevelWithBytesBytesPerRow(region, 0, input.contents, 2048)
+        invoke(tex, 'replaceRegion:mipmapLevel:withBytes:bytesPerRow:', region, [0], input.contents, [2048])
     } else {
         const desc = $.MTLRenderPipelineDescriptor.alloc.init
         desc.vertexFunction = lib.newFunctionWithName('vs')
@@ -89,7 +113,7 @@ function texture(upload, shared) {
             submit(cmd, enc)
         }
     }
-    if (!shared) tex.getBytesBytesPerRowFromRegionMipmapLevel(output.contents, 2048, region, 0)
+    if (!shared) invoke(tex, 'getBytes:bytesPerRow:fromRegion:mipmapLevel:', output.contents, [2048], region, [0])
     const bytes = output.contents
     const expected = upload ? [93, 93, 93, 93] : [0, 0, 255, 255]
     for (let i = 0; i < size / 4; i += 257) {
