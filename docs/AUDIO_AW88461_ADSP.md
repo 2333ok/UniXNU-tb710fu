@@ -1,9 +1,8 @@
 # Audio: Awinic AW88461 speakers and the ADSP's playback and capture graphs
 
-Status: the audio subsystem is **host-verified and compile-ready**, not device-verified. Nothing in this package has
-run on the tablet yet; `audio=0` is the default and touches no hardware. What each stage does, what a green stage
-does *not* prove, and the two facts that can only be settled on hardware (the AW88461 wire byte order and the GPR
-domain numbers) are below.
+The lapis release uses `audio=4` and has played through all six AW88461 speakers.
+The new HAL's volume and mute restoration still needs a device restart test.
+The sections below describe the TB710FU reference design unless marked otherwise.
 
 | Piece | State |
 |---|---|
@@ -12,7 +11,7 @@ domain numbers) are below.
 | GPR codec over the existing `adsp_apps` GLINK client | implemented, host tests cover header, routing, refusals |
 | AudioReach APM graph (speaker TDM playback + codec-DMA capture) | implemented, host tests cover playback-only and optional capture sequences |
 | macOS service (`IOService` + `IOUserClient`) | implemented, **no IOAudioFamily link symbol** (static audit + link assertion) |
-| CoreAudio HAL plugin | **not in this repository**; the ABI it would speak is `Tb710fuAudioAbi.h` |
+| CoreAudio HAL plugin | [Tb710fuAudioPlugIn.c](../hal/Tb710fuAudioPlugIn.c) uses `Tb710fuAudioAbi.h` |
 | Sound on the device | stage `audio=4` on hardware, after the ADSP and the ACF file are in place |
 
 ## Where every number comes from
@@ -94,8 +93,7 @@ Three things on this side have to be true for the clock to exist, and none of th
    board's amplifiers are wired left, right, left, right, so slots 2 and 3 would otherwise be silent.
 
 The stream side of the shared buffer stays stereo 16-bit (the format the HAL writes); the PCM converter expands
-it. `TB710FU_AUDIO_FRAMES_PER_CHUNK` follows the client format, not the speaker format: 4096 B at 2ch/16-bit is
-1024 frames, 21.33 ms at 48 kHz.
+it. Each client chunk holds 480 frames of stereo 16-bit PCM, or 10 ms at 48 kHz.
 
 ## Capture topology
 
@@ -227,21 +225,24 @@ named in code.
 
 The ABI (`Tb710fuAudioAbi.h`):
 
-- IORegistry property `"tb710fu-audio"` = magic `0x54413130` ("TA10"), version `3`; provider class
+- IORegistry property `"tb710fu-audio"` = magic `0x54413130` ("TA10"), version `4`, provider class
   `Tb710fuAudioDevice`, user client class `Tb710fuAudioUserClient`.
 - `clientMemoryForType(0)` returns one physically contiguous region of
-  `64 (header) + 4 × 4096` bytes; the header (`Tb710fuAudioSharedHeader`, exactly 64 bytes, asserted) carries
+  `64 (header) + 2 × 4 × 1920` bytes for playback and capture. The header (`Tb710fuAudioSharedHeader`, exactly 64 bytes, asserted) carries
   magic/version/sizes and four counters (`produced`, `consumed`, `captured`, `fetched`).
-- Chunks are 4,096 bytes = 1024 frames of 2 channels × 16 bit (21.33 ms at 48 kHz); the DSP side is 32-bit TDM,
+- Chunks are 1,920 bytes (480 stereo frames at 16 bits per channel). The DSP side is 32-bit TDM,
   so the service's fader and the DSP's converter are what bridge 16-bit stereo client audio to the four 32-bit
   slots. `TB710FU_AUDIO_FRAMES_PER_CHUNK` derives from the client format for exactly this reason.
 - Selectors: 0 `GetStatus` (`Tb710fuAudioStatus` out), 1 `SetVolume` (dB, 0..-96), 2 `SetMute`, 3 `Start`
   (1 playback, 2 capture, 3 both), 4 `Stop`, 5 `CommitPlayback` (chunk index: applies gain, copies into the DSP
-  buffer, sends a WRITE), 6 `FetchCapture` (reserved, returns unsupported), 7 `GetText` (the last bring-up line, 256 bytes).
+  buffer, sends a WRITE), 6 `FetchCapture` (chunk index), 7 `GetText` (the last bring-up line, 256 bytes).
 
-A CoreAudio HAL plugin is not part of this repository. It would match on the provider class, open the user client,
-`IOConnectCallStructMethod` selectors 0/5/6, and map the shared region through `IOConnectMapMemory64`. The ABI is
-fixed-width and byte-order-explicit so such a plugin cannot drift from the kext without failing the host test.
+The HAL maps the shared buffer with `IOConnectMapMemory64` and uses scalar calls for gain,
+mute and stream control. It saves the speaker volume and mute flag together in CoreAudio host
+storage under `Tb710fuSpeakersUID.output.v1`. Missing or invalid state selects zero volume
+and mute. StartIO restores the gain before unmuting and starting playback. A failed mute
+request falls back to –96 dB digital attenuation. See [the build guide](../BUILD.md) for
+the signed driver and its matching trust cache.
 
 ## Boot arguments
 

@@ -61,6 +61,26 @@ JOBS=12 ./release/release01/build.sh "$deps"
 - `.work/lapis/release01/` 下的 `base-payload.fat`、`lapis_8g9.adt`、`power-wifi.addon`、`tc-audio.bin`、`data192.dbr`。信任缓存匹配现有 Data 卷上的 HAL。
 - 发布项目根目录 `device-dump/boot-chain/` 下的原厂 `boot_b.img`、`vendor_boot_b.img` 和 `pineapplep-v2.dtb`。
 
+## 扬声器 HAL 与信任缓存
+
+音频候选版使用当前分支的 HEAD 构建。执行上面的构建命令时选用 `feat/audio-volume-persist` 分支。Linux 构建复用 NativeMetal 的 SDK、ld64 和 rcodesign，输出目录下有三份配套文件。
+
+- `audio/Tb710fuAudio.driver/` 是签名后的 arm64e 插件。保留整个目录，包括 Info.plist 和 CodeResources。
+- `audio/trust.json` 记录本次 HAL 的 CDHash。
+- `images/tc-audio.bin` 写入 FAT 的 `EFI/UniXNU/Payloads/kernel.macho.trustcache`。构建替换 GPU 条目，加入新 HAL 并保留 Data 上的旧 HAL，重排 owner 模块并更新后续模块偏移。
+
+HAL 独立安装在 Data 卷的 `/Library/Audio/Plug-Ins/HAL/Tb710fuAudio.driver`。仅临时启动不会替换 HAL。后续实机验证需配套使用同次构建的镜像和插件，先备份原目录，回到旧镜像前恢复旧插件。仅旧版信任缓存无法加载新插件。
+
+Linux 音频驱动与回调检查使用 `python3 scripts/check-tb710fu-audio-host.py` 和 `python3 scripts/check-tb710fu-mic-host.py`。macOS 上可执行以下存储测试，模拟 CoreAudio 主机和 IOKit 调用，无需播放声音。
+
+```sh
+mkdir -p build
+xcrun clang -Wall -Wextra -Werror -Ipackage/Tb710fuAudio \
+  tests/tb710fu_audio_output_test.c -framework CoreFoundation -framework IOKit \
+  -o build/audio-output-test
+build/audio-output-test
+```
+
 ## NativeMetal 离线输入
 
 RELEASE04 从 `external/NativeMetal` 的 Git 对象检出 `db624fa171b0a414a6fd400b20a479749941d123`。板级补丁顺序见 `scripts/build-tb710fu-native-metal-v2.py`。以下依赖位置相对于上面的本机依赖仓库，构建时只读。SDK 需提供 IOGPU.tbd。
