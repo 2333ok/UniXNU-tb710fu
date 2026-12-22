@@ -1,5 +1,12 @@
 # TB520FU 变更记录
 
+## RELEASE04 之后 · NativeMetal 并行着色器编译与上游修复同步
+
+- 移植 [NativeMetal a21c97d](https://github.com/UniXNU/NativeMetal/commit/a21c97df71817a84e8ca28ed4846691b78c2d234)（PR #96，补丁 `0047`）：新增 `nm_air_shader_clone()`、引用计数 `NmAirCompiler` 租约、按 `NmAirCacheKey` 去重的 single-flight 并发编译表并移除异步编译 3 槽信号量节流。
+- 移植 NativeMetal 上游精准修复补丁 `0044`-`0046`：UBWC 4.0 未压缩哨兵字节 `0xFF -> 0x1F`/`0x1F1F1F1F`（参考 `2c77683af35a7757dd4d60176b4c3a377e9b654d` 与 `9086d24b8db4b145645d43e799a8008694b6c6b0`）、活跃渲染/并行编码器同步与 RAII 守卫（参考 `f00ab658f21fe8a84852285a566747920ee9785c` 与 `24d15979cf470f90b312c2c5db42f41a80638e0b`）以及 `2c77683` 中 4 处崩溃/UB 修复。
+- 移植 [SoftwareAES 6940b69](https://github.com/UniXNU/SoftwareAES/commit/6940b69c651e760abef49b817b34693a1c0a9140) 至 `package/Tb710fuSoftwareAes.cpp`（`0x89c` FairPlay Streaming、ECB/CTR、可空 IV、弱符号 AKS 联动）与 `tools/check_lapis_software_aes.py`；同步合入默认关闭的可选 Gunyah 看门狗后端（`package/Tb710fuWatchdog/`，需 `tb710fu-gh-wdt=1`）。
+- `c9d7377`（`out/release01-3jc5LBxN/`，`kern.uuid=8CAE4070-64F7-3969-9547-FE2129B7BC30`，GPU CDHash `634fd8a08cf7b217944cf423697c73911b372a6c`，25 补丁，SIP `enabled`）实机临时启动验证通过：8 组冷着色器串行 `18.6 ms`、8 线程同步并行 `5.4 ms`（`3.43x`）、8 路异步 GCD 并行 `4.2 ms`（`4.43x`），8 线程同着色器 single-flight 合并 0 失败，并行与合并编译 PSO 在 Adreno 750 像素读回均准确（`(191,128,64,255)`，`status=4`），`WindowServer`/`Dock`/`Finder` 全程稳定。
+
 ## RELEASE04 之后 · 音频清理
 
 - 去除扬声器启动及缓冲耗尽后的 240 帧淡入，保留静音、音量增益和静音预填充。
