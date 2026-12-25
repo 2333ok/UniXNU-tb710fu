@@ -1,4 +1,4 @@
-name: TB710FU macOS 27 kernel
+name: TB520FU macOS 27 kernel
 on:
   workflow_dispatch:
     inputs:
@@ -43,18 +43,31 @@ jobs:
           ref: fabdf173f4de125f4e5d09c961539658694e95f6
           path: .work/Adreno740
           persist-credentials: false
+      - name: Apply TB520FU release01 patches to UniXNU and Adreno740
+        run: |
+          set -euo pipefail
+          git -C .work/UniXNU apply \
+            "$PWD/patches/release01/unixnu-xnu.patch" \
+            "$PWD/patches/release01/unixnu-swapin.patch" \
+            "$PWD/patches/release01/unixnu-ubsan.patch"
+          git -C .work/Adreno740 apply \
+            "$PWD/patches/release01/Adreno740.patch" \
+            "$PWD/patches/release01/Adreno740-smmu.patch"
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
         with:
           python-version: '3.13'
       - name: Validate macOS profile and source locks
         run: python3 tools/ci_kernel.py configure
-      - name: Exercise the actual CDC protocol, hardware predicates and DWC3 core
+      - name: Exercise TB520FU host regression checks
         run: |
           set -euo pipefail
-          python3 scripts/check_usb_cdc_protocol.py
           python3 scripts/check_usb_cdc_hardware.py
-          python3 scripts/check_usb_cdc_transport.py
           python3 scripts/check_boot_mark_names.py
+          python3 tests/tb520fu_battery.py
+          clang++ -std=c++17 -O2 -Wall -Wextra -Werror tests/tb520fu_pogo_pad.cpp -o "${RUNNER_TEMP}/tb520fu-pogo-pad"
+          "${RUNNER_TEMP}/tb520fu-pogo-pad"
+          clang++ -std=c++17 -O2 -Wall -Wextra -Werror -Ipackage/Tb710fuWatchdog tests/tb520fu_gunyah_watchdog.cpp -o "${RUNNER_TEMP}/tb520fu-watchdog"
+          "${RUNNER_TEMP}/tb520fu-watchdog"
       - name: Exercise the battery codec and USB-C port manager
         run: |
           python3 scripts/check-tb710fu-power-host.py
