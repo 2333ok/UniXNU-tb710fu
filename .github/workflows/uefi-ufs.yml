@@ -2,14 +2,6 @@ name: TB710FU UFS-enabled UEFI (experimental)
 
 
 
-# Opt-in firmware build that publishes the UFS block device from firmware, so the
-
-# boot manager can later read devinfo/partitions and a kernel from a UFS partition.
-
-# Switched to ubuntu-24.04 to avoid macos-26 runner queue timeouts; EDK II CLANGPDB
-
-# cross-compiles AARCH64 UEFI identically on Linux.
-
 on:
 
   workflow_dispatch:
@@ -84,11 +76,9 @@ jobs:
 
           sudo apt-get update
 
-          sudo apt-get install -y --no-install-recommends \
+          sudo apt-get install -y --no-install-recommends build-essential uuid-dev clang lld llvm mtools device-tree-compiler nasm acpica-tools
 
-            build-essential uuid-dev clang lld llvm mtools \
-
-            device-tree-compiler nasm acpica-tools
+          for d in /usr/lib/llvm-*/bin; do [ -d "$d" ] && echo "$d" >> "$GITHUB_PATH" && export PATH="$d:$PATH"; done
 
           which clang lld-link llvm-lib llvm-rc iasl nasm dtc
 
