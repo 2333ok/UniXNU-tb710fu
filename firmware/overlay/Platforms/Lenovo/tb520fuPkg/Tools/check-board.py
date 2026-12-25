@@ -41,9 +41,9 @@ def main():
     by_name = {r['name']: r for r in regions}
     require(by_name.get('ABL_Inputs', {}).get('kind') == 'BsData', 'ABL input pages must be allocated')
     expected = {
-        'RAM_Low1': (0xA8000000, 0x0F000000),
-        'ABL_Inputs': (0xB7000000, 0x09000000),
-        'DXE_Heap': (0xC0000000, 0x13000000),
+        'RAM_Low1': (0xA8000000, 0x08000000),
+        'ABL_Inputs': (0xB0000000, 0x1C000000),
+        'DXE_Heap': (0xCC000000, 0x07000000),
         'RAM_Low0': (0x84A00000, 0x02100000),
         'MPSS_Reserved': (0x86B00000, 0x14500000),
         'Ramoops_Reserved': (0xA2000000, 0x00400000),
