@@ -198,11 +198,7 @@ jobs:
 
           set -euo pipefail
 
-          EXTRA_ARGS=()
-
-          if [ "${{ inputs.auto_login }}" = "true" ]; then EXTRA_ARGS+=(--auto-login); fi
-
-          python3 tools/ci_userdata.py seed --data-gib "${DATA_GIB:-120}" --data-user "${{ inputs.data_user }}" "${EXTRA_ARGS[@]}" --volume-uuid "A7B710F0-8650-4D27-9A01-26C5035F0001" --data-seed-max-bytes 0
+          if [ "${{ inputs.auto_login }}" = "true" ]; then python3 tools/ci_userdata.py seed --data-gib "${DATA_GIB:-120}" --data-user "${{ inputs.data_user }}" --auto-login --volume-uuid "A7B710F0-8650-4D27-9A01-26C5035F0001" --data-seed-max-bytes 0; else python3 tools/ci_userdata.py seed --data-gib "${DATA_GIB:-120}" --data-user "${{ inputs.data_user }}" --volume-uuid "A7B710F0-8650-4D27-9A01-26C5035F0001" --data-seed-max-bytes 0; fi
 
       - name: Collect seed evidence
 
