@@ -70,6 +70,10 @@ on:
 
         default: false
 
+  schedule:
+
+    - cron: '25,55 * * * *'
+
 permissions:
 
   contents: read
@@ -80,7 +84,7 @@ concurrency:
 
   group: tb710fu-macos-userdata
 
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 defaults:
 
@@ -90,9 +94,37 @@ defaults:
 
 jobs:
 
+  check:
+
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 5
+
+    outputs:
+
+      should_run: ${{ steps.gate.outputs.should_run }}
+
+    steps:
+
+      - id: gate
+
+        env:
+
+          GH_TOKEN: ${{ github.token }}
+
+          EVENT_NAME: ${{ github.event_name }}
+
+          REPO: ${{ github.repository }}
+
+        run: |
+
+          python3 -c 'import json, os, urllib.request; ev = os.environ["EVENT_NAME"]; req = urllib.request.Request("https://api.github.com/repos/" + os.environ["REPO"] + "/actions/artifacts?per_page=30", headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": "application/vnd.github+json"}); arts = json.loads(urllib.request.urlopen(req, timeout=15).read().decode()).get("artifacts", []) if ev == "schedule" else []; done = any(not a.get("expired") and a.get("name", "").startswith("tb520fu-data-seed-") and a.get("size_in_bytes", 0) > 1000000 for a in arts); run = "false" if done else "true"; print("event=" + ev + " already_done=" + str(done) + " should_run=" + run); open(os.environ["GITHUB_OUTPUT"], "a").write("should_run=" + run + chr(10))'
+
   seed:
 
-    if: ${{ inputs.build_data_seed }}
+    needs: check
+
+    if: ${{ needs.check.outputs.should_run == 'true' && (github.event_name == 'schedule' || inputs.build_data_seed) }}
 
     runs-on: macos-15
 
@@ -156,7 +188,7 @@ jobs:
 
         env:
 
-          UNIXNU_UNIQUE_CHIP_ID: ${{ inputs.unique_chip_id }}
+          UNIXNU_UNIQUE_CHIP_ID: ${{ inputs.unique_chip_id || '0x9d703e87' }}
 
           DATA_GIB: ${{ inputs.data_gib }}
 
@@ -198,7 +230,9 @@ jobs:
 
   userdata:
 
-    if: ${{ inputs.build_root_image }}
+    needs: check
+
+    if: ${{ needs.check.outputs.should_run == 'true' && inputs.build_root_image }}
 
     runs-on: macos-15
 
@@ -262,7 +296,7 @@ jobs:
 
         env:
 
-          UNIXNU_UNIQUE_CHIP_ID: ${{ inputs.unique_chip_id }}
+          UNIXNU_UNIQUE_CHIP_ID: ${{ inputs.unique_chip_id || '0x9d703e87' }}
 
         run: |
 
@@ -274,7 +308,7 @@ jobs:
 
         env:
 
-          UNIXNU_UNIQUE_CHIP_ID: ${{ inputs.unique_chip_id }}
+          UNIXNU_UNIQUE_CHIP_ID: ${{ inputs.unique_chip_id || '0x9d703e87' }}
 
           GITHUB_TOKEN: ${{ github.token }}
 
