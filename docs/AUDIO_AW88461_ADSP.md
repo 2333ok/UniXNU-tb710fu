@@ -243,7 +243,7 @@ The HAL maps the shared buffer with `IOConnectMapMemory64` and uses scalar calls
 mute and stream control. It saves the speaker volume and mute flag together in CoreAudio host
 storage under `Tb710fuSpeakersUID.output.v1`. Missing or invalid state selects zero volume
 and mute. StartIO restores the gain before unmuting and starting playback. A failed mute
-request falls back to –96 dB digital attenuation. See [the build guide](../BUILD.md) for
+request falls back to –96 dB digital attenuation. See [the build guide](tb520fu/BUILD.md) for
 the signed driver and its matching trust cache.
 
 ## Boot arguments

@@ -132,7 +132,7 @@ build/tb520fu-pogo-pad
 
 ## Terminal 横线回归测试
 
-使用本机 SDK 与 Darwin 链接器编译 [IOSurface 导入测试](tests/tb520fu_surface_import.m)。
+使用本机 SDK 与 Darwin 链接器编译 [IOSurface 导入测试](../../tests/tb520fu_surface_import.m)。
 
 ```sh
 mkdir -p out/terminal
@@ -149,7 +149,7 @@ out/nm-tools/sign/bin/rcodesign sign -C /dev/null out/terminal/surface-import
 
 ## 六项 Metal 对照测试
 
-在仓库根目录使用上面的 SDK 和工具链编译[原生测试](tests/tb520fu_metal.m)。
+在仓库根目录使用上面的 SDK 和工具链编译[原生测试](../../tests/tb520fu_metal.m)。
 
 ```bash
 mkdir -p out/metal-grid-check
@@ -176,7 +176,7 @@ NATIVE_METAL_LOG_TEX_LAYOUT=1 NATIVE_METAL_DISABLE_SHARED_RT_UBWC=1 osascript -l
 
 `caffeinate -di ./tb520fu-metal --stress 1800` 在六项通过后运行 30 分钟。每轮向 1,048,576 个元素连续派发 8 次位运算，轮换抽检 1,024 个结果。随后执行 32 次小规模计算、一次纹理上传读回及两组各 16 帧渲染读回。程序按分钟输出累计轮数、派发和绘制次数，计数不含开头六项。记录进程退出码、WindowServer、Dock、Finder 的 PID 和 `pmset -g batt`、`pmset -g therm` 输出。
 
-在 Safari 打开[图形测试页](tests/tb520fu_webgl.html)，检查 Canvas 2D 单像素读回及 WebGL 2 连续 600 帧绘制读回。页面标题显示结果。通过本机 HTTP 服务加载时，页面还会请求 `/result/<结果>`，可从访问日志读取。
+在 Safari 打开[图形测试页](../../tests/tb520fu_webgl.html)，检查 Canvas 2D 单像素读回及 WebGL 2 连续 600 帧绘制读回。页面标题显示结果。通过本机 HTTP 服务加载时，页面还会请求 `/result/<结果>`，可从访问日志读取。
 
 长测使用前台 Safari，在同一页面持续执行绘制和像素检查，每 200 次上报计数和可见状态。实测将页面的 600 帧停止条件改为运行 1,900 秒，每批绘制 100 次后通过定时器让出主线程。原生程序使用 `--stress 1865`。确认两项均在运行后，连续启动两路 `avconvert`，每轮等待两路退出后立刻开始下一轮，三项重叠至少 1,800 秒。主机通过无线 SSH 同时保存日志、取回视频并逐个校验。记录启动时间和进程 PID，并对照 `pmset -g batt` 与 `ioreg -r -c IOPMPowerSource` 的容量读数。
 

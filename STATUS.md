@@ -1,30 +1,38 @@
-# TB710FU Clean-Room Status
+# TB520FU Status
 
-> Authoritative compact status (hard limit: <= 80 lines; enforced by `.githooks/pre-commit`).
-> `main` is the release branch; active hardware bring-up is on `dev`.
+> Authoritative compact status for the Lenovo YOGA Pad Pro AI 元启 (`TB520FU`, `lapis`, `SM8650-AB`).
+> Hard limit: <= 80 lines (enforced by `.githooks/pre-commit`). Active branch: `tb520fu`.
 
-## Hardware-Verified Subsystems on `dev` (Updated 2026-12-13)
+## Baseline (updated 2026-12-27)
 
-- **USB 3.0 5 Gbps OTG Host & Instant Auto-Mount (`3b791c1`, `6c782e5`)**: SM8650 QMP USB3 PHY (165 DTB settings, Type-C GPIO orientation, PM8550B rail, QSCRATCH/DWC3 PIPE clock switch), `site.AppleUSBXHCI` (`0xf88`) balanced Host↔CDC teardown, per-attempt early-U3 resume (`kern.tb710fu_otg_usb3=8` default, `tb710fu-otg-usb3=0` USB2 fallback), and `LU3LFPSRXTIM` (~300 ns U3 exit) + `snps,dis-u1/u2-entry-quirk`. B-slot `otg-v22-als-signed` (`242C5A91-703F-3000-9ACC-34DC72AE8146`) verified in both Type-C orientations: 5 Gbps enumeration in 254 ms, auto-mount `/Volumes/Ventoy`, 89.3–90.1 MB/s read with 0 link errors, clean return to `COM5` CDC.
-- **Sensors, Gravity/Accel & Native Auto-Brightness (`48c978a`, `tb710fu-als=1`)**: `Tb710fuSensors` + `sensors.pack` (`288,793` bytes) over ADSP FastRPC (`opens=424`, `reads=603`) and QRTR SSC (`5:21`). Subscribes to STK6B9X ALS (`sub=1/1`), `accel` (20 Hz), and `gravity` (10 Hz) with native `IOHIDDevice` (`0x20/0x41` & `0x20/0x73`) and sysctls (`kern.tb710fu_accel`, `kern.tb710fu_gravity`, `kern.tb710fu_orientation`). Prelinked `AppleHIDALSService` + built-in HID Feature `0x0830` (`VID=0x05ac`, `PID=0x8262`, no `kUSBContainerID`) enables native macOS CoreBrightness auto-brightness and working System Settings toggle (`DisplayServices` `1->0->1` verified).
-- **Camera + Virtual UVC 1.1 (Auto-Enabled at Boot + Iris33 Coexistence)**: Pre-reserves 2×6 MiB contiguous DMA at `+3s` and brings up CCI/SMMU + Virtual UVC automatically at `+18s` after Iris33 settles (disable via `tb710fu-cam=0`). Verified live on fresh boot with zero manual steps: Front GC13A2 (`id=0x13a2`) & Rear OV13B10 (`id=0x560d42`) online (`stage=13 err=0`, `uvc: stage=10`, both visible in `SPCameraDataType`) while Iris33 HW decode runs cleanly (`phase=2 stage=6 err=0 fault=0 sessions=19`).
-- **Menu Bar & Auto-Rotate Controls (`tools/tb710fu-controls/`)**: Native macOS 26+ `TB710FUControls.app` (`MenuBarExtra` + `WidgetKit` `ControlWidget` extension) + `tb710fu-autorotate` Aqua LaunchAgent providing one-click Auto-Brightness (`DisplayServices`) and Gravity-driven Auto-Rotate (`MPDisplayMgr` 0°/90°/180°/270°).
-- **Iris33 HW Video Decode (`9f516e9`)**: SM8650 Iris33 VPU (`vpu33_4v.mbn`) + Apps SMMU + `VtParavirt` (`phase=2 stage=6 err=0 fault=0 vtpv_rc=1`); `VTDecompressionSession` hardware H.264 & HEVC decode verified (`DecCreate=0 usingHW=1`).
-- **Adreno 750 NativeMetal, Thermal/DVFS & 60/120/144 Hz Display (`417d310`, `84cc04e`, `86b8382`, `13a6cde`)**:
-  - Zero-copy 4-pipe DPU direct scanout (`VIG0..3`) with stride/32 MiB bounds checks and 60/120/144 Hz support.
-  - NativeMetal fixes: AIR vertex attribute float reflection (fixed inverted models), `fs_kill` `A6XX_LATE_Z` + `fs_prefetch` fix (fixed alpha-cutout leaf flicker), `CADisplayLink` high-refresh unlock without PAC crash.
-  - Coordinated CPU/GPU thermal DVFS (`Tb710fuCpuFreq` + `Tb710fuA750`, 84–91°C soft taper, 578 MHz floor) + dynamic refresh-aligned touch HID coalescing (`touch_hid` −86%); PlayCover Minecraft PE runs up to 120 FPS (avg `gpuwait` 1.68 ms, 0 faults).
-- **Four-Speaker & Built-In Dual-Mic Audio (`c3a1945`, `a23ac2b`)**: Four AW88461 amps (`0x34`–`0x37`) + WCD9395 dual analog mics (`AMIC1`/`AMIC3` over `swr2`, LPASS VA/TX macro 75 Hz HPF, +18 dB analog / +18 dB digital gain) + full-duplex isolated ADSP AudioReach 48 kHz stereo DMA + `Tb710fuAudio.driver` HAL with real-time bandpass/noise-gate DSP and input volume control (`kObjInVolume`).
-- **Root `/` Capacity Forwarding (`021d240`)**: `0024-tb710fu-root-data-space.patch` forwards `/System/Volumes/Data` capacity in `vfs_getattr("/")`, fixing apps reporting insufficient disk space on the sealed root volume.
-- **Wi-Fi 7 & Bluetooth (WCN7850)**: `wifi=5` native `IO80211Controller` + `unixnu-wpa_supplicant` (>1 GB traffic, 0 drops); `bt=4` 3 Mbaud UART + QCA IBS + Apple/Broadcom VSC shim + native `bluetoothd`/`BlueTool` online in macOS Control Center.
-- **Core Platform**: Internal UFS APFS boot + persistent Data volume, NT36532 SPI multi-touch, dual SY7758 backlight slider & auto-sleep, ADSP GLINK battery + PMIC-GLINK `AppleSMC`, Mac App Store / FairPlay (`acm_fastsim=1`, `vmm-hide`), and ad-hoc iOS app launch (`no-lc=1`).
+- **Branch / HEAD**: `tb520fu` @ `1a63611` (public: `github.com/2333ok/UniXNU-tb710fu`), forked from `nfe613920-cmyk/UniXNU-tb710fu`; upstream `limingerf/UniXNU-tb710fu` and `UniXNU/UniXNU@0c1bac3d`.
+- **OS profile**: macOS 27.3 (`26C5035r`, arm64e, 4 KiB XNU), clean-room UniXNU boot from internal UFS APFS.
+- **Current image**: `v19-full` (boot header v4, 74,059,776 B, `KERNEL~1MAC` sha256 `22bdf5f5…ce0cac`, boot-args 986 B); diagnostic siblings `v19-debug` (+`debug=0x14e`, 998 B) and `v19-noiris` (+`tb710fu-iris33=0`, 1015 B). All three pass `tools/tb520fu/pack_image.py --verify-only`.
+- **Hardware**: Snapdragon 8 Gen 3 8-core, 12 GiB LPDDR5X, 256 GiB UFS 4.0, 2944×1840 @120 Hz, NT36532 touch, dual KTZ8866 backlight, 6 speakers (`aw882xx`) + dual mic, WCN7850 Wi-Fi 7 / BT, Adreno 750, USB 3.1 + `PS5169`.
 
-## Open / Disabled by Default
+## Hardware-verified on `v19`
 
-- **Platform Standby (Enabled by Default, Pending Live Flash Soak)**: `0025-tb710fu-platform-sleep.patch` (with `ml_wait_for_cpu_signal_to_enable` resume deadlock escape) + `Tb710fuArmCpu` (`071fc8e`: SPI boot-core routing, LPI EOIR1/storm handling, 50 ms tick wake without forced 30 s timer) + `Tb710fuInput` PON/Hall-cover wake & `kIOPMSleepNow` auto-sleep (default `platform-sleep=1`; pass `platform-sleep=0` to disable).
-- **Minor Polish**: 60/120→144 Hz single-frame mode-switch flash; dynamic lock-screen green-block investigation; occasional 200 ms frame spikes under heavy 3D camera pans.
+- **Boot & storage**: persistent APFS desktop, no `watchdogd` panic; `darwinboot-memory-size 0x200000000` + outside ranges -> **8.90 GiB usable RAM**.
+- **Display / input / backlight**: 120 Hz scanout (`2944 px @2x`), NT36532 multi-touch, dual KTZ8866 brightness slider.
+- **GPU**: Adreno 750 `NativeAdrenoMetal V2` (`driver_rev 7b8620c`), cold boot stable.
+- **Wi-Fi 7 + Bluetooth (WCN7850)**: 5 GHz 2401 Mbps; BLE mouse paired and working.
+- **Audio**: 6-channel `aw882xx` speakers + dual microphones (`audio-capture=1`).
+- **USB 3.1 5 Gbps OTG host**: `PS5169` redriver, unpowered VIA Labs `VL822` dock (keyboard/mouse receivers, USB disk) all enumerated (`ArmDTPlatform` PR #4 power tree, `b6acc92`).
+- **USB-C audio**: CX31993 DAC recognized and playing (`f575cc2`, `1a63611`: `AppleUSBAudio` + `IOAudioFamily` prelinked).
 
-## Branch & Release Baseline
+## Prelinked, pending on-device test
 
-- **`main`** (`fa3f7b0`): Release baseline with four-speaker playback (`c3a1945`, CI `48120321586`) and sponsor/CI documentation.
-- **`dev`**: Active integration branch including USB3 5 Gbps OTG, ALS auto-brightness, Iris33 HW decode, and A750/DVFS optimizations.
+- USB card reader (`AppleUSBCardReader`), USB Ethernet (`cdc.ncm`, `cdc.ecm`, `ethernet.asix`, `realtek8153patcher`), `Billboard`; all present in the v19 prelink (91 kexts).
+
+## Open issues
+
+- **P0**: reboot when high-load video (Bilibili app) plays with USB audio attached or during Iris33 init. Bisect in progress with `v19-debug` / `v19-noiris`; suspects are `AppleUSBAudio` isochronous stream handling in `Tb710fuOtg`, Iris33 (`vpu33_4v.mbn`) reset under 9 GiB, and the OpenGL-on-Metal path in `NativeAdrenoMetal`.
+- **P1**: stock ColorOS 17 boot chain is broken (bootloader loop after any macOS reboot); read-only diagnosis first, restore only with explicit approval.
+- **P2**: sync upstream `limingerf` fixes (Iris33 PR #18, EPSS/CPUFreq PR #20, NativeMetal lock-free getter); unlock the remaining ~760 MiB RAM (`8.90 -> ~9.63 GiB`) by updating `DarwinBoot` past its 8 GiB window check; `platform-sleep` deep sleep; sensors, camera (`tb710fu-cam=0`), DP Alt Mode, persistent dual boot.
+
+## Invariants and docs
+
+- `board.toml` is frozen while the native kernel is not rebuilt (`tools/ci_kernel.py:65` cache identity). Runtime experiments go through `UNIXNU~1TOM` only.
+- Boot-args: UTF-8 **< 1020 B**, never `data-reset=1`, keep `tb710fu-cam=0`. Packing: `payload.fat == 83,886,080 B`, `FAT1 == FAT2`, LZMA1/BootShim lengths agree, CRC32 `0x7B2560CB`, 4 KiB alignment, independent read-back. See [`docs/tb520fu/BOOT_ARGS_AND_PACKING.md`](docs/tb520fu/BOOT_ARGS_AND_PACKING.md).
+- Tools: `tools/tb520fu/pack_image.py` (pack / verify-only), `tools/tb520fu/monitor_ci.py` (CI queue watchdog + artifact download), `tools/tb520fu/test_tb520fu_tools.py`.
+- History: [`docs/tb520fu/`](docs/tb520fu/) — `BUILD.md`, `CHANGELOG.md`, `KNOWN_ISSUES.md`, `RELEASE_HANDOFF.md`, `REMOVED_INSTRUMENTATION.md`.
