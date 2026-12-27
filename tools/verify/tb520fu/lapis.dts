@@ -4,8 +4,8 @@
     compatible = "qcom,lapis-qrd", "qcom,lapis", "qcom,qrd";
     #address-cells = <2>;
     #size-cells = <2>;
-    // Candidate 6 GiB within UEFI RAM_High. DarwinBoot selects final placement.
-    memory@8c0000000 { device_type = "memory"; reg = <8 0xc0000000 1 0x80000000>; };
+    // Candidate 8 GiB within UEFI RAM_High (0x8c0000000..0xae0000000). DarwinBoot selects final placement.
+    memory@8c0000000 { device_type = "memory"; reg = <8 0xc0000000 2 0x00000000>; };
     cpus {
         #address-cells = <1>;
         #size-cells = <0>;

@@ -5,7 +5,8 @@ namespace Usb3Phy {
 constexpr uint64_t kGccUsb = 0x00139000;
 constexpr uint64_t kGccPhy = 0x00150000;
 constexpr uint64_t kQmpBase = 0x088e8000;
-constexpr uint64_t kOrientation = 0x0f100000 + 29 * 0x1000;
+// TB520FU (lapis) /soc/ssphy@88e8000 pinctrl-0 -> usb3phy_portselect_default (gpio122, usb0_phy_ps).
+constexpr uint64_t kOrientation = 0x0f100000 + 122 * 0x1000;
 constexpr unsigned kAux = 0x60, kCommonAux = 0x64, kPipe = 0x68, kPipeSource = 0x6c;
 constexpr unsigned kAuxCommand = 0x70, kAuxConfiguration = 0x74;
 constexpr unsigned kPhyReset = 0, kCommonReset = 8, kPower = 0x18, kPowerStatus = 0x1c;

@@ -192,11 +192,22 @@ kernel_args = [
 # hash mismatch and WindowServer SIGBUS whenever a sibling 4 KiB page faults later.
 # With sRGB product gamut + IOMFBCompressionSupport=0, WindowServer already presents 8-bit BGRA.
 
+[adt.chosen.u32]
+# Prevent XNU machine_routines.c:3671 CTRR panic/reboot on TB520FU (lapis).
+kernel-ctrr-to-be-enabled = 0
+
+[adt.chosen.bytes]
+# Valid empty v2 SCfg header (same 24-byte record as tools/adt_desktop_identity.py).
+# Prevents libMobileGestalt sysconfig.c from falling back to a 5-second synchronous
+# AppleDiagnosticDataAccessReadOnly IOService wait on every AppKit app/extension launch.
+syscfg-v2-data = "676643531800000018000000000002000000000000000000"
+
 [adt.product.string]
 # Override inherited Mac17,11 PROLED XDR gamut (Rec2020 / P3A) so WindowServer does not select
 # 64-bit wide-gamut '&w4a' framebuffers rejected by the 8-bit GOP scanout path.
 artwork-display-gamut = "sRGB"
 ideal-screen-colorspace = "sRGB"
+product-soc-name = "Qualcomm Snapdragon 8 Gen 3"
 
 [adt.product.u32]
 # TB710FU panel has no MacBook Pro camera notch; clear inherited Mac17,11 cutout flag.
@@ -204,7 +215,9 @@ partially-occluded-display = 0
 
 [payload.adt]
 chip_id = "0x6050"
-owned_memory_size = "0x180000000"
+# 8 GiB primary DarwinBoot window inside UEFI RAM_High (0x8c0000000..0xae0000000);
+# combined with darwinboot-memory-outside (~0.9 GiB) yields ~8.9 GiB usable RAM on 12 GiB TB520FU.
+owned_memory_size = "0x200000000"
 owned_memory_excluded_ranges = 64
 owned_memory_outside_ranges = 64
-owned_memory_outside_reserved = ["0xa6100000:0xf00000", "0xd0000000:0x10000"]
+owned_memory_outside_reserved = ["0xa6100000:0xf00000", "0xd0000000:0x10000", "0x880000000:0x200000"]

@@ -24,7 +24,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-NATIVE_METAL_COMMIT = "db624fa171b0a414a6fd400b20a479749941d123"
+NATIVE_METAL_COMMIT = "7b8620cbd28a257d87d67d1ce3298dd4ad7f8911"
 EXPECTED_MESA_COMMIT = "85fda3b36405bcaea8bffc64aa4f2651dc90770d"
 TRIPLE = "arm64e-apple-macos27.0"
 RUST_TRIPLE = "arm64e-apple-darwin"
@@ -57,13 +57,30 @@ DEVICE_NATIVE_METAL_PATCHES = (
     "patches/native-metal/0030-a750-size-vsc-for-active-binning-mode.patch",
     "patches/native-metal/0031-a750-allocate-vsc-on-demand.patch",
     "patches/native-metal/0032-deduplicate-indirect-read-stages.patch",
+    "patches/native-metal/0033-reclaim-idle-small-buffers.patch",
+    "patches/native-metal/0034-share-live-shader-scratch.patch",
+    "patches/native-metal/0035-reclaim-shader-scratch-on-pressure.patch",
+    "patches/native-metal/0036-reuse-clean-indirect-state.patch",
+    "patches/native-metal/0037-a750-gmem-fusion-d32s8-ubwc-dead-store-and-ds-clear-seam.patch",
+    "patches/native-metal/0038-a750-flat-tls-per-draw-sds-dedup.patch",
+    "patches/native-metal/0040-objc-arena-vertex-va-async-upload-and-tex-dirty-masks.patch",
+    "patches/native-metal/0041-objc-async-readonly-shadow-sync-and-ws-offload.patch",
+    # 0042 superseded upstream in 7b8620c (nm_v2_is_ws_in_external_update + IOSurfaceIsInUse).
     "patches/native-metal/0043-objc-prefault-iosurface-before-bo-import.patch",
-    "patches/native-metal/lapis-a750-dispatch-tests.patch",
-    "patches/native-metal/lapis-direct-dispatch.patch",
-    "patches/native-metal/0044-ubwc-uncompressed-byte-0x1f.patch",
-    "patches/native-metal/0045-preserve-open-pass-and-sync-active-encoders.patch",
-    "patches/native-metal/0046-upstream-v469-correctness-fixes.patch",
-    "patches/native-metal/0047-parallel-shader-compilation.patch",
+    "patches/native-metal/0044-objc-lockfree-nonpurgeable-buffer-contents.patch",
+    "patches/native-metal/0045-metal-plan-incremental-fused-gmem-budget.patch",
+    "patches/native-metal/0046-objc-small-buffer-view-pool-and-arc-hotpath.patch",
+    "patches/native-metal/0047-metal-plan-blit-byte-range-hazards-and-ro-ds-skip.patch",
+    "patches/native-metal/0048-a750-small-cp-memcpy-coalesce.patch",
+    "patches/native-metal/0049-fc-bounded-lru.patch",
+    "patches/native-metal/0050-clone-ubo-specialization.patch",
+    "patches/native-metal/0051-respect-readonly-blit-targets.patch",
+    "patches/native-metal/0052-host-mapped-linear-blits.patch",
+    "patches/native-metal/0053-bound-bc-blits-to-selected-mip.patch",
+    "patches/native-metal/0054-ws-iosurface-oom-reclaim-and-fallback.patch",
+    "patches/native-metal/0055-tb710fu-ubwc4-scanout-copy-on-promote.patch",
+    "patches/native-metal/0056-a750-restore-cs-tex-coherency-and-ubwc-reuse-flag-init.patch",
+    "patches/native-metal/0057-submit-diagnostics-opt-in.patch",
 )
 
 DEVICE_MESA_COMPILER_PATCHES = (
@@ -450,9 +467,10 @@ def build_native_metal_v2(
     if source_view.exists():
         shutil.rmtree(source_view)
     shutil.copytree(source, source_view, ignore=shutil.ignore_patterns(".git", "target"))
+    patch_env = dict(os.environ, GIT_CEILING_DIRECTORIES=str(source_view.parent.resolve()))
     for patch in patches:
-        run(["git", "apply", "--no-index", "--check", patch], cwd=source_view)
-        run(["git", "apply", "--no-index", patch], cwd=source_view)
+        run(["git", "apply", "--no-index", "--check", patch], cwd=source_view, env=patch_env)
+        run(["git", "apply", "--no-index", patch], cwd=source_view, env=patch_env)
     source = source_view
     objc_dir = source / "objc/NativeAdrenoMetalV2"
     pm4_dir = source / "cpp/pm4-a740"
@@ -503,7 +521,7 @@ def build_native_metal_v2(
     )
 
     # 3. Compile RustPacBoundary.c, cpp/pm4-a740, cpp/air-to-nir, and NativeAdrenoMetalV2.mm
-    common_flags = ["-target", TRIPLE, "-isysroot", tools["sdk"], "-O2", "-g", "-DNDEBUG=1", "-fstack-protector-strong"]
+    common_flags = ["-target", TRIPLE, "-isysroot", tools["sdk"], "-O3", "-g", "-DNDEBUG=1", "-fstack-protector-strong"]
     pac_obj = obj_dir / "RustPacBoundary.o"
     jobs: list[tuple[list[str | Path], Path]] = [
         ([tools["clang"], *common_flags, "-std=c11", "-Wall", "-Wextra", "-Werror", "-c", pac_c, "-o", pac_obj], pac_obj)
