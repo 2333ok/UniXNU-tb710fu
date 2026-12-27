@@ -1,0 +1,55 @@
+From: TB710FU clean board
+Subject: [PATCH] tb710fu: default validation_disables and static_if overrides (TB520FU dedup)
+
+The MASTER.arm64.bcm2837 config_skip_precise_user_kernel_time hunk from upstream
+0051 is already applied by local core/0057-macos-dev-overhead.patch; drop it here
+to avoid an overlapping/conflicting hunk in the combined series.
+
+UniXNU builds macOS 27.3 arm64e with KERNEL_CONFIGS=DEVELOPMENT (required by
+board scripts and prelink paths), which leaves two high-frequency syscall/CSW
+overheads active (measured at 27.7% system CPU under 84k syscalls/s + 36k CSW/s):
+1. Default validation_disables to Apple's KF_* performance overrides (excluding
+   KF_SERIAL_OVRD so COM5 CDC console remains active, and still overridable via
+   validation_disables=0 boot-arg), NOP-patching mach_assert, lck_rw_debug,
+   sched_debug_preemption_disable, sched_debug_interrupt_disable, and
+   sched_debug_pmc via static_if and disabling per-syscall proc_ref_debug tracking.
+
+Origin-Commit: none (original)
+Upstream-Ref: UniXNU/UniXNU@0c1bac3d51a3009dca1708b15a5198f4b43d057a
+---
+
+--- a/osfmk/kern/debug.c
++++ b/osfmk/kern/debug.c
+@@ -2248,7 +2248,22 @@
+ 
+ #include <machine/machine_cpu.h>
+ 
+-TUNABLE(uint32_t, kern_feature_overrides, "validation_disables", 0);
++#define TB710FU_DEFAULT_VALIDATION_DISABLES ( \
++	KF_PMAPV_OVRD | \
++	KF_MATV_OVRD | \
++	KF_COMPRSV_OVRD | \
++	KF_INTERRUPT_MASKED_DEBUG_OVRD | \
++	KF_TRAPTRACE_OVRD | \
++	KF_IOTRACE_OVRD | \
++	KF_SCHED_HYGIENE_DEBUG_PMC_OVRD | \
++	KF_MACH_ASSERT_OVRD | \
++	KF_MADVISE_FREE_DEBUG_OVRD | \
++	KF_DISABLE_FP_POPC_ON_PGFLT | \
++	KF_DISABLE_PROD_TRC_VALIDATION | \
++	KF_PREEMPTION_DISABLED_DEBUG_OVRD | \
++	KF_DISABLE_PROCREF_TRACKING_OVRD)
++
++TUNABLE(uint32_t, kern_feature_overrides, "validation_disables", TB710FU_DEFAULT_VALIDATION_DISABLES);
+ 
+ __startup_func
+ static void
+@@ -2289,7 +2304,7 @@
+ 	 * Compute the value of kern_feature_override like it will look like
+ 	 * after kern_feature_override_init().
+ 	 */
+-	kf_ovrd = static_if_boot_arg_uint64(args, "validation_disables", 0);
++	kf_ovrd = static_if_boot_arg_uint64(args, "validation_disables", TB710FU_DEFAULT_VALIDATION_DISABLES);
+ 	if (static_if_boot_arg_uint64(args, "serverperfmode", 0)) {
+ 		kf_ovrd |= KF_SERVER_PERF_MODE_OVRD;
+ 	}

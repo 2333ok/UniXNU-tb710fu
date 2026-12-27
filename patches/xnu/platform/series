@@ -1,0 +1,30 @@
+# TB520FU v20 L1.5 macOS Platform, Scheduler, Memory, and Code-Signing XNU Patch Series.
+# Applied strictly after patches/xnu/core/series and before patches/xnu/gpu-abi/series.
+# Base: limingerf/UniXNU-tb710fu@d661a7b1 patches/xnu/platform/ with TB520FU 4K/8-core adaptation.
+# Skipped (not applicable / conflicting / already covered locally):
+#   0005 CDC tap (removed), 0029 native-rodata (needs newer XnuPrelink),
+#   0031 16K signed-text revalidation (4K, no text-fixup0 injected),
+#   0034 16K pages, 0041 16K idle comp (conflicts with local 4K core/0019),
+#   0042 16K shared-region, 0047-locationd (local core/0056).
+# 0030/0039/0046/0048/0049/0050 adapted to 8-core topology (2E+3P0+2P1+1X4);
+# 0032/0033/0051 rebased/deduped against local core/ and 4K tree.
+0027-tb710fu-macos-compressor-swap.patch
+0028-tb710fu-psci-idle-hooks.patch
+0030-tb710fu-4cluster-topology.patch
+0032-tb710fu-cshash-compressed-text-revalidation.patch
+0033-tb710fu-cshash-timebase-fixup-revalidation.patch
+0035-tb710fu-arm64-hotpath-cache-idle.patch
+0036-tb710fu-arm64-ui-critical-tg-ageout.patch
+0037-tb710fu-arm64-memorystatus-idle-warn.patch
+0038-tb710fu-sysctl-cache-crypto.patch
+0039-tb710fu-edge-prime-rebalance.patch
+0040-tb710fu-vm-pressure-and-16k-compactor.patch
+0043-tb710fu-8gb-wired-budget.patch
+0044-tb710fu-outside-memory-4g-cluster.patch
+0045-tb710fu-csops-entitlements-teamid.patch
+0046-tb710fu-edge-no-premature-ecore-spill.patch
+0047-tb710fu-disable-development-ubsan.patch
+0048-tb710fu-edge-apc1-cluster-pack.patch
+0049-tb710fu-edge-keep-kernel-off-prime.patch
+0050-tb710fu-edge-focal-prime-isolation.patch
+0051-tb710fu-release-fastpath-trims.patch

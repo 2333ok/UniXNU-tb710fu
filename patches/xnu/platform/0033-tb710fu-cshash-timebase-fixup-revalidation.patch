@@ -1,0 +1,273 @@
+Restore in-place ml_timebase_user_fixup() rewrites during code-signature hash
+revalidation and compressed-text verification, and preserve the owning vnode when
+cs_validate_hash() is called without a pager (such as cs_validate_range() from
+load_dylinker()).
+
+TB520FU 4K adaptation: upstream 0031 (16 KiB signed-text fixup revalidation) is
+skipped because board.toml does not inject text-fixup0 on 4K. This patch is
+self-contained and hooks cs_timebase_fixup_hash() into all code-signing hash
+paths (native4k eager/lazy authentication and cs_validate_hash) plus
+cs_text_fixup_signed_copy() for APFS decmpfs verification, so PID 2+ do not
+fail load_dylinker() -> cs_validate_range() with EBADEXEC (85) after PID 1
+patches the 10-word mach_absolute_time routine in place.
+
+diff --git a/bsd/kern/ubc_subr.c b/bsd/kern/ubc_subr.c
+--- a/bsd/kern/ubc_subr.c
++++ b/bsd/kern/ubc_subr.c
+@@ -102,7 +102,9 @@
+ static int ubc_info_init_internal(struct vnode *vp, int withfsize, off_t filesize);
+ static int ubc_umcallback(vnode_t, void *);
+ static int ubc_msync_internal(vnode_t, off_t, off_t, off_t *, int, int *);
+-static void ubc_cs_free(struct ubc_info *uip);
++static void ubc_cs_free(struct ubc_info *uip);
++static void cs_timebase_fixup_hash(memory_object_offset_t offset, const void *data, size_t length,
++    const struct cs_hash *md, union cs_hash_union *ctx);
+ 
+ static boolean_t ubc_cs_supports_multilevel_hash(struct cs_blob *blob);
+ static kern_return_t ubc_cs_convert_to_multilevel_hash(struct cs_blob *blob);
+@@ -6009,9 +6011,9 @@ cs_native4k_pass_run
+ 			}
+ 			struct cs_native4k_clock clock;
+ 			cs_native4k_clock_start(&clock);
+-			md->cs_init(&ctx);
+-			md->cs_update(&ctx, data, length);
+-			md->cs_final(digest, &ctx);
++			md->cs_init(&ctx);
++			cs_timebase_fixup_hash(position + offset, data, length, md, &ctx);
++			md->cs_final(digest, &ctx);
+ 			if (bcmp(expected, digest, md->cs_size)) {
+ 				cs_native4k_clock_stop(&clock, (uint64_t)length);
+ 				os_atomic_inc(&cs_validate_page_bad_hash, relaxed);
+@@ -6022,9 +6024,9 @@
+ 			for (size_t sub = 0; sub < length; sub += PAGE_SIZE) {
+ 				size_t bytes = MIN((size_t)PAGE_SIZE, length - sub);
+ 				vm_size_t index = (offset + sub) >> PAGE_SHIFT;
+-				md->cs_init(&ctx);
+-				md->cs_update(&ctx, data + sub, bytes);
+-				md->cs_final(digest, &ctx);
++				md->cs_init(&ctx);
++				cs_timebase_fixup_hash(position + offset + sub, data + sub, bytes, md, &ctx);
++				md->cs_final(digest, &ctx);
+ 				memcpy((void *)(pass->storage + index * md->cs_size), digest, md->cs_size);
+ 			}
+ 			cs_native4k_clock_stop(&clock, 2 * (uint64_t)length);
+@@ -6590,16 +6592,17 @@ cs_native4k_lazy_block
+ 		if (expected != NULL) {
+ 			struct cs_native4k_clock clock;
+ 			cs_native4k_clock_start(&clock);
+-			md->cs_init(&ctx);
+-			md->cs_update(&ctx, buffer, length);
+-			md->cs_final(digest, &ctx);
++			md->cs_init(&ctx);
++			cs_timebase_fixup_hash(position, buffer, length, md, &ctx);
++			md->cs_final(digest, &ctx);
+ 			matches = bcmp(expected, digest, md->cs_size) == 0;
+ 			if (matches) {
+ 				bzero(derived, sizeof(derived));
+ 				for (size_t sub = 0; sub < length; sub += PAGE_SIZE) {
+-					md->cs_init(&ctx);
+-					md->cs_update(&ctx, buffer + sub, MIN((size_t)PAGE_SIZE, length - sub));
+-					md->cs_final(digest, &ctx);
++					md->cs_init(&ctx);
++					cs_timebase_fixup_hash(position + sub, buffer + sub,
++					    MIN((size_t)PAGE_SIZE, length - sub), md, &ctx);
++					md->cs_final(digest, &ctx);
+ 					memcpy(derived[sub >> PAGE_SHIFT], digest, md->cs_size);
+ 				}
+ 			}
+@@ -6949,19 +6952,20 @@ cs_validate_hash
+ 				unsigned char partial_digest[CS_HASH_MAX_SIZE];
+ 				size_t partial_size = MIN(size - i, (1U << blob->csb_hash_firstlevel_pageshift));
+ 
+-				hashtype->cs_init(&partialctx);
+-				hashtype->cs_update(&partialctx, partial_data, partial_size);
+-				hashtype->cs_final(partial_digest, &partialctx);
++				hashtype->cs_init(&partialctx);
++				cs_timebase_fixup_hash(page_offset + i, partial_data, partial_size,
++				    hashtype, &partialctx);
++				hashtype->cs_final(partial_digest, &partialctx);
+ 
+ 				/* Update cumulative multi-level hash */
+ 				hashtype->cs_update(&mdctx, partial_digest, hashtype->cs_size);
+ 				partial_data = partial_data + partial_size;
+ 				i += partial_size;
+ 			}
+-		} else {
+-			hashtype->cs_update(&mdctx, data, size);
+-		}
+-		hashtype->cs_final(actual_hash, &mdctx);
++		} else {
++			cs_timebase_fixup_hash(page_offset, data, size, hashtype, &mdctx);
++		}
++		hashtype->cs_final(actual_hash, &mdctx);
+ 
+ 		asha1 = (const uint32_t *) actual_hash;
+ 		esha1 = (const uint32_t *) expected_hash;
+@@ -7158,15 +7162,159 @@ cs_text_fixup_signed_copy
+ 			}
+ 			memcpy(snapshot, data, length);
+ 		}
+-		memcpy(snapshot + at, f->original, f->length);
+-	}
+-	return snapshot;
+-}
++		memcpy(snapshot + at, f->original, f->length);
++	}
++	const uint8_t *tb_source = snapshot ? snapshot : (const uint8_t *)data;
++	if (cs_timebase_fixup_present((memory_object_offset_t)offset, tb_source, length)) {
++		if (snapshot == NULL) {
++			snapshot = kalloc_data(length, Z_WAITOK);
++			if (snapshot == NULL) {
++				return NULL;
++			}
++			memcpy(snapshot, data, length);
++			tb_source = snapshot;
++		}
++		cs_timebase_fixup_restore_window((memory_object_offset_t)offset, tb_source, length,
++		    0, length, snapshot);
++	}
++	return snapshot;
++}
+ 
+-/*
+- * Applies the fixups that fall in this validated page of vp. kva is a writable kernel address of the page. Returns the
+- * number of fixups written, so the caller makes the instruction cache coherent.
+- */
++/*
++ * Match and restore the exact 10-word sequence written in place by ml_timebase_user_fixup()
++ * (osfmk/arm64/machine_routines.c) when timebase-user=1 with a 5/4 scaled timebase
++ * (TB520FU boot-args: timebase-hz=24000000 timebase-user=1).
++ *
++ * Adapted for the 4 KiB TB520FU tree without upstream 0031 (which is 16 KiB
++ * signed-text fixup revalidation and is skipped here because board.toml does
++ * not inject text-fixup0). This helper needs no vnode: it detects the exact
++ * patched instruction sequence in the bytes being hashed.
++ */
++static bool
++cs_timebase_fixup_match_at(memory_object_offset_t offset, const uint8_t *source,
++    size_t length, size_t at)
++{
++#if defined(__arm64__) || defined(CS_TIMEBASE_FIXUP_HOST_TEST)
++	static const uint32_t patched[10] = {
++		0xd5033fdf, 0xf9400061, 0xd53be040, 0xf9400062, 0xeb02003f,
++		0x54ffff81, 0x8b400800, 0x8b010000, 0xd65f03c0, 0xd53be0c0,
++	};
++	if (at > length || length - at < sizeof(patched)) {
++		return false;
++	}
++	/* ml_timebase_user_fixup only rewrites whole 10-word routines inside one PAGE_SIZE page. */
++	if (((uint64_t)(offset + at) & (uint64_t)PAGE_MASK) + sizeof(patched) > PAGE_SIZE) {
++		return false;
++	}
++	uint32_t first_word = 0;
++	memcpy(&first_word, source + at, sizeof(first_word));
++	if (first_word != patched[0]) {
++		return false;
++	}
++	return memcmp(source + at, patched, sizeof(patched)) == 0;
++#else
++	(void)offset;
++	(void)source;
++	(void)length;
++	(void)at;
++	return false;
++#endif
++}
++
++static bool
++cs_timebase_fixup_present(memory_object_offset_t offset, const uint8_t *source, size_t length)
++{
++#if defined(__arm64__) || defined(CS_TIMEBASE_FIXUP_HOST_TEST)
++	extern bool ml_timebase_user_scaled(void);
++	const size_t routine_bytes = 10 * sizeof(uint32_t);
++	if (!ml_timebase_user_scaled() || length < routine_bytes) {
++		return false;
++	}
++	const size_t rem = (size_t)(offset & 3ULL);
++	const size_t first_at = rem == 0 ? 0 : 4 - rem;
++	for (size_t at = first_at; at <= length - routine_bytes; at += sizeof(uint32_t)) {
++		if (cs_timebase_fixup_match_at(offset, source, length, at)) {
++			return true;
++		}
++	}
++#else
++	(void)offset;
++	(void)source;
++	(void)length;
++#endif
++	return false;
++}
++
++static void
++cs_timebase_fixup_restore_window(memory_object_offset_t offset, const uint8_t *source,
++    size_t length, size_t start, size_t part, uint8_t *snapshot)
++{
++#if defined(__arm64__) || defined(CS_TIMEBASE_FIXUP_HOST_TEST)
++	static const uint32_t original_tail[3] = {
++		0x8b010000, 0xd65f03c0, 0xf9400061,
++	};
++	const size_t routine_bytes = 10 * sizeof(uint32_t);
++	const size_t tail_off = 6 * sizeof(uint32_t);
++	const size_t tail_bytes = sizeof(original_tail);
++	const size_t tail_end_off = tail_off + tail_bytes;
++	if (length < routine_bytes) {
++		return;
++	}
++	size_t scan_start = start > tail_end_off ? start - tail_end_off : 0;
++	const size_t rem = (size_t)((offset + scan_start) & 3ULL);
++	if (rem != 0) {
++		scan_start += 4 - rem;
++	}
++	const size_t max_at = length - routine_bytes;
++	const uint8_t *orig_tail = (const uint8_t *)original_tail;
++	for (size_t at = scan_start;
++	    at <= max_at && at + tail_off < start + part;
++	    at += sizeof(uint32_t)) {
++		if (at + tail_end_off <= start ||
++		    !cs_timebase_fixup_match_at(offset, source, length, at)) {
++			continue;
++		}
++		const size_t mod_start = at + tail_off;
++		const size_t mod_end = at + tail_end_off;
++		const size_t first = MAX(mod_start, start);
++		const size_t last = MIN(mod_end, start + part);
++		memcpy(snapshot + (first - start), orig_tail + (first - mod_start), last - first);
++	}
++#else
++	(void)offset;
++	(void)source;
++	(void)length;
++	(void)start;
++	(void)part;
++	(void)snapshot;
++#endif
++}
++
++/* Hash signed bytes even when the resident page carries in-place timebase fixups. */
++static void
++cs_timebase_fixup_hash(memory_object_offset_t offset, const void *data, size_t length,
++    const struct cs_hash *md, union cs_hash_union *ctx)
++{
++	const uint8_t *source = (const uint8_t *)data;
++	if (!cs_timebase_fixup_present(offset, source, length)) {
++		md->cs_update(ctx, source, length);
++		return;
++	}
++	uint8_t snapshot[256];
++	for (size_t start = 0; start < length;) {
++		const size_t part = MIN(sizeof(snapshot), length - start);
++		memcpy(snapshot, source + start, part);
++		cs_timebase_fixup_restore_window(offset, source, length, start, part, snapshot);
++		md->cs_update(ctx, snapshot, part);
++		start += part;
++	}
++}
++
++/*
++/*
++ * Applies the fixups that fall in this validated page of vp. kva is a writable kernel address of the page. Returns the
++ * number of fixups written, so the caller makes the instruction cache coherent.
++ */
+ uint32_t
+ cs_text_fixup_page(struct vnode *vp, memory_object_offset_t page_offset, void *kva)
+ {

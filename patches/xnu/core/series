@@ -25,7 +25,6 @@
 0026-tb710fu-necp-allow-local-network.patch
 0037-lapis-iig-handler.patch
 0052-lapis-kqueue-discover-only.patch
-0053-lapis-outside-best-cluster.patch
 0055-lapis-block-abi.patch
 0056-locationd-state.patch
 0057-macos-dev-overhead.patch
