@@ -10,8 +10,18 @@ constexpr int64_t kXhciVtableDelta = -0x426e788LL; // (__ZTV12AppleUSBXHCI + 16)
 constexpr uint16_t kXhciVtablePtrDiv = 0xcda1u;
 constexpr uint32_t kSlotReleaseInt = 2u;
 constexpr uint32_t kSlotGetMetaClass = 7u;
+// AppleUSBHostController::getWorkLoop() (also slot 215 in usb-uvc-26C5035r.json, diversity 0x638e).
+constexpr uint32_t kSlotGetWorkLoop = 215u;
+// XHCI_DESIRED_POWER: defaultPowerState() -> kIOPMPowerStateOn (3).
 constexpr uint32_t kSlotDefaultPowerState = 292u;
+// Secondary-interrupter methods verified in usb-xhci-26C5035r.json (same kernelcache,
+// 427/427 slot diversity match): void isochronousInterrupt(IOInterruptEventSource*, int),
+// void ioInterrupt(IOInterruptEventSource*, int), IOReturn ringDoorbell(uint32_t, uint32_t).
+constexpr uint32_t kSlotIsochronousInterrupt = 391u;
+constexpr uint32_t kSlotIoInterrupt = 393u;
+constexpr uint32_t kSlotRingDoorbell = 398u;
 constexpr uint32_t kSlotRegRead64 = 419u;
+constexpr uint32_t kSlotRegWrite32 = 420u;
 constexpr uint32_t kSlotRegWrite64 = 421u;
 
 static uint16_t kXhciSlotDiversity[kXhciSlotCount] __attribute__((section("__DATA,__data"))) = {
