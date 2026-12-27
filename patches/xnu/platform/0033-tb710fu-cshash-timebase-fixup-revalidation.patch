@@ -133,10 +133,6 @@ diff --git a/bsd/kern/ubc_subr.c b/bsd/kern/ubc_subr.c
 +	return snapshot;
 +}
  
--/*
-- * Applies the fixups that fall in this validated page of vp. kva is a writable kernel address of the page. Returns the
-- * number of fixups written, so the caller makes the instruction cache coherent.
-- */
 +/*
 + * Match and restore the exact 10-word sequence written in place by ml_timebase_user_fixup()
 + * (osfmk/arm64/machine_routines.c) when timebase-user=1 with a 5/4 scaled timebase
@@ -267,10 +263,10 @@ diff --git a/bsd/kern/ubc_subr.c b/bsd/kern/ubc_subr.c
 +	}
 +}
 +
-+/*
-+ * Applies the fixups that fall in this validated page of vp. kva is a writable kernel address of the page. Returns the
-+ * number of fixups written, so the caller makes the instruction cache coherent.
-+ */
+ /*
+  * Applies the fixups that fall in this validated page of vp. kva is a writable kernel address of the page. Returns the
+  * number of fixups written, so the caller makes the instruction cache coherent.
+  */
  uint32_t
  cs_text_fixup_page(struct vnode *vp, memory_object_offset_t page_offset, void *kva)
  {

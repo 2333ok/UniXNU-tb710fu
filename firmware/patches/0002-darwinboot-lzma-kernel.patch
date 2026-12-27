@@ -1,5 +1,6 @@
 Subject: [PATCH] DarwinBoot: expand an LZMA-compressed kernel before parsing
 
+Source: UniXNU/DarwinBoot@65b337aa6589121f6cea8305eef38aaa5d839146, DarwinBoot.c.
 The macOS 27 kernel fileset is 137 MiB and cannot fit the 81 MiB of usable
 vendor_boot ramdisk on this board. LZMA brings it to about 23 MiB. This patch
 makes DarwinBoot recognise that container and expand it into an

@@ -1261,7 +1261,7 @@ static uint64_t gXhciLastDbAbs = 0;
 static uint64_t gHostIsoLastActivity = 0;
 static bool gHostIsoServicesUp = false;
 static constexpr uint64_t kIdleWindowNs = 20ull * 1000 * 1000; // 20 ms
-void stopHostIsoServices();
+static void stopHostIsoServices();
 
 // Call an original AppleUSBXHCI vtable slot with PAC authentication.
 template <typename Fn>
@@ -1552,7 +1552,7 @@ static bool prepareHostNub()
 
 static bool haltXhci(volatile uint32_t *op);
 
-void stopHostIsoServices()
+static void stopHostIsoServices()
 {
     gHostIsoServicesUp = false;
     if (gSecondaryTimer) {

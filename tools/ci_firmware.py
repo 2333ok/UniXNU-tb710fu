@@ -213,6 +213,17 @@ def _overlay_stock_tb520fu_modules(board_view: Path, stock_img: Path, required: 
     return f'stock-tb520fu:{stock_img.name} ({replaced} modules)'
 
 
+def _git_head(path: Path) -> str:
+    return subprocess.check_output(['git', '-C', str(path), 'rev-parse', 'HEAD'], text=True).strip()
+
+
+def audit_darwinboot(darwinboot: Path, expected: str, stage: str) -> None:
+    actual = _git_head(darwinboot)
+    if actual != expected:
+        raise SystemExit(f'DarwinBoot revision differs from upstream.lock.json ({stage}): '
+                         f'{actual} != {expected}')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('mode', choices=['build', 'collect'])
@@ -451,29 +462,33 @@ def main():
     # defconfig only writes .config; it does not initialize submodules. DarwinBoot
     # is a gitlink under UniXNU (drivers/DarwinBoot), so initialize exactly that
     # submodule and check it out at the lockfile revision for every firmware
-    # variant, not only the LZMA one. The firmware build step later runs
-    # feeds.update_submodules, which leaves a dirty submodule alone and does not
-    # move a detached checkout off its pinned commit, so this checkout survives
-    # into the EDK II compile. The LZMA patches below are applied only for --lzma.
-    command(['git', '-C', str(source), 'submodule', 'update', '--init', '--depth', '1',
+    # variant, not only the LZMA one. The LZMA patches below are applied only
+    # for --lzma.
+    # Force the explicit init to check out the gitlink even if a previous run
+    # left the update=none pin set below.
+    command(['git', '-C', str(source), '-c', 'submodule.drivers/DarwinBoot.update=checkout',
+             'submodule', 'update', '--init', '--depth', '1',
              '--', 'drivers/DarwinBoot'], ROOT, output / 'darwinboot-submodule.log')
     darwinboot = source / 'drivers/DarwinBoot'
     if not (darwinboot / '.git').exists():
         raise SystemExit('DarwinBoot submodule still not populated after explicit init')
     # UniXNU@0c1bac3d pins the drivers/DarwinBoot gitlink to 5243c68e, which
-    # predates 65b337aa. Enforce the lockfile revision explicitly before
-    # applying any DarwinBoot patch; feeds.update_submodules leaves a detached
-    # checkout alone.
+    # predates 65b337aa. Check out the lockfile revision here, then pin the
+    # submodule in the UniXNU build checkout: feeds.update_submodules() runs
+    # `git submodule update --init --recursive` during `build firmware`, and
+    # for a clean (non-LZMA) checkout that would otherwise silently restore
+    # the old 5243c68e gitlink. With update=none DarwinBoot stays at the
+    # locked revision for every variant.
     bootloader_commit = LOCK['darwin_boot']['commit']
-    actual = subprocess.check_output(['git', '-C', str(darwinboot), 'rev-parse', 'HEAD'], text=True).strip()
+    actual = _git_head(darwinboot)
     if actual != bootloader_commit:
         command(['git', '-C', str(darwinboot), 'fetch', '--depth', '1', 'origin', bootloader_commit],
                 ROOT, output / 'darwinboot-submodule.log')
         command(['git', '-C', str(darwinboot), 'checkout', '--detach', bootloader_commit],
                 ROOT, output / 'darwinboot-submodule.log')
-    actual = subprocess.check_output(['git', '-C', str(darwinboot), 'rev-parse', 'HEAD'], text=True).strip()
-    if actual != bootloader_commit:
-        raise SystemExit('DarwinBoot checkout differs from upstream.lock.json: ' + actual)
+    audit_darwinboot(darwinboot, bootloader_commit, 'after checkout')
+    command(['git', '-C', str(source), 'config', '--local',
+             'submodule.drivers/DarwinBoot.update', 'none'], ROOT, output / 'darwinboot-submodule.log')
     if args.lzma:
         for patch in darwinboot_patches:
             command(['git', '-C', str(darwinboot), 'apply', '--check', patch], ROOT)
@@ -550,7 +565,9 @@ def main():
         # modules because the gate in tb710fu.dsc is off.
         board_view = uefi / 'Binaries/tb520fu'
         board_view.mkdir(parents=True, exist_ok=True)
+    audit_darwinboot(darwinboot, bootloader_commit, 'pre-build')
     command(driver + ['build', 'firmware', '--uefi', str(uefi), '--target', 'DEBUG', '-j', '3'] + common, source, output / 'build-firmware.log')
+    audit_darwinboot(darwinboot, bootloader_commit, 'post-build')
     fd = uefi / 'Build/tb520fuPkg/DEBUG_CLANGPDB/FV/SILICIUM_UEFI.fd'
     data = fd.read_bytes()
     if len(data) != 0x300000:

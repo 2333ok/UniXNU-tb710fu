@@ -46,7 +46,7 @@ JOBS=12 ./release/release01/build.sh "$deps"
 |---|---|---|
 | uefi-sheng | 66421cb7 | `uefi/tb520fuPkg/`、`firmware/patches/0001-simplefb-*.patch`、`patches/release01/uefi-sec.patch` |
 | UniXNU | 0c1bac3d | `patches/release01/unixnu-boot.patch`、`unixnu-xnu.patch`、`unixnu-swapin.patch`、`unixnu-ubsan.patch` 和 `tools/linux/tb520fu/cc-kext.patch`（arm64e 运行库） |
-| DarwinBoot | 5243c68e | `patches/release01/DarwinBoot.patch` |
+| DarwinBoot | 65b337aa | `patches/release01/DarwinBoot.patch` |
 | Adreno740 R16 | fabdf173 | `patches/release01/Adreno740.patch`、`Adreno740-smmu.patch` |
 | ArmCpu | 071fc8ef | `patches/release01/ArmCpu.patch` |
 | ShengUfs | 8f7ea0f2 | `patches/release01/ShengUfs.patch` |
