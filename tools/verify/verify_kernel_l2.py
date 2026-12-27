@@ -19,7 +19,6 @@ REQUIRED = (
     '_native_pmap_user_mappings',
     '_tb710fu_a750_prepare_firmware',
     '_tb710fu_a750_start',
-    '_tb710fu_a750_report',
 )
 
 

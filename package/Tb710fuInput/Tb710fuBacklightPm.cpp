@@ -861,6 +861,34 @@ extern "C" int lapis_qup1_i2c_read16(unsigned busIdx, uint8_t addr7, uint8_t reg
     return 0;
 }
 
+extern "C" int lapis_qup1_i2c_write8(unsigned busIdx, uint8_t addr7, uint8_t reg, uint8_t val)
+{
+    if (busIdx > 1u) return -1;
+    LapisQup1LockGuard guard;
+    I2cBus bus{};
+    uint32_t cfg[2];
+    if (!bb_prepare(bus, busIdx ? 0x0f13c000ull : 0x0f138000ull, cfg)) return -1;
+    uint8_t v = val;
+    const bool ok = bb_xfer(bus, addr7, reg, v, true);
+    bb_release(bus);
+    return ok ? 0 : -1;
+}
+
+extern "C" int lapis_qup1_i2c_read8(unsigned busIdx, uint8_t addr7, uint8_t reg, uint8_t *outVal)
+{
+    if (busIdx > 1u || !outVal) return -1;
+    LapisQup1LockGuard guard;
+    I2cBus bus{};
+    uint32_t cfg[2];
+    if (!bb_prepare(bus, busIdx ? 0x0f13c000ull : 0x0f138000ull, cfg)) return -1;
+    uint8_t v = 0;
+    const bool ok = bb_xfer(bus, addr7, reg, v, false);
+    bb_release(bus);
+    if (!ok) return -1;
+    *outVal = v;
+    return 0;
+}
+
 static bool lapisKtz(unsigned chip, bool probe, bool off, uint32_t *outLevel = nullptr)
 {
     LapisQup1LockGuard guard;

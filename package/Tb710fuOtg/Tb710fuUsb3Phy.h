@@ -4,13 +4,17 @@ namespace Usb3Phy {
 
 constexpr uint64_t kGccUsb = 0x00139000;
 constexpr uint64_t kGccPhy = 0x00150000;
+constexpr uint64_t kTcsrClkref = 0x01ff1000;
 constexpr uint64_t kQmpBase = 0x088e8000;
-// TB520FU (lapis) /soc/ssphy@88e8000 pinctrl-0 -> usb3phy_portselect_default (gpio122, usb0_phy_ps).
-constexpr uint64_t kOrientation = 0x0f100000 + 122 * 0x1000;
+// SM8650 (Pineapple / TB520FU lapis) /soc/ssusb@a600000 gpios -> gpio29 (usb3phy_portselect_gpio).
+constexpr uint64_t kOrientation = 0x0f100000 + 29 * 0x1000;
+constexpr unsigned kTcsrUsb3Clkref = 0x108, kTcsrUsb2Clkref = 0x118;
 constexpr unsigned kAux = 0x60, kCommonAux = 0x64, kPipe = 0x68, kPipeSource = 0x6c;
 constexpr unsigned kAuxCommand = 0x70, kAuxConfiguration = 0x74;
 constexpr unsigned kPhyReset = 0, kCommonReset = 8, kPower = 0x18, kPowerStatus = 0x1c;
+constexpr unsigned kSerdesCmnStatus = 0x11d0, kSerdesCReady = 0x11f8;
 constexpr unsigned kPcsReset = 0x1c00, kPcsStatus = 0x1c14, kPcsPower = 0x1c40, kPcsStart = 0x1c44;
+constexpr uint8_t kPs5169Addr = 0x30u;
 constexpr uint32_t kPhyBusy = 1u << 6;
 constexpr uint32_t kPowerUpComplete = 1u << 16;
 constexpr uint32_t kAuxMask = 0x71fu;
@@ -54,18 +58,22 @@ static constexpr Setting kTb710fuQmpInit[] = {
     {0x1cdc, 0x21}, {0x1d88, 0x99}, {0x1d90, 0xe7}, {0x1d94, 0x03}, {0x1db0, 0x0a},
     {0x1dc0, 0x88}, {0x1dc4, 0x13}, {0x1dd0, 0x0c}, {0x1ddc, 0x4b}, {0x1dec, 0x10},
     {0x1f00, 0x68}, {0x1f18, 0xf8}, {0x1f3c, 0x07}, {0x1f40, 0x40}, {0x1f44, 0x00},
+    {0x120c, 0x30}, {0x160c, 0x30},
 };
 
 struct State {
     MmioRegion gcc, domain, phy;
     uint32_t power, aux, commonAux, pipe, pipeSource, auxConfig, phyReset, commonReset;
-    uint32_t savedClock, savedExtra, savedGen1, savedLfpsTim, savedSparse;
-    bool sparseControl, suspendAfterStart, guardEnumeration;
+    uint32_t savedClock, savedExtra, savedGen1, savedLfpsTim, savedSparse, savedGuctl1;
+    bool sparseControl, guctl1Applied, suspendAfterStart, guardEnumeration;
     bool rail, domainChanged, clocksChanged, started, ready, reverse;
-    bool linkConfigured;
+    bool linkConfigured, ps5169Active;
 };
 
 static State state = {};
+static bool gPs5169Probed = false;
+static bool gPs5169Present = false;
+static bool gPs5169Configured = false;
 
 static uint32_t read(const MmioRegion &region, unsigned offset)
 {
@@ -116,8 +124,59 @@ static bool orientation(bool &reverse)
     return true;
 }
 
+static void ps5169Configure(bool enable, bool reverse, bool combo)
+{
+    if (!lapis_qup1_i2c_read8 || !lapis_qup1_i2c_write8) return;
+    if (!gPs5169Probed) {
+        gPs5169Probed = true;
+        uint8_t idL = 0, idH = 0;
+        const int rL = lapis_qup1_i2c_read8(0u, kPs5169Addr, 0xacu, &idL);
+        const int rH = lapis_qup1_i2c_read8(0u, kPs5169Addr, 0xadu, &idH);
+        gPs5169Present = (rL == 0 && rH == 0 && idH == 0x69u && idL == 0x87u);
+        printf("TB710FU OTG: PS5169 probe rc=%d/%d id=%02x%02x present=%u\n",
+               rH, rL, idH, idL, gPs5169Present ? 1u : 0u);
+    }
+    if (!gPs5169Present) return;
+
+    uint8_t before = 0xffu, after = 0xffu;
+    (void)lapis_qup1_i2c_read8(0u, kPs5169Addr, 0x40u, &before);
+    if (enable && !gPs5169Configured) {
+        (void)lapis_qup1_i2c_write8(0u, kPs5169Addr, 0x9du, 0x80u);
+        IOSleep(10);
+        (void)lapis_qup1_i2c_write8(0u, kPs5169Addr, 0x9du, 0x00u);
+        static constexpr struct { uint8_t reg, val; } kInit[] = {
+            {0x40, 0x80}, {0xa0, 0x02}, {0x8d, 0x01}, {0x90, 0x01},
+            {0x51, 0x87}, {0x50, 0x20}, {0x54, 0x11}, {0x5d, 0x66},
+            {0x52, 0x50}, {0x55, 0x00}, {0x56, 0x00}, {0x57, 0x00},
+            {0x58, 0x00}, {0x59, 0x00}, {0x5a, 0x00}, {0x5b, 0x00},
+            {0x5e, 0x06}, {0x5f, 0x00}, {0x60, 0x00}, {0x61, 0x03},
+            {0x65, 0x40}, {0x66, 0x00}, {0x67, 0x03}, {0x75, 0x0c},
+            {0x77, 0x00}, {0x78, 0x7c},
+        };
+        for (const auto &entry : kInit) {
+            (void)lapis_qup1_i2c_write8(0u, kPs5169Addr, entry.reg, entry.val);
+        }
+        gPs5169Configured = true;
+    }
+    const uint8_t mode = enable
+        ? (combo ? (reverse ? 0xf0u : 0xe0u) : (reverse ? 0xd0u : 0xc0u))
+        : 0x80u;
+    const int wrc = lapis_qup1_i2c_write8(0u, kPs5169Addr, 0x40u, mode);
+    if (!enable) {
+        (void)lapis_qup1_i2c_write8(0u, kPs5169Addr, 0xa0u, 0x02u);
+        (void)lapis_qup1_i2c_write8(0u, kPs5169Addr, 0xa1u, 0x00u);
+    }
+    (void)lapis_qup1_i2c_read8(0u, kPs5169Addr, 0x40u, &after);
+    state.ps5169Active = enable && (wrc == 0);
+    printf("TB710FU OTG: PS5169 en=%u rev=%u cfg=%02x->%02x (want=%02x rc=%d)\n",
+           enable ? 1u : 0u, reverse ? 1u : 0u, before, after, mode, wrc);
+}
+
 static void stop()
 {
+    if (state.ps5169Active) {
+        ps5169Configure(false, false, false);
+    }
     if (state.started) {
         change(state.phy, kPcsReset, 1, 1);
         change(state.phy, kPcsStart, 3, 0);
@@ -171,14 +230,35 @@ static bool start(volatile uint32_t *qs, bool invertPolarity, bool combo = false
     state.auxConfig = read(state.gcc, kAuxConfiguration);
     state.phyReset = read(state.domain, kPhyReset);
     state.commonReset = read(state.domain, kCommonReset);
-    printf("TB710FU OTG: USB3 initial power=%08x aux=%08x common=%08x pipe=%08x mux=%08x reverse=%u\n",
-           state.power, state.aux, state.commonAux, state.pipe, state.pipeSource, state.reverse ? 1u : 0u);
+    uint32_t clkrefBefore = 0xffffffffu, clkrefAfter = 0xffffffffu, u2ref = 0xffffffffu;
+    {
+        MmioRegion tcsr = {};
+        if (mapMmio(tcsr, kTcsrClkref, 0x1000)) {
+            clkrefBefore = read(tcsr, kTcsrUsb3Clkref);
+            if (!(clkrefBefore & 1u)) {
+                write(tcsr, kTcsrUsb3Clkref, clkrefBefore | 1u);
+                IODelay(20);
+            }
+            clkrefAfter = read(tcsr, kTcsrUsb3Clkref);
+            u2ref = read(tcsr, kTcsrUsb2Clkref);
+            if (!(u2ref & 1u)) {
+                write(tcsr, kTcsrUsb2Clkref, u2ref | 1u);
+                IODelay(20);
+                u2ref = read(tcsr, kTcsrUsb2Clkref);
+            }
+            unmapMmio(tcsr);
+        }
+    }
+    printf("TB710FU OTG: USB3 initial power=%08x aux=%08x common=%08x auxCfg=%08x pipe=%08x mux=%08x clkref=%08x->%08x u2ref=%08x reverse=%u\n",
+           state.power, state.aux, state.commonAux, state.auxConfig, state.pipe, state.pipeSource,
+           clkrefBefore, clkrefAfter, u2ref, state.reverse ? 1u : 0u);
     if (state.power == UINT32_MAX || state.auxConfig == UINT32_MAX || state.pipeSource == UINT32_MAX ||
         state.phyReset == UINT32_MAX || state.commonReset == UINT32_MAX || state.aux == UINT32_MAX ||
         state.commonAux == UINT32_MAX || state.pipe == UINT32_MAX) return fail("clock registers");
     const bool inheritedAux = ((state.aux | state.commonAux) & 1u) != 0;
-    const bool pipeRunning = (state.pipe & 0x80000001u) == 1u;
-    if (pipeRunning || (inheritedAux && (state.auxConfig & 0x700u))) return fail("clock ownership");
+    // On TB520FU (fastboot boot over USB3 with CDC removed), ABL leaves the USB3
+    // PIPE/AUX clocks and GDSC active. Allow clean takeover; gate PIPE and park its
+    // mux on BI_TCXO before pulsing the QMP PHY BCR resets.
     if (!tb710fu_cdc_usb3_supply(1)) return fail("ldog3");
     state.rail = true;
     state.domainChanged = true;
@@ -188,12 +268,22 @@ static bool start(volatile uint32_t *qs, bool invertPolarity, bool combo = false
     change(state.domain, kPower, 1u << 11, 1u << 11);
     state.clocksChanged = true;
     if (state.pipe & 1u) change(state.gcc, kPipe, 1, 0);
+    change(state.gcc, kPipeSource, 3, 2);
+    IODelay(10);
     change(state.domain, kPhyReset, 1, 1);
     change(state.domain, kCommonReset, 1, 1);
-    IODelay(10);
+    IODelay(20);
     change(state.domain, kCommonReset, 1, 0);
     change(state.domain, kPhyReset, 1, 0);
-    if (!inheritedAux && !setAuxSource(1)) return fail("AUX source");
+    IODelay(20);
+    if (!inheritedAux || (state.auxConfig & 0x700u)) {
+        if (inheritedAux) {
+            change(state.gcc, kAux, 1, 0);
+            change(state.gcc, kCommonAux, 1, 0);
+            IODelay(10);
+        }
+        if (!setAuxSource(1)) return fail("AUX source");
+    }
     change(state.gcc, kAux, 1, 1);
     change(state.gcc, kCommonAux, 1, 1);
     if (!waitBits(state.gcc, kAux, 0x80000001u, 1, 100, 10) ||
@@ -211,10 +301,12 @@ static bool start(volatile uint32_t *qs, bool invertPolarity, bool combo = false
     change(phy, 0x1c, combo ? 0xfu : 0xcu, 0);
     change(phy, 0x0c, 3, 0);
     change(phy, 0x04, 1, 0);
+    change(phy, kPcsReset, 1, 1);
     change(phy, kPcsPower, 1, 1);
     state.started = true;
     for (const auto &setting : kTb710fuQmpInit) write(phy, setting.offset, setting.value);
     IODelay(20);
+    ps5169Configure(true, state.reverse, combo);
     // CDC uses a software PHY status override. Hand the real PIPE status
     // through before PCS leaves reset so the controller sees the ready edge.
     // Do not touch DWC3 core registers until a known clock is available.
@@ -225,10 +317,11 @@ static bool start(volatile uint32_t *qs, bool invertPolarity, bool combo = false
     change(phy, kPcsReset, 1, 0);
     change(phy, kPcsStart, 3, 3);
     IODelay(200);
-    const bool ready = waitBits(phy, kPcsStatus, kPhyBusy, 0, 50, 200) &&
+    const bool ready = waitBits(phy, kPcsStatus, kPhyBusy, 0, 100, 200) &&
                        waitBits(state.gcc, kPipe, 0x80000001u, 1u, 100, 10);
-    printf("TB710FU OTG: USB3 reverse=%u inv=%u status=%08x pipe=%08x typec=%02x mode=%02x override=%02x ready=%u\n",
+    printf("TB710FU OTG: USB3 reverse=%u inv=%u status=%08x cmn=%02x cready=%02x pipe=%08x typec=%02x mode=%02x override=%02x ready=%u\n",
            state.reverse ? 1u : 0u, invertPolarity ? 1u : 0u, read(phy, kPcsStatus),
+           read(phy, kSerdesCmnStatus) & 0xffu, read(phy, kSerdesCReady) & 0xffu,
            read(state.gcc, kPipe), read(phy, 0x10) & 0xffu, read(phy, 0x00) & 0xffu,
            read(phy, 0x1c) & 0xffu, ready ? 1u : 0u);
     if (!ready || (read(phy, kPcsStart) & 3u) != 3u) {

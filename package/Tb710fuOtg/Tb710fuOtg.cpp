@@ -42,6 +42,8 @@ void tb710fu_cdc_reclaim_from_host(void) __attribute__((weak_import));
 int tb710fu_cdc_hw_ready(void) __attribute__((weak_import));
 int tb710fu_cdc_usb3_supply(int enable) __attribute__((weak_import));
 int tb710fu_cdc_smmu_info(uint32_t *slot, uint32_t *bank) __attribute__((weak_import));
+int lapis_qup1_i2c_write8(unsigned busIdx, uint8_t addr7, uint8_t reg, uint8_t val) __attribute__((weak_import));
+int lapis_qup1_i2c_read8(unsigned busIdx, uint8_t addr7, uint8_t reg, uint8_t *outVal) __attribute__((weak_import));
 }
 
 namespace {
@@ -146,6 +148,14 @@ bool repeaterSetHostMode(bool host)
     if (apid >= 0 && mapMmio(chn, kSpmiChnBase + 0x1000ULL * static_cast<uint64_t>(apid), 0x1000)) {
         const uint8_t force = host ? (1u << 6) : 0u; // F_CLK_19P2M_EN / V_CLK_19P2M_EN
         ok = spmiWriteByte(chn.va, 0xe8u, force) && spmiWriteByte(chn.va, 0xedu, force);
+        if (ok && host) {
+            // TB520FU (lapis) live FDT pm8550b eUSB2 repeater param-override-seq.
+            (void)spmiWriteByte(chn.va, 0x51u, 0x0du);
+            (void)spmiWriteByte(chn.va, 0x54u, 0x02u);
+            (void)spmiWriteByte(chn.va, 0x57u, 0x07u);
+            (void)spmiWriteByte(chn.va, 0x53u, 0x06u);
+            (void)spmiWriteByte(chn.va, 0x59u, 0x00u);
+        }
         printf("TB710FU OTG: PM8550B clock force=%02x ok=%u\n", force, ok ? 1u : 0u);
     }
     unmapMmio(chn);
@@ -370,6 +380,8 @@ constexpr uint32_t kLfpsU3ExitMask = (0xffu << 16) | 0xffu;
 constexpr uint32_t kLfpsU3Exit300ns = (6u << 16) | 5u;
 // Qualcomm dwc3_msm host start: schedule control stages in separate microframes.
 constexpr uint32_t kSparseControl = 1u << 17; // GUCTL.SPRSCTRLTRANSEN
+// Disable HS/SS park-mode pipelining and HS TX IPGAP linecheck for Multi-TT hubs (VL822).
+constexpr uint32_t kGuctl1HostQuirks = (1u << 16) | (1u << 17) | (1u << 28);
 
 static bool configureHostLink(volatile uint32_t *g, volatile uint32_t *qs, bool host, bool gen1)
 {
@@ -505,9 +517,15 @@ bool switchDwc3Role(bool host)
         // active so PIPE clock gating never stalls U3->U0 LFPS exit on SCSI/Bulk I/O.
         phy.suspendAfterStart = usb3Mode == 7 && phy.ready && phy.linkConfigured;
     }
-    if (host && usb3Mode == 6 && phy.linkConfigured) {
-        phy.savedSparse = gbl.va[0x12c / 4] & kSparseControl;
-        phy.sparseControl = true;
+    if (host) {
+        if (!phy.sparseControl) {
+            phy.savedSparse = gbl.va[0x12c / 4] & kSparseControl;
+            phy.sparseControl = true;
+        }
+        if (!phy.guctl1Applied) {
+            phy.savedGuctl1 = gbl.va[0x11c / 4] & kGuctl1HostQuirks;
+            phy.guctl1Applied = true;
+        }
     }
     if (phy.sparseControl) {
         volatile uint32_t &reg = gbl.va[0x12c / 4];
@@ -522,6 +540,16 @@ bool switchDwc3Role(bool host)
             unmapMmio(gbl);
             return false;
         }
+        if (!host) phy.sparseControl = false;
+    }
+    if (phy.guctl1Applied) {
+        volatile uint32_t &reg1 = gbl.va[0x11c / 4];
+        const uint32_t old1 = reg1;
+        const uint32_t wanted1 = host ? kGuctl1HostQuirks : phy.savedGuctl1;
+        reg1 = (old1 & ~kGuctl1HostQuirks) | wanted1;
+        barrier();
+        printf("TB710FU OTG: host quirks host=%u guctl1=%08x->%08x\n", host ? 1u : 0u, old1, reg1);
+        if (!host) phy.guctl1Applied = false;
     }
 
     // Set PRTCAPDIR (1=Host, 2=Device) per mainline Linux dwc3 on SM8650
@@ -1354,9 +1382,13 @@ static OtgRole enterHostMode()
             gbl.va[0x100 / 4] = (gsbusBefore & 0x0000ffffu) | 0xbbbb0000u;
             gbl.va[0x12c / 4] = guctlBefore | (1u << 14) |
                 (Usb3Phy::state.sparseControl ? kSparseControl : 0u);
+            if (Usb3Phy::state.guctl1Applied) {
+                gbl.va[0x11c / 4] = gbl.va[0x11c / 4] | kGuctl1HostQuirks;
+            }
             barrier();
             if (Usb3Phy::state.sparseControl)
-                printf("TB710FU OTG: sparse post-xhci guctl=%08x\n", gbl.va[0x12c / 4]);
+                printf("TB710FU OTG: sparse post-xhci guctl=%08x guctl1=%08x\n",
+                       gbl.va[0x12c / 4], gbl.va[0x11c / 4]);
             volatile uint32_t *op = gXhciRegs.va + capLen / 4u;
             if (Usb3Phy::state.linkConfigured) {
                 // Clear U1/U2 LPM timeouts on SS Port 2 per SM8650 snps,dis-u1/u2-entry-quirk.

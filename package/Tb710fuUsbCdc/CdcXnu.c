@@ -5,6 +5,7 @@
 #include <stdint.h>
 
 #include <kern/clock.h>
+#include <kern/misc_protos.h>
 #include <kern/sched_prim.h>
 #include <kern/thread.h>
 #include <mach/kern_return.h>
@@ -30,6 +31,9 @@ static uint64_t gDisplaySafeStart;
 static IOLock *gUsb3TcsLock;
 static vm_offset_t gUsb3Rsc;
 static uint32_t gUsb3LdoAddress;
+static uint32_t gUsb3CoreLdoAddress;
+static uint32_t gUsb3XoAddress;
+static uint32_t gUsb3XoIndex;
 static int gUsb3RpmhInitialized;
 
 static uint32_t usb3_mmio_read(vm_offset_t base, unsigned offset)
@@ -102,17 +106,32 @@ static int usb3_rpmh_init_locked(void)
     }
     __asm__ volatile("dmb oshld" ::: "memory");
 
-    // TB520FU (lapis) /soc/ssphy@88e8000 vdd-supply is ldob3 (pmxr2230_l3, 880 mV).
-    // Fall back to ldog3 only if ldob3 is absent (TB710FU layout).
+    // SM8650 (Pineapple / TB520FU lapis) /soc/ssphy@88e8000:
+    //   vdd-supply  = ldog3 (880 mV)
+    //   core-supply = ldoi3 (1200 mV, shared with eUSB2/DSI/CSI; never disabled on USB3 stop)
+    //   ref_clk_src = RPMH_CXO_CLK (xo.lvl = 3; never disabled on USB3 stop)
     struct tb710fu_cdc_rpmh_resource rail = {0u, {0u}, 0u};
-    if (tb710fu_cdc_cmd_db_find(db, TB710FU_USB_CMD_DB_BYTES, "ldob3", &rail) != TB710FU_CDC_RPMH_OK) {
-        (void)tb710fu_cdc_cmd_db_find(db, TB710FU_USB_CMD_DB_BYTES, "ldog3", &rail);
-    }
+    struct tb710fu_cdc_rpmh_resource core_rail = {0u, {0u}, 0u};
+    struct tb710fu_cdc_rpmh_resource xo_rail = {0u, {0u}, 0u};
+    (void)tb710fu_cdc_cmd_db_find(db, TB710FU_USB_CMD_DB_BYTES, "ldog3", &rail);
+    (void)tb710fu_cdc_cmd_db_find(db, TB710FU_USB_CMD_DB_BYTES, "ldoi3", &core_rail);
+    (void)tb710fu_cdc_cmd_db_find(db, TB710FU_USB_CMD_DB_BYTES, "xo.lvl", &xo_rail);
     IOFreeData(db, TB710FU_USB_CMD_DB_BYTES);
+
+    uint32_t xo_idx = 1u;
+    if (xo_rail.address && xo_rail.level_count) {
+        (void)tb710fu_cdc_rpmh_level_index(&xo_rail, 3u, &xo_idx);
+    }
+
+    printf("TB710FU CDC: usb3 rails ldog3=0x%x ldoi3=0x%x xo=0x%x(idx=%u,cnt=%u)\n",
+           rail.address, core_rail.address, xo_rail.address, xo_idx, xo_rail.level_count);
 
     if (!rail.address) return 0;
     gUsb3Rsc = rsc;
     gUsb3LdoAddress = rail.address;
+    gUsb3CoreLdoAddress = core_rail.address;
+    gUsb3XoAddress = xo_rail.address;
+    gUsb3XoIndex = xo_idx;
     return 1;
 }
 
@@ -240,6 +259,18 @@ int tb710fu_cdc_usb3_supply(int enable)
                 7u, 880u, enable ? 1u : 0u
             };
             if (ok) {
+                if (enable && gUsb3CoreLdoAddress) {
+                    const uint32_t core_addr[] = {
+                        gUsb3CoreLdoAddress + 8u, gUsb3CoreLdoAddress, gUsb3CoreLdoAddress + 4u
+                    };
+                    const uint32_t core_val[] = { 7u, 1200u, 1u };
+                    (void)usb3_rpmh_issue_locked(&layout, core_addr, core_val, 3u);
+                }
+                if (enable && gUsb3XoAddress) {
+                    const uint32_t xo_addr = gUsb3XoAddress;
+                    const uint32_t xo_val = gUsb3XoIndex;
+                    (void)usb3_rpmh_issue_locked(&layout, &xo_addr, &xo_val, 1u);
+                }
                 const unsigned first = enable ? 0u : 2u;
                 ok = usb3_rpmh_issue_locked(&layout, addresses + first, values + first,
                                             3u - first);

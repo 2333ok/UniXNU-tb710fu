@@ -49,10 +49,13 @@ gMemoryDescriptor[] = {
   // 0xE1BB0000..0xF37FFFFF is free System RAM below trust_ui_vm_region@f3800000.
   {"RAM_Low3",            0xE1BB0000, 0x11C50000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,   WRITE_BACK_XN},
   // Bank 1 (10 GiB on 12 GiB TB520FU): 0x880000000..0xAFFFEFFFF, holes at 0x8AF900000 and 0x8BA300000,
-  // top firmware reservations start at 0xAEFA60000. RAM_High stops cleanly at 0xAE0000000 (8.5 GiB).
+  // top firmware reservations start at 0xAEFA60000. Leaving a 32 MiB separator at 0x8EC000000..0x8EE000000
+  // makes DarwinBoot place its 8 GiB primary span cleanly in RAM_High (0x8EE004000..0xAEE004000, 0 exclusions)
+  // while XNU adopts RAM_Mid0 (759 MiB) + RAM_Mid1 (163 MiB) + RAM_Mid2 (704 MiB) = ~9.59 GiB total.
   {"RAM_Mid0",            0x880000000, 0x2F900000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,  WRITE_BACK_XN},
   {"RAM_Mid1",            0x8B0000000, 0x0A300000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,  WRITE_BACK_XN},
-  {"RAM_High",            0x8C0000000, 0x220000000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv, WRITE_BACK_XN},
+  {"RAM_Mid2",            0x8C0000000, 0x2C000000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv,  WRITE_BACK_XN},
+  {"RAM_High",            0x8EE000000, 0x201000000, AddMem, SYS_MEM, SYS_MEM_CAP, Conv, WRITE_BACK_XN},
 
   // Other Memory Regions
   {"IMEM_Base",           0x14680000, 0x0002A000, NoHob,  MMAP_IO, INITIALIZED, Conv,   NS_DEVICE},
