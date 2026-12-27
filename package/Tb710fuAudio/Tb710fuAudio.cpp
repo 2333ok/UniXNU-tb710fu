@@ -146,15 +146,19 @@ int Tb710fuAudioGeniChannel::finishTransfer()
         IODelay(10);
     }
     timeouts++;
-    native_tb710fu_audio_stats[12] = (int32_t)fail;
     // Cancel, then abort, then give up with the engine idle so the next transfer can start.
     for (uint32_t i = 0; i < 64; ++i) {
         const int status = tb710fu_geni_timeout(&geni);
-        if (status == Tb710fuGeniFailed) { fail++; return -1; }
+        if (status == Tb710fuGeniFailed) {
+            fail++;
+            native_tb710fu_audio_stats[12] = (int32_t)fail;
+            return -1;
+        }
         IODelay(10);
     }
     geni.phase = Tb710fuGeniIdle;
     fail++;
+    native_tb710fu_audio_stats[12] = (int32_t)fail;
     return -1;
 }
 
@@ -285,7 +289,7 @@ void Tb710fuAudioDevice::onTick(OSObject *owner, IOTimerEventSource *sender)
             ready = true;
             break;
         }
-        IODelay(1000);
+        IOSleep(1);
     }
     mHub->release();
     mSe->release();
@@ -419,6 +423,8 @@ bool Tb710fuAudioDevice::loadAcf()
         if (!acfBytes) { tb710fu_fw_close(handle); return false; }
         if (tb710fu_fw_read(handle, 0, acfBytes, (size_t)size)) {
             tb710fu_fw_close(handle);
+            IOFree(acfBytes, (vm_size_t)size);
+            acfBytes = nullptr;
             tb710fu_audio_note("acf: read failed\n");
             return false;
         }
@@ -435,6 +441,9 @@ bool Tb710fuAudioDevice::loadAcf()
     char why[48] = {0};
     const int opened = tb710fu_acf_open(&acf, acfBytes, acfLength, why, sizeof why);
     if (opened != Tb710fuAcfOk) {
+        IOFree(acfBytes, (vm_size_t)size);
+        acfBytes = nullptr;
+        acfLength = 0;
         tb710fu_audio_note("acf: refused (%d: %s)\n", opened, why);
         lastError = Tb710fuAudioErrorFirmware;
         return false;
@@ -1272,9 +1281,6 @@ static void survey()
 
 bool Tb710fuAudioDevice::setup()
 {
-    IOLock *lock = IOLockAlloc();
-    if (!lock) return false;
-    stateLock = lock;
     stage = Tb710fuAudioOff;
     tb710fu_audio_parse_options(&options);
     native_tb710fu_audio_stats[1] = (int32_t)options.stage;
@@ -1282,6 +1288,9 @@ bool Tb710fuAudioDevice::setup()
         printf("TB710FU audio: not requested (add audio=1..4)\n");
         return false;
     }
+    IOLock *lock = IOLockAlloc();
+    if (!lock) return false;
+    stateLock = lock;
     printf("TB710FU audio: stage=%u spk=%uch/%ubit@%u tdm if=%u sd=%u ws=%u cap=%uch/%ubit amp-mute=%u amp-volume=%u\n",
            options.stage, options.speakerChannels, options.speakerBits, options.rate, options.tdmInterface, options.tdmSd,
            options.tdmWs, options.captureChannels, options.captureBits, options.ampMute, options.ampVolume);

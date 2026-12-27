@@ -24,35 +24,42 @@ int tb710fu_iris_read_vfs_firmware(struct Tb710fuIrisVfsFirmware *fw)
 {
     static const uint8_t expected[] = TB710FU_IRIS_SHA256;
     extern int lapis_read_video(void *, size_t);
+    int rc = 0;
     fw->file = IOMallocData(TB710FU_IRIS_FILE_BYTES);
     if (!fw->file) return ENOMEM;
-    int error = lapis_read_video(fw->file, TB710FU_IRIS_FILE_BYTES);
-    if (error) {
-        IOFreeData(fw->file, TB710FU_IRIS_FILE_BYTES);
-        fw->file = NULL;
-        return error;
-    }
+    rc = lapis_read_video(fw->file, TB710FU_IRIS_FILE_BYTES);
+    if (rc) goto fail;
     SHA256_CTX hash;
     uint8_t digest[32];
     SHA256_Init(&hash);
     SHA256_Update(&hash, fw->file, TB710FU_IRIS_FILE_BYTES);
     SHA256_Final(digest, &hash);
-    if (memcmp(expected, digest, sizeof(digest))) return EFTYPE;
+    if (memcmp(expected, digest, sizeof(digest))) { rc = EFTYPE; goto fail; }
     if (qcom_mdt_parse(&fw->image, TB710FU_IRIS_FILE_BYTES, read_image, fw->file) || !fw->image.relocatable ||
-        qcom_mdt_span(&fw->image) > TB710FU_IRIS_REGION_BYTES) return EINVAL;
+        qcom_mdt_span(&fw->image) > TB710FU_IRIS_REGION_BYTES) { rc = EINVAL; goto fail; }
     for (unsigned i = 0; i < fw->image.count; ++i) {
         if (!fw->image.segment[i].load) continue;
         const QcomMdtSegment *seg = &fw->image.segment[i];
         if (seg->file_size && (seg->file_offset > TB710FU_IRIS_FILE_BYTES ||
-            seg->file_size > TB710FU_IRIS_FILE_BYTES - seg->file_offset)) return EFTYPE;
-        if (qcom_mdt_place(&fw->image, i, TB710FU_IRIS_REGION_BASE, TB710FU_IRIS_REGION_BYTES, &fw->offsets[i])) return EINVAL;
+            seg->file_size > TB710FU_IRIS_FILE_BYTES - seg->file_offset)) { rc = EFTYPE; goto fail; }
+        if (qcom_mdt_place(&fw->image, i, TB710FU_IRIS_REGION_BASE, TB710FU_IRIS_REGION_BYTES, &fw->offsets[i])) {
+            rc = EINVAL;
+            goto fail;
+        }
         ++fw->loads;
     }
     fw->metadata_bytes = qcom_mdt_metadata_size(&fw->image);
-    if (!fw->metadata_bytes || fw->metadata_bytes > TB710FU_IRIS_FILE_BYTES) return EFTYPE;
+    if (!fw->metadata_bytes || fw->metadata_bytes > TB710FU_IRIS_FILE_BYTES) { rc = EFTYPE; goto fail; }
     fw->metadata = IOMallocData(fw->metadata_bytes);
-    if (!fw->metadata) return ENOMEM;
-    return qcom_mdt_metadata(&fw->image, read_image, fw->file, fw->metadata, fw->metadata_bytes) ? EINVAL : 0;
+    if (!fw->metadata) { rc = ENOMEM; goto fail; }
+    if (qcom_mdt_metadata(&fw->image, read_image, fw->file, fw->metadata, fw->metadata_bytes)) {
+        rc = EINVAL;
+        goto fail;
+    }
+    return 0;
+fail:
+    tb710fu_iris_release_vfs_firmware(fw);
+    return rc;
 }
 
 void tb710fu_iris_release_vfs_firmware(struct Tb710fuIrisVfsFirmware *fw)

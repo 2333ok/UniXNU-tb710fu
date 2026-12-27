@@ -54,7 +54,13 @@ volatile int32_t tb710fu_video_stats[24];
 char tb710fu_video_text[128];
 char tb710fu_video_last_log[128];
 volatile uint32_t tb710fu_video_smmu_fault;
+volatile uint32_t tb710fu_video_smmu_far;
+volatile uint32_t tb710fu_video_smmu_fsynr0;
+volatile uint32_t tb710fu_video_smmu_fsynr1;
 volatile int tb710fu_vtpv_attach_rc;
+volatile uint32_t tb710fu_video_firmware_attempts;
+volatile uint32_t tb710fu_video_firmware_successes;
+volatile uint32_t tb710fu_video_smmu_fault_pending;
 }
 
 namespace {
@@ -345,7 +351,7 @@ void powerOffController(void *)
     bool spareReady = false;
     for (unsigned waited = 0; waited <= 50000u; waited += 1000u) {
         if ((rd(v.vpu, kAonSpare) & 1u) == 0u) { spareReady = true; break; }
-        IODelay(1000);
+        IOSleep(1);
     }
     if (spareReady) {
         wr(v.vpu, kAonSpare, rd(v.vpu, kAonSpare) | 2u);
@@ -366,11 +372,9 @@ int loadFirmwareImage()
 
     Tb710fuIrisVfsFirmware *fw = IONewZero(Tb710fuIrisVfsFirmware, 1);
     if (!fw) return -ENOMEM;
+    // The shared media lock is held and the VPU is powered. Do not poll for a
+    // Data file here; a subsequent session performs a fresh validated read.
     int rc = tb710fu_iris_read_vfs_firmware(fw);
-    for (unsigned wait = 0; (rc == EAGAIN || rc == ENOENT) && wait < 150; ++wait) {
-        IOSleep(100);
-        rc = tb710fu_iris_read_vfs_firmware(fw);
-    }
     if (rc) {
         tb710fu_iris_release_vfs_firmware(fw);
         IODelete(fw, Tb710fuIrisVfsFirmware, 1);
@@ -471,6 +475,8 @@ int loadFirmware(void *)
 {
     const int rc = loadFirmwareImage();
     tb710fu_video_stats[10] = rc;
+    if (!rc) __atomic_fetch_add(&tb710fu_video_firmware_successes, 1u, __ATOMIC_RELAXED);
+    __atomic_fetch_add(&tb710fu_video_firmware_attempts, 1u, __ATOMIC_RELEASE);
     return rc;
 }
 void unloadFirmware(void *) { scmCall(QCOM_SCM_SVC_PIL, QCOM_SCM_PAS_SHUTDOWN, 1, QCOM_IRIS_PAS_ID); }
@@ -503,8 +509,21 @@ void smmuFaultIrq(void *)
 {
     const unsigned offset = (v.domain.pages + v.domain.bank) * 4096u;
     const uint32_t fsr = rd(v.smmu, offset + 0x58u);
+    if (!fsr) return;
+    // SMMU-500 context bank fault record: FAR 0x60, FSYNR0 0x68, FSYNR1 0x6c.
+    const uint32_t far = rd(v.smmu, offset + 0x60u);
+    const uint32_t fsynr0 = rd(v.smmu, offset + 0x68u);
+    const uint32_t fsynr1 = rd(v.smmu, offset + 0x6cu);
     __atomic_store_n(&tb710fu_video_smmu_fault, fsr, __ATOMIC_RELEASE);
-    if (v.faultIntid) armcpu_spi_mask(v.faultIntid, true);
+    __atomic_store_n(&tb710fu_video_smmu_far, far, __ATOMIC_RELEASE);
+    __atomic_store_n(&tb710fu_video_smmu_fsynr0, fsynr0, __ATOMIC_RELEASE);
+    __atomic_store_n(&tb710fu_video_smmu_fsynr1, fsynr1, __ATOMIC_RELEASE);
+    // FSR is write-1-to-clear; never sleep or run core deinit/init from IRQ.
+    wr(v.smmu, offset + 0x58u, fsr);
+    if (v.faultIntid && armcpu_spi_mask) armcpu_spi_mask(v.faultIntid, true);
+    __atomic_store_n(&tb710fu_video_smmu_fault_pending, 1u, __ATOMIC_RELEASE);
+    if (v.core.ops && v.core.ops->schedule_recovery)
+        v.core.ops->schedule_recovery(v.core.ops->context, 10u);
 }
 
 bool waitInit(void *, unsigned ms)
@@ -581,7 +600,14 @@ void workThread(void *, wait_result_t)
         const uint64_t now = nowMs();
         if (v.recoveryAt && now >= v.recoveryAt) {
             v.recoveryAt = 0;
+            if (__atomic_exchange_n(&tb710fu_video_smmu_fault_pending, 0u, __ATOMIC_ACQ_REL))
+                IOLog("[tb710fu-iris33] SMMU fault FSR=%#x FAR=%#x FSYNR0=%#x FSYNR1=%#x; recovering\n",
+                      (unsigned)__atomic_load_n(&tb710fu_video_smmu_fault, __ATOMIC_ACQUIRE),
+                      (unsigned)__atomic_load_n(&tb710fu_video_smmu_far, __ATOMIC_ACQUIRE),
+                      (unsigned)__atomic_load_n(&tb710fu_video_smmu_fsynr0, __ATOMIC_ACQUIRE),
+                      (unsigned)__atomic_load_n(&tb710fu_video_smmu_fsynr1, __ATOMIC_ACQUIRE));
             qcom_iris_core_recover(&v.core);
+            if (v.faultIntid && armcpu_spi_mask) armcpu_spi_mask(v.faultIntid, false);
         }
         if (v.suspendAt && nowMs() >= v.suspendAt) {
             v.suspendAt = 0;
@@ -856,4 +882,20 @@ extern "C" void tb710fu_iris33_start(void)
     if (enable) {
         (void)tb710fu_iris33_trigger(1);
     }
+}
+
+extern "C" unsigned tb710fu_iris33_report(char *dst, size_t size)
+{
+    const uint32_t attempts = __atomic_load_n(&tb710fu_video_firmware_attempts, __ATOMIC_ACQUIRE);
+    const uint32_t successes = __atomic_load_n(&tb710fu_video_firmware_successes, __ATOMIC_RELAXED);
+    const uint32_t pending = __atomic_load_n(&tb710fu_video_smmu_fault_pending, __ATOMIC_ACQUIRE);
+    int n = snprintf(dst, size,
+        "TB710FU iris33-video: fw_attempts=%u fw_ok=%u smmu_fault=%#x far=%#x fsynr0=%#x fsynr1=%#x smmu_pending=%u\n",
+        attempts, successes,
+        (unsigned)__atomic_load_n(&tb710fu_video_smmu_fault, __ATOMIC_ACQUIRE),
+        (unsigned)__atomic_load_n(&tb710fu_video_smmu_far, __ATOMIC_ACQUIRE),
+        (unsigned)__atomic_load_n(&tb710fu_video_smmu_fsynr0, __ATOMIC_ACQUIRE),
+        (unsigned)__atomic_load_n(&tb710fu_video_smmu_fsynr1, __ATOMIC_ACQUIRE),
+        pending);
+    return n > 0 && static_cast<size_t>(n) < size ? (unsigned)n : 0u;
 }

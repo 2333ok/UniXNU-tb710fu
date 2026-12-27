@@ -1690,10 +1690,16 @@ void gpuInterruptHandler(void *cookie)
     }
 }
 
+static volatile uint32_t gGpuResetting = 0u;
+
 IOReturn gpuRestartHandler(void *, NativeAdrenoRing *ring, uint32_t completed)
 {
     if (ring != &gCpRing || !hfiHealthy() || __atomic_load_n(&gSmmuGlobalFault, __ATOMIC_ACQUIRE))
         return kIOReturnNotReady;
+    struct ResetGuard {
+        ResetGuard() { __atomic_store_n(&gGpuResetting, 1u, __ATOMIC_RELEASE); }
+        ~ResetGuard() { __atomic_store_n(&gGpuResetting, 0u, __ATOMIC_RELEASE); }
+    } resetGuard;
     auto &io = gGmuDevice.io;
     auto *ctx = NativeAdrenoGpuContextObject();
     uint32_t rb = 0;
@@ -1751,6 +1757,7 @@ bool sendDcvsVote(unsigned level)
 }
 
 extern "C" uint64_t tb710fu_touch_last_mach(void);
+extern "C" bool tb710fu_backlight_is_off(void);
 
 void dcvsWorker(void *, wait_result_t)
 {
@@ -1798,6 +1805,10 @@ void dcvsWorker(void *, wait_result_t)
     uint64_t idleSleepMs = (stockDvfs == 1u) ? 16u : 32u;
     for (;;) {
         IOSleep(static_cast<uint32_t>(idleSleepMs));
+        if (__atomic_load_n(&gGpuResetting, __ATOMIC_ACQUIRE) != 0u) {
+            prevTime = mach_absolute_time();
+            continue;
+        }
         uint32_t ticks = 0;
         if (!hfiHealthy() || hfiCoreRead32(kBusyLo, ticks)) break;
         const uint64_t now = mach_absolute_time();
@@ -1812,7 +1823,7 @@ void dcvsWorker(void *, wait_result_t)
             tempValid = readGpuTemperature(thermal->getVirtualAddress(), temp);
             tempAgeNs = 0;
         }
-        const bool ok = ns && ns <= 1000000000ull && busyNs <= ns + 1000000ull && tempValid;
+        const bool ok = ns && ns <= 2500000000ull && busyNs <= ns + 1000000ull && tempValid;
         constexpr int kCoolTemp = 910; /* 91.0C: thermal cool cap (4C below 95C hw trip) */
         constexpr int kHardCoolTemp = 935; /* 93.5C: emergency 231 MHz floor */
         constexpr int kResumeTemp = 860; /* 86.0C: exit thermal cool */
@@ -1852,13 +1863,14 @@ void dcvsWorker(void *, wait_result_t)
         if (lastTouch && now >= lastTouch) {
             absolutetime_to_nanoseconds(now - lastTouch, &touchAgeNs);
         }
-        const bool touchBoost = (touchAgeNs <= 200000000ull);
+        const bool screenOn = !tb710fu_backlight_is_off();
+        const bool touchBoost = screenOn && (touchAgeNs <= 200000000ull);
         uint64_t displayWaitAgeNs = 1000000000ull;
         const uint64_t lastDispWait = __atomic_load_n(&gDcvsDisplayWaitMach, __ATOMIC_RELAXED);
         if (lastDispWait && now >= lastDispWait) {
             absolutetime_to_nanoseconds(now - lastDispWait, &displayWaitAgeNs);
         }
-        const bool dispBoost = (displayWaitAgeNs <= 120000000ull) || (highRateAgeNs <= 160000000ull);
+        const bool dispBoost = screenOn && ((displayWaitAgeNs <= 120000000ull) || (highRateAgeNs <= 160000000ull));
         const uint64_t busy = ok ? (busyNs < ns ? busyNs : ns) : 0u;
         const unsigned pct = ok ? static_cast<unsigned>((busy * 100u) / ns) : 0u;
         __atomic_store_n(&gDcvsBusy, pct, __ATOMIC_RELAXED);
@@ -1875,7 +1887,7 @@ void dcvsWorker(void *, wait_result_t)
         idleSleepMs = (extended && (dispBoost || touchBoost) && !cooling)
                           ? 6u
                           : ((level == 1u && !cooling && !touchBoost && !dispBoost && pct < 3u && fenceAgeNs >= 400000000ull)
-                                 ? 40u
+                                 ? 1000u
                                  : ((stockDvfs == 1u) ? 16u : 32u));
         const unsigned activeFloor = (pct >= 35u && kMediumLevel > uiFloor) ? kMediumLevel : uiFloor;
         // Downshift only when the next OPP should stay below the 55% ramp-up
@@ -1908,7 +1920,7 @@ void dcvsWorker(void *, wait_result_t)
             }
         } else {
             quietNs += ns;
-            if (quietNs >= 180000000ull) {
+            if (!screenOn || quietNs >= 180000000ull) {
                 target = 1u;
                 quietNs = 0;
             }
