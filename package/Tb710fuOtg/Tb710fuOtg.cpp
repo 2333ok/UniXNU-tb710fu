@@ -971,7 +971,11 @@ static bool buildXhciVtable(const OSMetaClass *appleXhciMeta)
 
     // Self-check the secondary-interrupter hooks against the 26C5035r diversity table:
     // the ABI source names slots 391/393/398; if the running kernelcache disagrees, keep CDC.
-    for (uint32_t slot : {kSlotIsochronousInterrupt, kSlotIoInterrupt, kSlotRingDoorbell}) {
+    static const uint32_t kRequiredSlots[] = {
+        kSlotIsochronousInterrupt, kSlotIoInterrupt, kSlotRingDoorbell
+    };
+    for (unsigned index = 0; index < sizeof(kRequiredSlots) / sizeof(kRequiredSlots[0]); ++index) {
+        const uint32_t slot = kRequiredSlots[index];
         if (!gXhciVtable[slot]) {
             printf("TB710FU OTG: AppleUSBXHCI vtable slot %u missing, keeping CDC\n", slot);
             return false;
@@ -1262,6 +1266,7 @@ static uint64_t gHostIsoLastActivity = 0;
 static bool gHostIsoServicesUp = false;
 static constexpr uint64_t kIdleWindowNs = 20ull * 1000 * 1000; // 20 ms
 static void stopHostIsoServices();
+static bool terminateAndWaitForDetach(IOService *service, const char *label);
 
 // Call an original AppleUSBXHCI vtable slot with PAC authentication.
 template <typename Fn>

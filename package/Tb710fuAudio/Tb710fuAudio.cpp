@@ -441,7 +441,7 @@ bool Tb710fuAudioDevice::loadAcf()
     char why[48] = {0};
     const int opened = tb710fu_acf_open(&acf, acfBytes, acfLength, why, sizeof why);
     if (opened != Tb710fuAcfOk) {
-        IOFree(acfBytes, (vm_size_t)size);
+        IOFree(acfBytes, (vm_size_t)acfLength);
         acfBytes = nullptr;
         acfLength = 0;
         tb710fu_audio_note("acf: refused (%d: %s)\n", opened, why);
