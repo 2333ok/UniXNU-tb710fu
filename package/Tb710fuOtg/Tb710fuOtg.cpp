@@ -45,6 +45,14 @@ int tb710fu_cdc_usb3_supply(int enable) __attribute__((weak_import));
 int tb710fu_cdc_smmu_info(uint32_t *slot, uint32_t *bank) __attribute__((weak_import));
 int lapis_qup1_i2c_write8(unsigned busIdx, uint8_t addr7, uint8_t reg, uint8_t val) __attribute__((weak_import));
 int lapis_qup1_i2c_read8(unsigned busIdx, uint8_t addr7, uint8_t reg, uint8_t *outVal) __attribute__((weak_import));
+// Defined by patched ArmDTPlatform (UniXNU/ArmDTPlatform PR #4): 1 when USB host
+// devices attach to their hardware power parent instead of IOPMrootDomain.
+extern volatile uint32_t armdt_platform_pm_tree;
+}
+
+static inline bool platformPowerTree()
+{
+    return armdt_platform_pm_tree != 0u;
 }
 
 namespace {
@@ -674,16 +682,19 @@ static void tb710fu_xhci_regWrite32(void *, uint64_t base, uint32_t offset, uint
     if (pageOff == 0x430u) {
         const uint32_t idx = __atomic_fetch_add(&gSsWriteCount, 1u, __ATOMIC_RELAXED);
         if (idx < 8u) __atomic_store_n(&gSsWrites[idx], value, __ATOMIC_RELAXED);
-        // Prevent Port 2 from suspending an active connected SuperSpeed link to U3
-        // (matches UniXNU/QcomDwc3 gPortU3Guard).
-        const uint32_t oldVal = *reinterpret_cast<volatile uint32_t *>(base + offset);
-        const bool activeConn = (oldVal & 3u) == 3u;
-        const bool reqSuspendU3 = ((value & (1u << 9)) != 0u) && ((value & (1u << 16)) != 0u) &&
-                                  (((value >> 5) & 0xfu) == 3u);
-        if ((activeConn && reqSuspendU3) ||
-            ((value & 0x800101f2u) == 0x00010060u && __atomic_load_n(&gSsGuard, __ATOMIC_ACQUIRE))) {
-            value &= ~0x000101e0u;
-            __atomic_fetch_add(&gSsBlocked, 1u, __ATOMIC_RELAXED);
+        // Without ArmDTPlatform's USB power tree, prevent Port 2 from suspending an active
+        // connected SuperSpeed link to U3. With the power tree, defer to IOUSBHostFamily
+        // (matches UniXNU/QcomDwc3 commit 61dec8a7).
+        if (!platformPowerTree()) {
+            const uint32_t oldVal = *reinterpret_cast<volatile uint32_t *>(base + offset);
+            const bool activeConn = (oldVal & 3u) == 3u;
+            const bool reqSuspendU3 = ((value & (1u << 9)) != 0u) && ((value & (1u << 16)) != 0u) &&
+                                      (((value >> 5) & 0xfu) == 3u);
+            if ((activeConn && reqSuspendU3) ||
+                ((value & 0x800101f2u) == 0x00010060u && __atomic_load_n(&gSsGuard, __ATOMIC_ACQUIRE))) {
+                value &= ~0x000101e0u;
+                __atomic_fetch_add(&gSsBlocked, 1u, __ATOMIC_RELAXED);
+            }
         }
     }
     if (pageOff == 0x430u && (value & ((1u << 31) | (1u << 4)))) {
@@ -699,8 +710,8 @@ static void tb710fu_xhci_regWrite32(void *, uint64_t base, uint32_t offset, uint
     } else if (pageOff == 0x424u) {
         // PORTPMSC1: disable USB2 Hardware LPM (HLE bit 3) per SM8650 DTB snps,usb2-lpm-disable
         value &= ~(1u << 3);
-    } else if (pageOff == 0x420u) {
-        // PORTSC1: block U3 suspend transitions (LWS=1, PLS=3) so transfers run in U0
+    } else if (pageOff == 0x420u && !platformPowerTree()) {
+        // PORTSC1 fallback when platform-pm-tree=0: block U3 suspend transitions (LWS=1, PLS=3)
         if ((value & (1u << 16)) && (((value >> 5) & 0xfu) == 3u)) {
             value &= ~((1u << 16) | (0xfu << 5));
         }
@@ -1142,6 +1153,7 @@ public:
         setProperty("Tb710fuOtgDevices", static_cast<uint64_t>(devCount), 32);
         setProperty("Tb710fuOtgUsb3PhyReady", Usb3Phy::state.ready);
         setProperty("Tb710fuOtgUsb3Reverse", Usb3Phy::state.reverse);
+        setProperty("Tb710fuOtgPlatformPmTree", platformPowerTree());
         setProperty("Tb710fuOtgUsb3ResetRequests", static_cast<uint64_t>(__atomic_load_n(&gSsResetRequests, __ATOMIC_RELAXED)), 32);
         setProperty("Tb710fuOtgUsb3ResetBefore", static_cast<uint64_t>(__atomic_load_n(&gSsResetBefore, __ATOMIC_RELAXED)), 32);
         setProperty("Tb710fuOtgUsb3ResetWrite", static_cast<uint64_t>(__atomic_load_n(&gSsResetWrite, __ATOMIC_RELAXED)), 32);
@@ -1212,19 +1224,17 @@ static void walkHostTreePower(IOService *parent, unsigned depth)
             (void)svc->setIdleTimerPeriod(0);
             if (hasPm) {
                 const bool first = !svc->getProperty(kTbPmForcedKey);
-                if (first || svc->getPowerState() < 3ul) {
+                if (svc->getPowerState() < 3ul) {
                     svc->makeUsable();
                     (void)svc->changePowerStateTo(3);
                     (void)svc->changePowerStateToPriv(3);
-                    if (first) {
-                        if (svc->getPowerState() < 3ul) {
-                            (void)svc->powerStateWillChangeTo(kIOPMPowerOn, 3, svc);
-                            (void)svc->setPowerState(3, svc);
-                            (void)svc->powerStateDidChangeTo(kIOPMPowerOn, 3, svc);
-                        }
-                        svc->setProperty(kTbPmForcedKey, kOSBooleanTrue);
+                    if (first && svc->getPowerState() < 3ul) {
+                        (void)svc->powerStateWillChangeTo(kIOPMPowerOn, 3, svc);
+                        (void)svc->setPowerState(3, svc);
+                        (void)svc->powerStateDidChangeTo(kIOPMPowerOn, 3, svc);
                     }
                 }
+                if (first) svc->setProperty(kTbPmForcedKey, kOSBooleanTrue);
             }
         } else if (svc->metaCast("IOUSBHostDevice")) {
             if (hasPm && svc->getPowerState() < 2ul) {
@@ -1271,9 +1281,10 @@ static void walkHostTreePower(IOService *parent, unsigned depth)
 
 static void pinUsbPortsOn()
 {
-    if (gHostCtrl && !gHostCtrl->isInactive()) {
-        walkHostTreePower(gHostCtrl, 0);
-    }
+    // When ArmDTPlatform provides the hardware USB power tree (UniXNU/ArmDTPlatform PR #4),
+    // defer port/hub/device power management to IOUSBHostFamily (UniXNU/QcomDwc3 61dec8a7).
+    if (!gHostCtrl || gHostCtrl->isInactive() || platformPowerTree()) return;
+    walkHostTreePower(gHostCtrl, 0);
 }
 
 static void updateHostTelemetry()
@@ -1579,7 +1590,8 @@ static OtgRole enterHostMode()
             }
         }
         pinUsbPortsOn();
-        printf("TB710FU OTG: AppleUSBXHCI host controller STARTED on usb-host0!\n");
+        printf("TB710FU OTG: AppleUSBXHCI host controller STARTED on usb-host0! (pmTree=%u)\n",
+               platformPowerTree() ? 1u : 0u);
         return kRoleHost;
     }
     return hostStartFailed(-20, true, true);
@@ -1760,11 +1772,9 @@ static void otgWorker(void *, wait_result_t)
                         __atomic_store_n(&gSsGuard, 0u, __ATOMIC_RELEASE);
                         enumerationTicks = 0;
                         ssEnumerated = false;
-                    } else if (Usb3Phy::state.guardEnumeration && ssEnumerated && !enumerating &&
-                               ((p2 >> 5) & 15u) == 3u) {
-                        // Match USB2 Port 1 behavior: keep an enumerated SS device in U0 so
-                        // post-enumeration SCSI INQUIRY/MODE_SENSE and fskit mount never hit
-                        // a 10 s U3 wake timeout.
+                    } else if (!platformPowerTree() && Usb3Phy::state.guardEnumeration && ssEnumerated &&
+                               !enumerating && ((p2 >> 5) & 15u) == 3u) {
+                        // Fallback when platform-pm-tree=0: keep an enumerated SS device in U0.
                         (void)resumeEarlySs(gXhciRegs.va + (cap + 0x410u) / 4u);
                     }
                     if (enumerating && !gCableDetached) {
@@ -1789,7 +1799,7 @@ static void otgWorker(void *, wait_result_t)
                         // device has enumerated (several EP0 doorbells), rate-limited.
                         // Edge-triggered so a port Apple keeps suspended between attempts
                         // does not consume the budget.
-                        if (Usb3Phy::state.guardEnumeration && dbDelta < kSsEnumDoneDb &&
+                        if (!platformPowerTree() && Usb3Phy::state.guardEnumeration && dbDelta < kSsEnumDoneDb &&
                             resumeCount < kSsMaxResumes && suspendEdge &&
                             (!resumeCount || tick - lastResumeTick >= kSsResumeGapTicks) &&
                             resumeEarlySs(gXhciRegs.va + (cap + 0x410u) / 4u)) {
