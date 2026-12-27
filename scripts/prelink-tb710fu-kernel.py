@@ -15,16 +15,21 @@ EXTRA_ROOTS = (
     "com.apple.driver.AppleHIDALSService",
     "com.apple.driver.AppleUSBAudio",
     "com.apple.iokit.IOAudioFamily",
+    "!com.apple.driver.AppleOnboardSerial",
+    "!com.apple.driver.AppleSMC",
+    "!com.apple.driver.AppleSEPManager",
+    "!com.apple.driver.IOSlaveProcessor",
+)
+
+# Optional USB dock peripheral class drivers: added only when present with complete
+# transitive dependencies in the pinned macOS kernelcache _PrelinkInfoDictionary.
+OPTIONAL_USB_ROOTS = (
     "com.apple.driver.AppleUSBCardReader",
     "com.apple.driver.usb.AppleUSBHostBillboardDevice",
     "com.apple.driver.usb.cdc.ncm",
     "com.apple.driver.usb.cdc.ecm",
     "com.apple.driver.usb.ethernet.asix",
-    "com.apple.AppleUSBRealtek8153Patcher",
-    "!com.apple.driver.AppleOnboardSerial",
-    "!com.apple.driver.AppleSMC",
-    "!com.apple.driver.AppleSEPManager",
-    "!com.apple.driver.IOSlaveProcessor",
+    "com.apple.driver.usb.realtek8153patcher",
 )
 
 tree = Path(__file__).resolve().parents[1]
@@ -63,6 +68,47 @@ module.__file__ = str(path)
 sys.modules[module.__name__] = module
 patched = source.replace(rebind_anchor, fairplay_interior, 1)
 exec(compile(patched, str(path), "exec"), module.__dict__)
+
+# Wrap dependency_closure so OPTIONAL_USB_ROOTS are included when present in the
+# kernelcache without breaking prelink if a bundle identifier is absent in mac17j.
+import fileset_emit as _fileset_emit
+
+_orig_dependency_closure = _fileset_emit.dependency_closure
+
+
+def _tb710fu_dependency_closure(cache, roots):
+    if not roots:
+        return _orig_dependency_closure(cache, roots)
+    _, metadata = _fileset_emit.prelink_info(cache)
+    entries = {e["CFBundleIdentifier"]: e for e in metadata["_PrelinkInfoDictionary"]}
+    excluded = {r[1:] for r in roots if r.startswith("!")}
+    merged = list(roots)
+    for cand in OPTIONAL_USB_ROOTS:
+        if cand in merged or cand in excluded:
+            continue
+        if cand not in entries:
+            print(f"tb710fu optional prelink root absent, skipping: {cand}", flush=True)
+            continue
+        # Verify transitive dependency availability in entries
+        seen, stack, ok = set(), [cand], True
+        while stack:
+            cur = stack.pop()
+            if cur in seen or cur in excluded:
+                continue
+            if cur not in entries:
+                ok = False
+                break
+            seen.add(cur)
+            stack.extend(entries[cur].get("OSBundleLibraries") or {})
+        if ok:
+            merged.append(cand)
+            print(f"tb710fu optional prelink root included: {cand}", flush=True)
+        else:
+            print(f"tb710fu optional prelink root missing dep, skipping: {cand}", flush=True)
+    return _orig_dependency_closure(cache, merged)
+
+
+_fileset_emit.dependency_closure = _tb710fu_dependency_closure
 
 # Inject upstream macOS 27.3 FairPlayIOKit + AppleCredentialManager roots
 # (with AppleSEPManager / IOSlaveProcessor excluded) if not already present.
