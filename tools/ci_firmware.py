@@ -459,6 +459,20 @@ def main():
         darwinboot = source / 'drivers/DarwinBoot'
         if not (darwinboot / '.git').exists():
             raise SystemExit('DarwinBoot submodule still not populated after explicit init')
+        # UniXNU@0c1bac3d pins the drivers/DarwinBoot gitlink to 5243c68e,
+        # which predates outside-bs / outside-splash-tail support. Enforce the
+        # lockfile revision explicitly before applying the rebased release01
+        # patch; feeds.update_submodules leaves a detached checkout alone.
+        bootloader_commit = LOCK['darwin_boot']['commit']
+        actual = subprocess.check_output(['git', '-C', str(darwinboot), 'rev-parse', 'HEAD'], text=True).strip()
+        if actual != bootloader_commit:
+            command(['git', '-C', str(darwinboot), 'fetch', '--depth', '1', 'origin', bootloader_commit],
+                    ROOT, output / 'darwinboot-submodule.log')
+            command(['git', '-C', str(darwinboot), 'checkout', '--detach', bootloader_commit],
+                    ROOT, output / 'darwinboot-submodule.log')
+        actual = subprocess.check_output(['git', '-C', str(darwinboot), 'rev-parse', 'HEAD'], text=True).strip()
+        if actual != bootloader_commit:
+            raise SystemExit('DarwinBoot checkout differs from upstream.lock.json: ' + actual)
         for patch in darwinboot_patches:
             command(['git', '-C', str(darwinboot), 'apply', '--check', patch], ROOT)
             command(['git', '-C', str(darwinboot), 'apply', patch], ROOT)

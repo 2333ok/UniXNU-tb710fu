@@ -134,7 +134,7 @@ jobs:
 
           set -euo pipefail
 
-          git -C .work/UniXNU apply  "$PWD/patches/release01/unixnu-xnu.patch"  "$PWD/patches/release01/unixnu-swapin.patch"  "$PWD/patches/release01/unixnu-ubsan.patch"
+          git -C .work/UniXNU apply  "$PWD/patches/release01/unixnu-xnu.patch"  "$PWD/patches/release01/unixnu-swapin.patch"  "$PWD/patches/release01/unixnu-ubsan.patch"  "$PWD/patches/release01/unixnu-devicetree-16g.patch"
 
           git -C .work/Adreno740 apply  "$PWD/patches/release01/Adreno740.patch"  "$PWD/patches/release01/Adreno740-smmu.patch"
 

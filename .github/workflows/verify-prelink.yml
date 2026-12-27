@@ -23,7 +23,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: UniXNU/DarwinBoot
-          ref: 5243c68ec332a227fe3680cd5da6d5a0e127035c
+          ref: 65b337aa6589121f6cea8305eef38aaa5d839146
           path: .work/DarwinBoot
           persist-credentials: false
       - name: Verify the actual fileset, closure, input hashes and native architecture

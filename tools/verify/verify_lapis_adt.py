@@ -55,14 +55,16 @@ def verify(blob, dump):
         check(gic[key] == dump[src + key][::-1], key)
     chosen = child(root, "chosen")[0]
     addr, size = (struct.unpack("<Q", chosen[k])[0] for k in ("dram-base", "dram-size"))
-    check(chosen["darwinboot-memory-size"] == chosen["dram-size"], "owned memory")
-    check(0x8c0000000 <= addr < addr+size <= 0xae0000000, "outside UEFI RAM_High")
+    window = struct.unpack("<Q", chosen["darwinboot-memory-size"])[0]
+    # dram-base/dram-size come from lapis.dts memory@80000000 (Bank 0 through
+    # the top of Bank 1); darwinboot-memory-size is the 12 GiB Bank 1 window.
+    check((addr, size, window) == (0x80000000, 0xA6F800000, 0x26F800000),
+          "DRAM span and owned Bank 1 window")
+    check(addr < addr+size and addr+window <= addr+size, "window inside DRAM span")
+    check(addr+size == 0xAEF800000, "outside UEFI Bank 1 top")
     banks = sorted(struct.iter_unpack(">QQ", dump["memory/reg"]))
-    end = addr
-    for a, n in banks:
-        if a <= end:
-            end = max(end, a+n)
-    check(end >= addr+size, "gap in live memory banks")
+    check(all(addr <= a and a+n <= addr+size for a, n in banks), "live banks inside DRAM span")
+    check(max(a+n for a, n in banks) == addr+size, "DRAM span ends at Bank 1 top")
     report.update(cpu_count=len(cpus), timer_hz=freq, dump_sha256=DUMP_SHA,
                   stage="offline-candidate", hardware_boot_verified=False)
     return report

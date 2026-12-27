@@ -4,8 +4,11 @@
     compatible = "qcom,lapis-qrd", "qcom,lapis", "qcom,qrd";
     #address-cells = <2>;
     #size-cells = <2>;
-    // Bank 1 DRAM span (0x880000000..0xaef000000) so XNU adopts RAM_Mid0/Mid1/Mid2 below the 8 GiB RAM_High window.
-    memory@880000000 { device_type = "memory"; reg = <8 0x80000000 2 0x6f000000>; };
+    // Full DRAM address span from Bank 0 to the top of Bank 1
+    // (0x80000000..0xaef800000, size 0xa6f800000) so /chosen/dram-base=0x80000000
+    // and /chosen/dram-size=0xa6f800000; the Bank 1 DarwinBoot window is
+    // 0x26f800000 (0x880000000..0xaef800000) from [payload.adt] owned_memory_size.
+    memory@80000000 { device_type = "memory"; reg = <0 0x80000000 0xa 0x6f800000>; };
     cpus {
         #address-cells = <1>;
         #size-cells = <0>;

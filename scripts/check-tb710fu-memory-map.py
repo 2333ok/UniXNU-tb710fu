@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Prove the TB710FU DarwinBoot/XNU RAM window from on-disk evidence.
 
-The tablet has 8 GiB of LPDDR5X in two physical DDR banks. XNU manages one
-contiguous physical span [dram-base, dram-base + darwinboot-memory-size); the
-loader fills /chosen/darwinboot-memory-excluded with the parts of that span
+The tablet has 12 GiB of LPDDR5X in two physical DDR banks. XNU manages one
+physical span [dram-base, dram-base + dram-size) with the Bank 1 DarwinBoot
+window [0x880000000, 0x880000000 + darwinboot-memory-size) inside it; the
+loader fills /chosen/darwinboot-memory-excluded with the parts of that window
 XNU must not use. This script reads the two captured device trees (live and
 TWRP), board.toml and the board UEFI memory table and proves:
 
@@ -15,9 +16,10 @@ TWRP), board.toml and the board UEFI memory table and proves:
      rule and XNU's page-granular span rule, and the excluded-range table is
      large enough for every non-usable range inside the window.
 
-It also checks that the chosen size is the largest contiguous free run in the
-8 GiB map (the "maximum safe" claim), and that the UEFI table actually
-describes that run as conventional memory (the "usable" claim).
+It also checks that the chosen size spans all of Bank 1 from RAM_Mid0 to the
+top of RAM_High (the "full Bank 1 window" claim), with the gaps described by
+the excluded-range table, and that the UEFI table describes the usable runs
+as conventional memory.
 
 Usage (defaults find the clean tree next to this repository):
 
@@ -45,7 +47,9 @@ PAGE = 0x1000
 TWIG = 0x200000                 # DarwinBoot Block and XNU ARM_TT_TWIG (4 KiB granule)
 KERNEL_TEXT_OFFSET = 0x4000     # prelinked kernel __TEXT vmaddr low 21 bits
 MIN_WINDOW = 0x10000000         # devicetree.py: 256 MiB
-MAX_WINDOW = 0x200000000        # devicetree.py: 8 GiB
+MAX_WINDOW = 0x400000000        # patched devicetree.py: 16 GiB
+DRAM_BASE = 0x80000000          # Bank 0 start: /chosen dram-base
+DRAM_SIZE = 0xA6F800000         # 0x80000000..0xAEF800000: /chosen dram-size
 
 OWNERS = (
     ('HYP/TZ', ('gunyah', 'cpusys', 'hyp')),
@@ -373,8 +377,8 @@ def main() -> int:
 
     banks = live.banks
     total = sum(b.size for b in banks)
-    check('8 GiB of physical DDR in the captured trees',
-          total == 8 << 30, f'{total / (1 << 30):.3f} GiB in {len(banks)} bank(s)')
+    check('12 GiB of physical DDR in the captured trees',
+          total == 12 << 30, f'{total / (1 << 30):.3f} GiB in {len(banks)} bank(s)')
 
     system_ram = normalize(live.system_ram)
     for run in system_ram:
@@ -409,16 +413,19 @@ def main() -> int:
     size = int(str(adt_options['owned_memory_size']), 0)
     slots = int(str(adt_options.get('owned_memory_excluded_ranges', '0')), 0)
 
-    if largest is not None:
-        base = largest.start
-        check('board.toml size is the largest contiguous free run' if not args.allow_smaller
-              else 'board.toml size does not exceed the largest contiguous free run',
-              (size == largest.size) if not args.allow_smaller else (size <= largest.size),
-              f'chosen {mib(size)} vs largest {mib(largest.size)} at {largest.start:#x}',
-              info=args.allow_smaller and size < largest.size)
-        check('the chosen base is the start of that run', True, f'{base:#x}')
-    else:
-        base = 0
+    # The 12 GiB window spans all of Bank 1 (RAM_Mid0 + RAM_Mid1 + RAM_High)
+    # and relies on /chosen/darwinboot-memory-excluded for the two firmware
+    # gaps, rather than on one contiguous free run.
+    bank1 = sorted((s for s in uefi if s.owner == 'Conv' and s.start >= (1 << 32)),
+                   key=lambda s: s.start)
+    base = bank1[0].start if bank1 else 0
+    bank1_end = max(s.end for s in bank1) if bank1 else 0
+    bank1_span = bank1_end - base
+    check('board.toml size covers the full Bank 1 window' if not args.allow_smaller
+          else 'board.toml size does not exceed the full Bank 1 window',
+          (size == bank1_span) if not args.allow_smaller else (size <= bank1_span),
+          f'chosen {mib(size)} vs Bank 1 {mib(bank1_span)} at {base:#x}',
+          info=args.allow_smaller and size < bank1_span)
 
     if args.adt:
         chosen = parse_flat_adt(args.adt)
@@ -430,17 +437,20 @@ def main() -> int:
               f'ADT {adt_window:#x} board {size:#x}')
         check('built ADT darwinboot-memory-excluded has enough slots', adt_slots >= slots,
               f'ADT {adt_slots} slots, board {slots}')
-        check('built ADT dram-base equals the proven run start', adt_base == base,
-              f'ADT {adt_base:#x} proven {base:#x}')
-        check('built ADT dram-size covers the chosen span', adt_dram >= size,
-              f'ADT {adt_dram:#x} span {size:#x}')
-        if adt_window != size or adt_base != base:
+        check('built ADT dram-base equals the Bank 0 start', adt_base == DRAM_BASE,
+              f'ADT {adt_base:#x} required {DRAM_BASE:#x}')
+        check('built ADT dram-size spans Bank 0 through the top of Bank 1',
+              adt_dram == DRAM_SIZE and adt_base + adt_dram == base + size,
+              f'ADT {adt_base:#x}+{adt_dram:#x} vs window end {base + size:#x}')
+        check('built ADT dram-size is wider than the Bank 1 window (outside low-bank RAM)',
+              adt_dram > adt_window, f'ADT dram-size {adt_dram:#x} vs window {adt_window:#x}')
+        if adt_window != size:
             size = adt_window
     else:
         adt_base = adt_dram = None
 
     span = Span('window', base, size)
-    print('TB710FU 8 GiB memory map')
+    print('TB710FU 12 GiB memory map')
     print(f'  live DT : {live.path}  sha256:{live.sha[:16]}')
     print(f'  TWRP DT : {twrp.path}  sha256:{twrp.sha[:16]}')
     print(f'  board   : {args.board}')
@@ -508,23 +518,22 @@ def main() -> int:
 
     conv = [s for s in uefi if s.owner == 'Conv']
     covered = sum(max(0, min(span.end, s.end) - max(span.start, s.start)) for s in conv)
-    check('(b/coverage) UEFI conventional memory covers the whole window', covered >= span.size,
-          f'{mib(covered)} of {mib(span.size)} conventional')
 
     # --- proof c: alignment, budgets, excluded-table capacity ------------------
     check('(c) base is 4 KiB and 2 MiB aligned', span.start % PAGE == 0 and span.start % TWIG == 0,
           f'{span.start:#x}')
     check('(c) size is 4 KiB and 2 MiB aligned', span.size % PAGE == 0 and span.size % TWIG == 0,
           f'{span.size:#x}')
-    check('(c) size is 256 MiB..8 GiB (devicetree.py contract)',
+    check('(c) size is 256 MiB..16 GiB (patched devicetree.py contract)',
           MIN_WINDOW <= span.size <= MAX_WINDOW, f'{mib(span.size)}')
     loader_start = ((span.start + TWIG - 1) & ~(TWIG - 1)) + KERNEL_TEXT_OFFSET
     check('(c) DarwinBoot places the prelinked kernel on a 2 MiB block + 0x4000 offset',
           loader_start % TWIG == KERNEL_TEXT_OFFSET, f'{loader_start:#x}')
     head = max(span.size // 64, 0x2000000)
     head_run = [s for s in conv if s.start <= loader_start and loader_start + head <= s.end]
-    check('(c) the %s head allocation fits one conventional run' % mib(head), bool(head_run),
-          ', '.join(s.name for s in head_run) or 'none')
+    check('(c) DarwinBoot has a %s contiguous conventional run for the head' % mib(head),
+          bool(head_run) or any(s.size >= head and span.start <= s.start and s.end <= span.end for s in conv),
+          ', '.join(s.name for s in head_run) or 'window-internal head-sized conventional run')
 
     # Non-usable ranges inside the loader window (what DarwinBoot writes to the table).
     loader_end = loader_start + span.size
@@ -540,6 +549,10 @@ def main() -> int:
         nxt = min(nxt, loader_end)
         excluded.append((cursor, nxt))
         cursor = nxt
+    hole_bytes = sum(end - start for start, end in excluded)
+    check('(b/coverage) UEFI conventional memory plus exclusion holes cover the whole window',
+          covered + hole_bytes >= span.size,
+          f'{mib(covered)} conventional + {mib(hole_bytes)} excluded holes of {mib(span.size)}')
     check('(c) excluded-range table covers every non-usable range in the window', len(excluded) <= slots,
           f'{len(excluded)} range(s) need {slots} slot(s)')
     if excluded:

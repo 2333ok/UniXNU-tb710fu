@@ -1,8 +1,8 @@
 diff --git a/DarwinBootPkg/Driver/DarwinBoot.c b/DarwinBootPkg/Driver/DarwinBoot.c
-index f0f7650..f032d76 100644
+index 7cee41f..04d8eea 100644
 --- a/DarwinBootPkg/Driver/DarwinBoot.c
 +++ b/DarwinBootPkg/Driver/DarwinBoot.c
-@@ -21,6 +21,12 @@
+@@ -22,6 +22,12 @@
  #include "MemoryWindow.h"
  #include "LoaderInputs.h"
  
@@ -13,9 +13,9 @@ index f0f7650..f032d76 100644
 +#define USB_DESC_TYPE_INTERFACE_ASSOCIATION QCOM_USB_DESC_TYPE_INTERFACE_ASSOCIATION
 +#define USB_DESC_TYPE_BOS QCOM_USB_DESC_TYPE_BOS
  #define WINDOW_SIZE  SIZE_256MB
- #define BLOCK_SIZE   SIZE_2MB
- // The largest kernel file read: the default window. A macOS kernel collection is about 137 MiB; the window check
-@@ -55,8 +61,130 @@ typedef struct {
+ // Align the physical kernel load base to 32 MiB (ARM_TT_L2_SIZE for 16 KiB pages,
+ // a multiple of 2 MiB for 4 KiB pages) so TTBR1 L2 block mappings match gVirtBase.
+@@ -58,8 +64,130 @@ typedef struct {
    UINT64  Used;
  } LAYOUT;
  
@@ -146,18 +146,16 @@ index f0f7650..f032d76 100644
  VOID EFIAPI DarwinEnter (UINT64 Args, UINT64 Entry, UINT64 Memory, UINT64 Size, UINT64 VideoBase, UINT64 VideoBytes);
  VOID EFIAPI DarwinFlush (UINT64 Memory, UINT64 Size);
  
-@@ -823,7 +951,9 @@ Boot (
-   UINTN                           InputsOffset;
+@@ -1015,6 +1143,8 @@ Boot (
    UINTN                           OutsideOffset;
    UINTN                           OutsideCapacity;
--  UINTN                           OutsideCount;
-+
+   UINTN                           OutsideCount;
 +  VOID                            *Compressed;
 +  UINTN                           CompressedSize;
    UINT64                          OutsideBytes;
    DARWIN_LOADER_INPUT             Inputs[DARWIN_INPUT_COUNT];
- 
-@@ -870,6 +1000,29 @@ Boot (
+   BOOLEAN                         ReleaseOutsidePayload;
+@@ -1071,6 +1201,29 @@ Boot (
    if (EFI_ERROR (Status)) { return Status; }
    Status = ReadFile (Root, Request->KernelPath, KERNEL_LIMIT, &Image, &ImageSize);
    if (EFI_ERROR (Status)) { goto Fail; }
@@ -187,28 +185,24 @@ index f0f7650..f032d76 100644
    Status = ParseKernel (Image, ImageSize, &Kernel);
    if (EFI_ERROR (Status)) { goto Fail; }
    Length = StrSize (Request->KernelPath);
-@@ -1030,78 +1183,21 @@ Boot (
-   if (InputsOffset != MAX_UINTN) { LocateInputs (Request, Inputs); }
-   Status = GetMap (&Map, &Capacity, &MapSize, &Key, &Stride);
-   if (EFI_ERROR (Status)) { goto Fail; }
+@@ -1283,8 +1436,6 @@ Boot (
+     Status = GetMap (&Map, &Capacity, &MapSize, &Key, &Stride);
+     if (EFI_ERROR (Status)) { goto Fail; }
+   }
 -  Print (L"DARWINBOOT: ARM64 va=0x%lx pa=0x%lx args=0x%lx entry=0x%lx owned=0x%lx\n",
 -         Kernel.Base, Address, ArgsAddress, Address + Kernel.Entry - Kernel.Base, (UINT64)WindowSize);
-   if (OutsideOffset != MAX_UINTN) {
--    // As this map gives it; the table XNU reads comes from the map ExitBootServices accepts.
--    OutsideCount = DarwinOutsideRanges (Map, MapSize, Stride, Address, WindowSize, SIZE_64KB, SIZE_1MB,
-+    (VOID)DarwinOutsideRanges (Map, MapSize, Stride, Address, WindowSize, SIZE_64KB, SIZE_1MB,
-                                         (UINT8 *)(UINTN)(TreeAddress + OutsideOffset), OutsideCapacity, &OutsideBytes);
--    Print (L"DARWINBOOT: free memory outside the window: %lu ranges of %lu, 0x%lx bytes\n",
--           (UINT64)OutsideCount, (UINT64)OutsideCapacity, OutsideBytes);
--    for (Index = 0; Index < OutsideCount; Index++) {
--      Print (L"DARWINBOOT: outside 0x%lx + 0x%lx\n",
--             DarwinRangeBase ((UINT8 *)(UINTN)(TreeAddress + OutsideOffset), Index),
--             DarwinRangeSize ((UINT8 *)(UINTN)(TreeAddress + OutsideOffset), Index));
--    }
-   }
+   ReleaseOutsidePayload = (InputsOffset != MAX_UINTN) && (OutsideOffset != MAX_UINTN) &&
+                           !DarwinBootArgDisabled (CommandLine, "payload-disk-outside=0");
+   OutsideBootServices = (OutsideOffset != MAX_UINTN) &&
+@@ -1302,21 +1453,13 @@ Boot (
+   UnusedPilCount = (ReleaseOutsideUnusedPil && (FirmwareFdt != 0)) ?
+                    DarwinFdtUnusedPil ((CONST UINT8 *)(UINTN)FirmwareFdt, UnusedPil, ARRAY_SIZE (UnusedPil)) : 0;
    if (InputsOffset != MAX_UINTN) {
 -    // The inputs as this map gives them; the records XNU reads come from the map ExitBootServices accepts.
      DarwinDescribeInputs (Map, &MapSize, Capacity, Stride, Address, WindowSize, ExcludedOffset != MAX_UINTN, Inputs);
+     if (ReleaseOutsidePayload) {
+       DarwinReleaseOutsidePayload (Map, &MapSize, Capacity, Stride, Address, WindowSize, Inputs);
+     }
      DarwinWriteInputs ((UINT8 *)(UINTN)(TreeAddress + InputsOffset), Inputs);
 -    Print (L"DARWINBOOT: payload disk 0x%lx + 0x%lx type %d state %x usable 0x%lx\n",
 -           Inputs[DARWIN_INPUT_PAYLOAD_DISK].Base, Inputs[DARWIN_INPUT_PAYLOAD_DISK].Size, (INT32)Inputs[DARWIN_INPUT_PAYLOAD_DISK].Type,
@@ -216,6 +210,34 @@ index f0f7650..f032d76 100644
 -    Print (L"DARWINBOOT: initrd buffer 0x%lx + 0x%lx type %d state %x usable 0x%lx\n",
 -           Inputs[DARWIN_INPUT_INITRD].Base, Inputs[DARWIN_INPUT_INITRD].Size, (INT32)Inputs[DARWIN_INPUT_INITRD].Type,
 -           Inputs[DARWIN_INPUT_INITRD].State, Inputs[DARWIN_INPUT_INITRD].Usable);
+   }
+   if (OutsideOffset != MAX_UINTN) {
+-    // As this map gives it; the table XNU reads comes from the map ExitBootServices accepts.
+     {
+       DARWIN_PHYS_RANGE  InputEx[DARWIN_INPUT_COUNT];
+       UINTN              InputExCount = CollectUnreleasedInputs (Inputs, ReleaseOutsidePayload, InputEx);
+@@ -1333,79 +1476,14 @@ Boot (
+                        InputEx, InputExCount,
+                        (UINT8 *)(UINTN)(TreeAddress + OutsideOffset), OutsideCapacity, &OutsideBytes);
+     }
+-    Print (L"DARWINBOOT: free memory outside the window: %lu ranges of %lu, 0x%lx bytes (fdt=0x%lx bs=%u splash-tail=0x%lx pil=0x%lx)\n",
+-           (UINT64)OutsideCount, (UINT64)OutsideCapacity, OutsideBytes, FirmwareFdt,
+-           OutsideBootServices ? 1U : 0U, SplashTailBytes, UnusedPilBytes);
+-    for (Offset = 0; Offset + Stride <= MapSize; Offset += Stride) {
+-      CONST EFI_MEMORY_DESCRIPTOR  *Desc = (CONST EFI_MEMORY_DESCRIPTOR *)((CONST UINT8 *)Map + Offset);
+-      UINT64  DStart = Desc->PhysicalStart;
+-      UINT64  DEnd;
+-      if ((Desc->NumberOfPages == 0) || (Desc->NumberOfPages > (MAX_UINT64 - DStart) / EFI_PAGE_SIZE)) { continue; }
+-      DEnd = DStart + Desc->NumberOfPages * EFI_PAGE_SIZE;
+-      if ((DEnd > 0xB0000000ULL) && (DStart < 0xD0000000ULL) && !DarwinMemoryOutsideReleasable (Desc->Type)) {
+-        Print (L"DARWINBOOT: dxe-hole 0x%lx + 0x%lx type=%u\n", DStart, DEnd - DStart, Desc->Type);
+-      }
+-    }
+-    for (Index = 0; Index < OutsideCount; Index++) {
+-      Print (L"DARWINBOOT: outside 0x%lx + 0x%lx\n",
+-             DarwinRangeBase ((UINT8 *)(UINTN)(TreeAddress + OutsideOffset), Index),
+-             DarwinRangeSize ((UINT8 *)(UINTN)(TreeAddress + OutsideOffset), Index));
+-    }
    }
    if (ExcludedOffset != MAX_UINTN) {
 -    // The table as this map gives it; the map ExitBootServices accepts decides the one XNU reads.
@@ -252,7 +274,7 @@ index f0f7650..f032d76 100644
 -            Inputs[DARWIN_INPUT_PAYLOAD_DISK].Size, (INT32)Inputs[DARWIN_INPUT_PAYLOAD_DISK].Type, Inputs[DARWIN_INPUT_PAYLOAD_DISK].State));
 -    DEBUG ((DEBUG_ERROR, "initrd   0x%lx + 0x%lx  type %d  state %x\n", Inputs[DARWIN_INPUT_INITRD].Base,
 -            Inputs[DARWIN_INPUT_INITRD].Size, (INT32)Inputs[DARWIN_INPUT_INITRD].Type, Inputs[DARWIN_INPUT_INITRD].State));
-   }
+-  }
 -  DEBUG ((DEBUG_ERROR, "video    base 0x%lx  %lux%lu  row %lu bytes  %lu bpp\n", Video[0], Video[3], Video[4], Video[2], Video[5]));
 -  DEBUG ((DEBUG_ERROR, "entry words %08x %08x %08x %08x\n",
 -          ReadUnaligned32 ((CONST UINT32 *)(UINTN)(Address + Kernel.Entry - Kernel.Base)),
@@ -260,24 +282,22 @@ index f0f7650..f032d76 100644
 -          ReadUnaligned32 ((CONST UINT32 *)(UINTN)(Address + Kernel.Entry - Kernel.Base + 8)),
 -          ReadUnaligned32 ((CONST UINT32 *)(UINTN)(Address + Kernel.Entry - Kernel.Base + 12))));
 -  DEBUG ((DEBUG_ERROR, "CurrentEL %lu  SCTLR_EL1 0x%lx  TCR_EL1 0x%lx\n", DarwinCurrentEl () >> 2, READ_SYSREG (sctlr_el1), READ_SYSREG (tcr_el1)));
--  DEBUG ((DEBUG_ERROR, "ID_AA64MMFR0_EL1 0x%lx  (PARange %lu, 4 KiB granule %a)\n", READ_SYSREG (id_aa64mmfr0_el1),
--          READ_SYSREG (id_aa64mmfr0_el1) & 0xF, (((READ_SYSREG (id_aa64mmfr0_el1) >> 28) & 0xF) == 0xF) ? "NOT supported" : "supported"));
+-  {
+-    UINT64  Mmfr0 = READ_SYSREG (id_aa64mmfr0_el1);
+-    UINT64  TGran4 = (Mmfr0 >> 28) & 0xF;
+-    UINT64  TGran16 = (Mmfr0 >> 20) & 0xF;
+-    DEBUG ((DEBUG_ERROR, "ID_AA64MMFR0_EL1 0x%lx  (PARange %lu, TGran4 %lu [%a], TGran16 %lu [%a])\n",
+-            Mmfr0, Mmfr0 & 0xF,
+-            TGran4, (TGran4 == 0xF) ? "NOT supported" : "supported",
+-            TGran16, (TGran16 != 0) ? "supported" : "NOT supported"));
+   }
 -  DEBUG ((DEBUG_ERROR, "ID_AA64PFR0_EL1  0x%lx\n", READ_SYSREG (id_aa64pfr0_el1)));
--  DEBUG ((DEBUG_ERROR, "\nExiting boot services. A green bar across the top\nmarks the loader handoff before the kernel branch.\n"));
+-  DEBUG ((DEBUG_ERROR, "\nExiting boot services. A green square in the bottom-right\ncorner marks the loader handoff before the kernel branch.\n"));
    for (Attempt = 0; Attempt < 3; Attempt++) {
      MapSize = Capacity;
      Status = gBS->GetMemoryMap (&MapSize, Map, &Key, &Stride, &Version);
-@@ -1112,7 +1208,7 @@ Boot (
-     // No boot service runs between this map and ExitBootServices, so the records and the tables describe the
-     // memory XNU gets and the free memory outside it.
-     if (OutsideOffset != MAX_UINTN) {
--      OutsideCount = DarwinOutsideRanges (Map, MapSize, Stride, Address, WindowSize, SIZE_64KB, SIZE_1MB,
-+      (VOID)DarwinOutsideRanges (Map, MapSize, Stride, Address, WindowSize, SIZE_64KB, SIZE_1MB,
-                                           (UINT8 *)(UINTN)(TreeAddress + OutsideOffset), OutsideCapacity, &OutsideBytes);
-     }
-     if (InputsOffset != MAX_UINTN) {
 diff --git a/DarwinBootPkg/Driver/DarwinBoot.inf b/DarwinBootPkg/Driver/DarwinBoot.inf
-index 3a199d4..cdf589f 100644
+index 4d403b8..a8b8810 100644
 --- a/DarwinBootPkg/Driver/DarwinBoot.inf
 +++ b/DarwinBootPkg/Driver/DarwinBoot.inf
 @@ -18,6 +18,7 @@
@@ -298,10 +318,10 @@ index 3a199d4..cdf589f 100644
    gEfiSimpleFileSystemProtocolGuid ## CONSUMES
    gEfiLoadedImageProtocolGuid ## CONSUMES
 diff --git a/DarwinBootPkg/Driver/Entry.S b/DarwinBootPkg/Driver/Entry.S
-index 2d34e4a..075a818 100644
+index b026de5..57eee60 100644
 --- a/DarwinBootPkg/Driver/Entry.S
 +++ b/DarwinBootPkg/Driver/Entry.S
-@@ -24,24 +24,8 @@ ASM_FUNC(DarwinFlush)
+@@ -24,8 +24,6 @@ ASM_FUNC(DarwinFlush)
  2:
    ret
  
@@ -309,20 +329,47 @@ index 2d34e4a..075a818 100644
 -// PA (0 for none), x5=its size in bytes. EL1 only.
  ASM_FUNC(DarwinEnter)
    msr daifset, #15
--  // Paint the top 1/16 of the framebuffer green (BGRA 0xFF00FF00)
+   mrs x6, ctr_el0
+@@ -33,42 +31,6 @@ ASM_FUNC(DarwinEnter)
+   mov x7, #4
+   lsl x6, x7, x6
+   sub x7, x6, #1
+-  // Paint and flush a 24x24 green square (BGRA 0xFF00FF00) in the bottom-right
+-  // corner (slot 0 of 3: x=width-120, y=height-48; 12px gap, 24px edge margin)
 -  // before cache maintenance, MMU shutdown and the branch to the kernel.
 -  cbz x4, 2f
--  lsr x9, x5, #4
--  bic x9, x9, #7
--  mov w10, #0xFF00
--  movk w10, #0xFF00, lsl #16
--  mov x11, x4
+-  ldr x9, [x0, #0x38]
+-  cbz x9, 2f
+-  ldr x10, [x0, #0x40]
+-  ldr x11, [x0, #0x48]
+-  subs x10, x10, #120
+-  b.lo 2f
+-  subs x11, x11, #48
+-  b.lo 2f
+-  madd x11, x11, x9, x4
+-  add x11, x11, x10, lsl #2
+-  mov w12, #0xFF00
+-  movk w12, #0xFF00, lsl #16
+-  mov x10, #24
 -3:
--  stp w10, w10, [x11], #8
--  subs x9, x9, #8
--  b.hi 3b
+-  mov x13, #96
+-4:
+-  subs x13, x13, #4
+-  str w12, [x11, x13]
+-  b.ne 4b
+-  dsb sy
+-  bic x14, x11, x7
+-  add x15, x11, #96
+-5:
+-  dc civac, x14
+-  add x14, x14, x6
+-  cmp x14, x15
+-  b.lo 5b
+-  add x11, x11, x9
+-  subs x10, x10, #1
+-  b.ne 3b
 -  dsb sy
 -2:
    add x5, x2, x3
-   mrs x6, ctr_el0
-   ubfx x6, x6, #16, #4
+   bic x4, x2, x7
+   dsb sy

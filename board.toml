@@ -20,6 +20,7 @@ patch_series = [
   "device:patches/pre-os/series",
   "os:patches/xnu/series",
   "device:patches/xnu/core/series",
+  "device:patches/xnu/platform/series",
   "device:patches/xnu/gpu-abi/series",
 ]
 archives = [
@@ -110,15 +111,16 @@ lba_bytes = 4096
 # same inputs with them yields model='Mac17,11', /product with 35 properties and
 # /chosen osenvironment + boot-uuid + root-matching.
 #   chip_id          -- Mac17,11 / T6050 identity, confirmed by the user
-#   owned_memory_size -- the DarwinBoot window this board asks for. 5 GiB is the
-#                       largest contiguous System RAM run in the live TB710FU
-#                       device tree (0x8C0000000 + 0x140000000). The rest of
-#                       the 8 GiB is firmware-held, absent from the UEFI map,
-#                       or in the low bank this span cannot manage.
+#   owned_memory_size -- the full Bank 1 DarwinBoot window this board asks for
+#                       (0x880000000..0xAEF800000, 0x26F800000 = 9.641 GiB).
+#                       Combined with dram-base=0x80000000 / dram-size=0xA6F800000
+#                       in the ADT and the outside ranges, XNU adopts Bank 0
+#                       conventional memory plus Bank 1 up to ~10 GiB.
 #   owned_memory_excluded_ranges -- let DarwinBoot describe non-free pages inside
-#                       that window (a firmware allocation, an undescribed gap)
-#                       instead of requiring one 5 GiB free run.
-# Evidence: docs/MEMORY_MAP_8GB.md, scripts/check-tb710fu-memory-map.py
+#                       that window (the gaps at 0x8AF900000 and 0x8BA300000,
+#                       plus firmware allocations) instead of requiring one
+#                       contiguous free run.
+# Evidence: docs/MEMORY_MAP_12GB.md, scripts/check-tb710fu-memory-map.py
 [payload]
 # The FatFs volume DarwinBoot mounts from vendor_boot. 86 MiB holds the LZMA kernel (~24.2 MiB),
 # the macOS Data seed (~21.8 MiB), the TrustCache (~451 KiB) and future addons while staying
@@ -215,9 +217,11 @@ partially-occluded-display = 0
 
 [payload.adt]
 chip_id = "0x6050"
-# 8 GiB primary DarwinBoot window inside UEFI RAM_High (0x8c0000000..0xae0000000);
-# combined with darwinboot-memory-outside (~0.9 GiB) yields ~8.9 GiB usable RAM on 12 GiB TB520FU.
-owned_memory_size = "0x200000000"
+# Full Bank 1 DarwinBoot window (0x880000000..0xAEF800000); the ADT's
+# dram-base=0x80000000 / dram-size=0xA6F800000 also lets XNU adopt Bank 0 and
+# low-bank outside ranges. patches/release01/unixnu-devicetree-16g.patch lifts
+# UniXNU@0c1bac3d's devicetree.py cap from 8 GiB to 16 GiB.
+owned_memory_size = "0x26F800000"
 owned_memory_excluded_ranges = 64
 owned_memory_outside_ranges = 64
 owned_memory_outside_reserved = ["0xa6100000:0xf00000", "0xd0000000:0x10000", "0x880000000:0x200000"]

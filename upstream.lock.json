@@ -19,7 +19,7 @@
   },
   "darwin_boot": {
     "repository": "UniXNU/DarwinBoot",
-    "commit": "5243c68ec332a227fe3680cd5da6d5a0e127035c"
+    "commit": "65b337aa6589121f6cea8305eef38aaa5d839146"
   },
   "hardware_reference": {
     "repository": "SpendyYT/tb710fu-linux",
