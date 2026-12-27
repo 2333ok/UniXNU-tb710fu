@@ -13,6 +13,7 @@
 #include <IOKit/IOLocks.h>
 #include <IOKit/IOPlatformExpert.h>
 #include <IOKit/IOService.h>
+#include <IOKit/pwr_mgt/IOPM.h>
 #include <kern/clock.h>
 #include <kern/kalloc.h>
 #include <kern/thread.h>
@@ -317,8 +318,8 @@ bool ensureSmmuCoherent(bool enable)
 }
 
 // Sample once per host entry. A write never resets an attached drive.
-// Default 8: post-start SUSPHY + per-attempt early-U3 resume during SS enumeration
-// (override via boot-arg tb710fu-otg-usb3=0..8 or sysctl kern.tb710fu_otg_usb3).
+// Default 8: 5 Gbps Gen1 + QcomDwc3 host quirks + SS enumeration guard (mode 9 = 10 Gbps Gen2).
+// (override via boot-arg tb710fu-otg-usb3=0..9 or sysctl kern.tb710fu_otg_usb3).
 static int gUsb3Requested = 8;
 static struct sysctl_oid gUsb3Oid;
 
@@ -327,7 +328,7 @@ static int usb3Control(struct sysctl_oid *oid, void *, int, struct sysctl_req *r
     int value = __atomic_load_n(&gUsb3Requested, __ATOMIC_ACQUIRE);
     const int error = sysctl_handle_int(oid, &value, 0, req);
     if (error || !req->newptr) return error;
-    if (value < 0 || value > 8) return EINVAL;
+    if (value < 0 || value > 9) return EINVAL;
     __atomic_store_n(&gUsb3Requested, value, __ATOMIC_RELEASE);
     return 0;
 }
@@ -335,7 +336,7 @@ static int usb3Control(struct sysctl_oid *oid, void *, int, struct sysctl_req *r
 static void registerUsb3Control()
 {
     uint32_t usb3Arg = 0;
-    if (PE_parse_boot_argn("tb710fu-otg-usb3", &usb3Arg, sizeof(usb3Arg)) && usb3Arg <= 8u) {
+    if (PE_parse_boot_argn("tb710fu-otg-usb3", &usb3Arg, sizeof(usb3Arg)) && usb3Arg <= 9u) {
         __atomic_store_n(&gUsb3Requested, static_cast<int>(usb3Arg), __ATOMIC_RELEASE);
     }
     gUsb3Oid.oid_parent = &sysctl__kern_children;
@@ -344,7 +345,7 @@ static void registerUsb3Control()
     gUsb3Oid.oid_name = "tb710fu_otg_usb3";
     gUsb3Oid.oid_handler = usb3Control;
     gUsb3Oid.oid_fmt = "I";
-    gUsb3Oid.oid_descr = "Next host entry: 0 USB2, 1 SS, 2 invert, 3 PIPE reset, 4 Gen1, 5 combo, 6 sparse control, 7 post-start SUSPHY, 8 guard SS enumeration";
+    gUsb3Oid.oid_descr = "Next host entry: 0 USB2, 1 SS, 2 invert, 3 PIPE reset, 4 Gen1, 5 combo, 6 sparse, 7 SUSPHY, 8 Gen1+guard (default), 9 Gen2+guard";
     gUsb3Oid.oid_version = SYSCTL_OID_VERSION;
     sysctl_register_oid(&gUsb3Oid);
 }
@@ -380,8 +381,22 @@ constexpr uint32_t kLfpsU3ExitMask = (0xffu << 16) | 0xffu;
 constexpr uint32_t kLfpsU3Exit300ns = (6u << 16) | 5u;
 // Qualcomm dwc3_msm host start: schedule control stages in separate microframes.
 constexpr uint32_t kSparseControl = 1u << 17; // GUCTL.SPRSCTRLTRANSEN
-// Disable HS/SS park-mode pipelining and HS TX IPGAP linecheck for Multi-TT hubs (VL822).
-constexpr uint32_t kGuctl1HostQuirks = (1u << 16) | (1u << 17) | (1u << 28);
+// UniXNU/QcomDwc3 DWC_usb31 1.90a host quirks for USB2/3 hubs & Multi-TT split transactions:
+//   bit  8: L1_SUSPEND_THRLD
+//   bit 10: RESUME_OPMODE_HS_HOST
+//   bit 15: PARKMODE_DISABLE_FSLS (FS/LS devices behind HS hubs)
+//   bit 16: PARKMODE_DISABLE_HS
+//   bit 17: PARKMODE_DISABLE_SS
+//   bit 28: TX_IPGAP_LINECHECK_DIS
+//   bits [23:21] = 1: Synopsys EL_23 HS inter-packet gap on DWC_usb31 >= 1.70a
+constexpr uint32_t kGuctl1HostBits =
+    (1u << 8) | (1u << 10) | (1u << 15) | (1u << 16) | (1u << 17) | (1u << 28);
+constexpr uint32_t kGuctl1El23Mask = 7u << 21;
+constexpr uint32_t kGuctl1El23Val = 1u << 21;
+constexpr uint32_t kGuctl1HostMask = kGuctl1HostBits | kGuctl1El23Mask;
+constexpr uint32_t kGfladj30MhzMask = 0x3fu | (1u << 7);
+constexpr uint32_t kGfladj30MhzVal = 0x20u | (1u << 7); // GFLADJ_30MHZ=0x20 + SDBND_SEL
+constexpr uint32_t kGctlU2RstEcn = 1u << 16;
 
 static bool configureHostLink(volatile uint32_t *g, volatile uint32_t *qs, bool host, bool gen1)
 {
@@ -462,9 +477,9 @@ bool switchDwc3Role(bool host)
         barrier();
         printf("TB710FU OTG: SUSPHY exit pipe=%08x\n", gbl.va[0x2c0 / 4]);
     }
-    if (Usb3Phy::state.ready && ip == 0x3331u &&
-        !configureHostLink(gbl.va, qs, host, usb3Mode == 4)) {
-        printf("TB710FU OTG: USB31 link readback failed host=%u\n", host ? 1u : 0u);
+    if (!host && Usb3Phy::state.ready && ip == 0x3331u &&
+        !configureHostLink(gbl.va, qs, false, false)) {
+        printf("TB710FU OTG: USB31 link readback failed host=0\n");
         unmapMmio(scratch);
         unmapMmio(gbl);
         return false;
@@ -476,28 +491,41 @@ bool switchDwc3Role(bool host)
         return false;
     }
 
-    if (host) {
-        if (usb3Mode == 3 && Usb3Phy::state.ready) {
-            gbl.va[0x2c0 / 4] = gbl.va[0x2c0 / 4] | (1u << 31);
-            barrier();
-            IOSleep(10);
-            gbl.va[0x2c0 / 4] = gbl.va[0x2c0 / 4] & ~(1u << 31);
-            barrier();
-            IOSleep(10);
-        }
-        // Device-side soft reset (DCTL.CSFTRST) + 50 ms PHY domain settle
-        gbl.va[0x704 / 4] = (gbl.va[0x704 / 4] & ~((1u << 31) | (0xfu << 5))) | (1u << 30);
-        barrier();
-        for (unsigned i = 0; i < 250 && (gbl.va[0x704 / 4] & (1u << 30)); ++i) IOSleep(1);
-        IOSleep(50);
-        if (Usb3Phy::state.linkConfigured) {
-            printf("TB710FU OTG: USB31 reset mode=%d dctl=%08x ltssm=%08x hw3=%08x\n",
-                   usb3Mode, gbl.va[0x704 / 4], gbl.va[kLinkDebug], gbl.va[0x14c / 4]);
-        }
-    }
-
     volatile uint32_t *gctl = gbl.va + (0x110 / 4);
-    if (needsCoreReset) {
+    if (host) {
+        // UniXNU/QcomDwc3 host entry sequence: reset core together with both PHYs
+        // so the eUSB2/PIPE wrappers leave Device state cleanly for hubs & SSDs.
+        *gctl = *gctl | (1u << 11);
+        gbl.va[0x200 / 4] = gbl.va[0x200 / 4] | (1u << 31);
+        if (Usb3Phy::state.ready) gbl.va[0x2c0 / 4] = gbl.va[0x2c0 / 4] | (1u << 31);
+        barrier();
+        IOSleep(50);
+        gbl.va[0x200 / 4] = gbl.va[0x200 / 4] & ~(1u << 31);
+        if (Usb3Phy::state.ready) gbl.va[0x2c0 / 4] = gbl.va[0x2c0 / 4] & ~(1u << 31);
+        barrier();
+        IOSleep(50);
+        *gctl = *gctl & ~(1u << 11);
+        barrier();
+
+        // Clear SUSPHY/LPM before configuring link & host quirks.
+        gbl.va[0x200 / 4] = gbl.va[0x200 / 4] & ~((1u << 6) | (1u << 8));
+        gbl.va[0x2c0 / 4] = gbl.va[0x2c0 / 4] & ~((1u << 27) | (1u << 17));
+        barrier();
+
+        // Hold 5 Gbps Gen1 in modes 4 and 8 (default); mode 9 enables 10 Gbps Gen2.
+        const bool forceGen1 = (usb3Mode == 4 || usb3Mode == 8);
+        if (Usb3Phy::state.ready && ip == 0x3331u &&
+            !configureHostLink(gbl.va, qs, true, forceGen1)) {
+            printf("TB710FU OTG: USB31 link readback failed host=1\n");
+            unmapMmio(scratch);
+            unmapMmio(gbl);
+            return false;
+        }
+        if (Usb3Phy::state.linkConfigured) {
+            printf("TB710FU OTG: USB31 reset mode=%d gen1=%u dctl=%08x ltssm=%08x hw3=%08x\n",
+                   usb3Mode, forceGen1 ? 1u : 0u, gbl.va[0x704 / 4], gbl.va[kLinkDebug], gbl.va[0x14c / 4]);
+        }
+    } else if (needsCoreReset) {
         *gctl = *gctl | (1u << 11);
         barrier();
         IOSleep(100);
@@ -512,19 +540,22 @@ bool switchDwc3Role(bool host)
 
     auto &phy = Usb3Phy::state;
     if (host) {
-        phy.guardEnumeration = usb3Mode == 8 && phy.ready && phy.linkConfigured;
-        // Mode 7 tests post-start SUSPHY=1; Mode 8 keeps SUSPHY=0 while host is
+        phy.guardEnumeration = (usb3Mode == 8 || usb3Mode == 9) && phy.ready && phy.linkConfigured;
+        // Mode 7 tests post-start SUSPHY=1; Modes 8/9 keep SUSPHY=0 while host is
         // active so PIPE clock gating never stalls U3->U0 LFPS exit on SCSI/Bulk I/O.
         phy.suspendAfterStart = usb3Mode == 7 && phy.ready && phy.linkConfigured;
-    }
-    if (host) {
         if (!phy.sparseControl) {
             phy.savedSparse = gbl.va[0x12c / 4] & kSparseControl;
             phy.sparseControl = true;
         }
         if (!phy.guctl1Applied) {
-            phy.savedGuctl1 = gbl.va[0x11c / 4] & kGuctl1HostQuirks;
+            phy.savedGuctl1 = gbl.va[0x11c / 4] & kGuctl1HostMask;
             phy.guctl1Applied = true;
+        }
+        if (!phy.gfladjApplied) {
+            phy.savedGfladj = gbl.va[0x630 / 4] & kGfladj30MhzMask;
+            phy.savedGctlU2 = *gctl & kGctlU2RstEcn;
+            phy.gfladjApplied = true;
         }
     }
     if (phy.sparseControl) {
@@ -545,22 +576,35 @@ bool switchDwc3Role(bool host)
     if (phy.guctl1Applied) {
         volatile uint32_t &reg1 = gbl.va[0x11c / 4];
         const uint32_t old1 = reg1;
-        const uint32_t wanted1 = host ? kGuctl1HostQuirks : phy.savedGuctl1;
-        reg1 = (old1 & ~kGuctl1HostQuirks) | wanted1;
+        const bool applyEl23 = host && (ip == 0x3331u) && (gver >= 0x3137302au) && (gver != UINT32_MAX);
+        uint32_t next1 = host ? ((old1 & ~kGuctl1HostBits) | kGuctl1HostBits)
+                              : ((old1 & ~kGuctl1HostMask) | phy.savedGuctl1);
+        if (applyEl23) next1 = (next1 & ~kGuctl1El23Mask) | kGuctl1El23Val;
+        reg1 = next1;
         barrier();
         printf("TB710FU OTG: host quirks host=%u guctl1=%08x->%08x\n", host ? 1u : 0u, old1, reg1);
         if (!host) phy.guctl1Applied = false;
+    }
+    if (phy.gfladjApplied) {
+        volatile uint32_t &gfl = gbl.va[0x630 / 4];
+        const uint32_t oldGfl = gfl;
+        gfl = (oldGfl & ~kGfladj30MhzMask) | (host ? kGfladj30MhzVal : phy.savedGfladj);
+        *gctl = (*gctl & ~kGctlU2RstEcn) | (host ? kGctlU2RstEcn : phy.savedGctlU2);
+        barrier();
+        printf("TB710FU OTG: gfladj host=%u gfladj=%08x->%08x gctl=%08x\n", host ? 1u : 0u, oldGfl, gfl, *gctl);
+        if (!host) phy.gfladjApplied = false;
     }
 
     // Set PRTCAPDIR (1=Host, 2=Device) per mainline Linux dwc3 on SM8650
     // Set GSBUSCFG0[31:16] = 0xbbbb (cacheable AXI reqinfo for dma-coherent Host DMA).
     if (host) {
-        *gctl = (*gctl & ~((3u << 12) | (3u << 4))) | (1u << 12);
+        *gctl = (*gctl & ~((3u << 12) | (3u << 4))) | (1u << 12) | 1u;
         barrier();
         gbl.va[0x100 / 4] = (gbl.va[0x100 / 4] & 0x0000ffffu) | 0xbbbb0000u; // GSBUSCFG0: coherent AXI reqinfo
         gbl.va[0x12c / 4] = gbl.va[0x12c / 4] | (1u << 14); // GUCTL: HSTINAUTORETRY
         barrier();
         for (unsigned i = 0; i < 100 && (gbl.va[0x118 / 4] & 3u) != 1u; ++i) IODelay(100);
+        IOSleep(20);
     } else {
         *gctl = (*gctl & ~(3u << 12)) | (2u << 12);
         barrier();
@@ -630,10 +674,14 @@ static void tb710fu_xhci_regWrite32(void *, uint64_t base, uint32_t offset, uint
     if (pageOff == 0x430u) {
         const uint32_t idx = __atomic_fetch_add(&gSsWriteCount, 1u, __ATOMIC_RELAXED);
         if (idx < 8u) __atomic_store_n(&gSsWrites[idx], value, __ATOMIC_RELAXED);
-        // A U3 transition preceded the first EP0 doorbell on this port.
-        // Suppress only a link-state write to U3 during initial enumeration.
-        if ((value & 0x800101f2u) == 0x00010060u &&
-            __atomic_load_n(&gSsGuard, __ATOMIC_ACQUIRE)) {
+        // Prevent Port 2 from suspending an active connected SuperSpeed link to U3
+        // (matches UniXNU/QcomDwc3 gPortU3Guard).
+        const uint32_t oldVal = *reinterpret_cast<volatile uint32_t *>(base + offset);
+        const bool activeConn = (oldVal & 3u) == 3u;
+        const bool reqSuspendU3 = ((value & (1u << 9)) != 0u) && ((value & (1u << 16)) != 0u) &&
+                                  (((value >> 5) & 0xfu) == 3u);
+        if ((activeConn && reqSuspendU3) ||
+            ((value & 0x800101f2u) == 0x00010060u && __atomic_load_n(&gSsGuard, __ATOMIC_ACQUIRE))) {
             value &= ~0x000101e0u;
             __atomic_fetch_add(&gSsBlocked, 1u, __ATOMIC_RELAXED);
         }
@@ -1130,23 +1178,101 @@ static Tb710fuOtgStatus *gStatusSvc = nullptr;
 static MmioRegion gXhciRegs = {};
 static MmioRegion gGicDist = {};
 
-static void pinUsbPortsOn()
+static constexpr const char *kTbPmForcedKey = "tb710fu-usb-pm-forced";
+
+static void attachNubPower(Tb710fuUsbHostNub *nub)
 {
-    static const char *const kPortClasses[2] = { "AppleUSB20XHCIPort", "AppleUSB30XHCIPort" };
-    for (unsigned c = 0; c < 2; ++c) {
-        OSDictionary *match = IOService::serviceMatching(kPortClasses[c]);
-        OSIterator *it = match ? IOService::getMatchingServices(match) : nullptr;
-        while (OSObject *obj = it ? it->getNextObject() : nullptr) {
-            if (IOService *port = OSDynamicCast(IOService, obj)) {
-                (void)port->setIdleTimerPeriod(0);
-                if (port->getPowerState() != 3ul) {
-                    (void)port->changePowerStateTo(3);
-                    (void)port->changePowerStateToPriv(3);
+    static IOPMPowerState kStates[2] = {
+        {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+        {1, kIOPMDeviceUsable, kIOPMPowerOn, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+    };
+    IOService *platform = IOService::getPlatform();
+    if (!nub || !platform) return;
+    nub->PMinit();
+    platform->joinPMtree(nub);
+    if (nub->registerPowerDriver(nub, kStates, 2) == kIOReturnSuccess) {
+        nub->makeUsable();
+        (void)nub->changePowerStateTo(1);
+        (void)nub->changePowerStateToPriv(1);
+    }
+}
+
+// Recursively hold the entire xHCI host subtree (root ports, hubs, hub ports,
+// downstream devices, and USB class drivers) powered on (UniXNU/QcomDwc3 + caihong).
+static void walkHostTreePower(IOService *parent, unsigned depth)
+{
+    if (!parent || depth > 16u) return;
+    OSIterator *it = parent->getChildIterator(gIOServicePlane);
+    if (!it) return;
+    while (OSObject *obj = it->getNextObject()) {
+        IOService *svc = OSDynamicCast(IOService, obj);
+        if (!svc || svc->isInactive() || svc->metaCast("IOUserClient")) continue;
+        const bool hasPm = (svc->getProperty("IOPowerManagement") != nullptr);
+        if (svc->metaCast("AppleUSBHostPort")) {
+            (void)svc->setIdleTimerPeriod(0);
+            if (hasPm) {
+                const bool first = !svc->getProperty(kTbPmForcedKey);
+                if (first || svc->getPowerState() < 3ul) {
+                    svc->makeUsable();
+                    (void)svc->changePowerStateTo(3);
+                    (void)svc->changePowerStateToPriv(3);
+                    if (first) {
+                        if (svc->getPowerState() < 3ul) {
+                            (void)svc->powerStateWillChangeTo(kIOPMPowerOn, 3, svc);
+                            (void)svc->setPowerState(3, svc);
+                            (void)svc->powerStateDidChangeTo(kIOPMPowerOn, 3, svc);
+                        }
+                        svc->setProperty(kTbPmForcedKey, kOSBooleanTrue);
+                    }
                 }
             }
+        } else if (svc->metaCast("IOUSBHostDevice")) {
+            if (hasPm && svc->getPowerState() < 2ul) {
+                svc->makeUsable();
+                (void)svc->changePowerStateTo(2);
+                (void)svc->changePowerStateToPriv(2);
+                if (!svc->getProperty(kTbPmForcedKey)) {
+                    (void)svc->powerStateDidChangeTo(kIOPMPowerOn, 3, parent);
+                    (void)svc->setPowerState(2, svc);
+                    svc->setProperty(kTbPmForcedKey, kOSBooleanTrue);
+                }
+            }
+        } else if (svc->metaCast("AppleUSBHub") || svc->metaCast("AppleUSBHostHub")) {
+            if (hasPm) {
+                const unsigned long targetPs = svc->maxCapabilityForDomainState(kIOPMPowerOn);
+                if (targetPs > 0 && svc->getPowerState() < targetPs) {
+                    svc->makeUsable();
+                    (void)svc->changePowerStateTo(targetPs);
+                    (void)svc->changePowerStateToPriv(targetPs);
+                    if (!svc->getProperty(kTbPmForcedKey)) {
+                        (void)svc->powerStateWillChangeTo(kIOPMPowerOn, targetPs, svc);
+                        (void)svc->setPowerState(targetPs, svc);
+                        (void)svc->powerStateDidChangeTo(kIOPMPowerOn, targetPs, svc);
+                        svc->setProperty(kTbPmForcedKey, kOSBooleanTrue);
+                    }
+                }
+            }
+        } else if (hasPm && !svc->getProperty(kTbPmForcedKey)) {
+            const unsigned long targetPs = svc->maxCapabilityForDomainState(kIOPMPowerOn);
+            if (targetPs > 0 && svc->getPowerState() < targetPs) {
+                svc->makeUsable();
+                (void)svc->changePowerStateTo(targetPs);
+                (void)svc->changePowerStateToPriv(targetPs);
+                (void)svc->powerStateWillChangeTo(kIOPMPowerOn, targetPs, svc);
+                (void)svc->setPowerState(targetPs, svc);
+                (void)svc->powerStateDidChangeTo(kIOPMPowerOn, targetPs, svc);
+            }
+            svc->setProperty(kTbPmForcedKey, kOSBooleanTrue);
         }
-        OSSafeReleaseNULL(it);
-        OSSafeReleaseNULL(match);
+        walkHostTreePower(svc, depth + 1u);
+    }
+    it->release();
+}
+
+static void pinUsbPortsOn()
+{
+    if (gHostCtrl && !gHostCtrl->isInactive()) {
+        walkHostTreePower(gHostCtrl, 0);
     }
 }
 
@@ -1222,7 +1348,9 @@ static bool prepareHostNub()
         nub->setDeviceMemory(ranges);
         nub->setName("usb-host0");
         nub->setProperty("bus-number", zero);
+        nub->setProperty("kUSBWakeExtraCurrentLimit", 1000ULL, 32);
         if (nub->attach(IOService::getPlatform())) {
+            attachNubPower(nub);
             gHostNub = nub;
             nub->registerService();
             printf("TB710FU OTG: registered persistent usb-host0\n");
@@ -1331,6 +1459,7 @@ static OtgRole enterHostMode()
         __atomic_store_n(&gSsWriteCount, 0u, __ATOMIC_RELAXED);
         for (unsigned i = 0; i < 8u; ++i) __atomic_store_n(&gSsWrites[i], 0u, __ATOMIC_RELAXED);
         const volatile uint32_t *preOp = gXhciRegs.va + capLen / 4u;
+        for (unsigned cnr = 0; cnr < 200u && (preOp[1] & (1u << 11)); ++cnr) IOSleep(5);
         printf("TB710FU OTG: pre-xhci ports=%08x/%08x cmd=%08x sts=%08x\n",
                preOp[0x400 / 4], preOp[0x410 / 4], preOp[0], preOp[1]);
         Tb710fuUsbHostNub::route(gHostNub, gXhciRegs.va + runtimeOffset / 4u,
@@ -1378,17 +1507,30 @@ static OtgRole enterHostMode()
             gbl.va[0x2c0 / 4] = (pipeBefore & ~((1u << 27) | (1u << 17))) | suspend;
             if (Usb3Phy::state.linkConfigured) {
                 gbl.va[kLinkLfpsRxTim] = (gbl.va[kLinkLfpsRxTim] & ~kLfpsU3ExitMask) | kLfpsU3Exit300ns;
+                const int usb3Mode = __atomic_load_n(&gUsb3Requested, __ATOMIC_ACQUIRE);
+                if (usb3Mode == 4 || usb3Mode == 8) {
+                    gbl.va[kLinkControl] = gbl.va[kLinkControl] | (1u << 10); // FORCE_GEN1 (5 Gbps)
+                }
             }
             gbl.va[0x100 / 4] = (gsbusBefore & 0x0000ffffu) | 0xbbbb0000u;
             gbl.va[0x12c / 4] = guctlBefore | (1u << 14) |
                 (Usb3Phy::state.sparseControl ? kSparseControl : 0u);
             if (Usb3Phy::state.guctl1Applied) {
-                gbl.va[0x11c / 4] = gbl.va[0x11c / 4] | kGuctl1HostQuirks;
+                uint32_t g1 = gbl.va[0x11c / 4] | kGuctl1HostBits;
+                const uint32_t gver = gbl.va[0x1a0 / 4];
+                if ((gbl.va[0x120 / 4] >> 16) == 0x3331u && gver >= 0x3137302au && gver != UINT32_MAX) {
+                    g1 = (g1 & ~kGuctl1El23Mask) | kGuctl1El23Val;
+                }
+                gbl.va[0x11c / 4] = g1;
+            }
+            if (Usb3Phy::state.gfladjApplied) {
+                gbl.va[0x630 / 4] = (gbl.va[0x630 / 4] & ~kGfladj30MhzMask) | kGfladj30MhzVal;
+                gbl.va[0x110 / 4] = gbl.va[0x110 / 4] | 1u | kGctlU2RstEcn;
             }
             barrier();
             if (Usb3Phy::state.sparseControl)
-                printf("TB710FU OTG: sparse post-xhci guctl=%08x guctl1=%08x\n",
-                       gbl.va[0x12c / 4], gbl.va[0x11c / 4]);
+                printf("TB710FU OTG: sparse post-xhci guctl=%08x guctl1=%08x gfladj=%08x\n",
+                       gbl.va[0x12c / 4], gbl.va[0x11c / 4], gbl.va[0x630 / 4]);
             volatile uint32_t *op = gXhciRegs.va + capLen / 4u;
             if (Usb3Phy::state.linkConfigured) {
                 // Clear U1/U2 LPM timeouts on SS Port 2 per SM8650 snps,dis-u1/u2-entry-quirk.
@@ -1425,6 +1567,17 @@ static OtgRole enterHostMode()
         }
         unmapMmio(scratch);
         unmapMmio(gbl);
+        if (gHostCtrl) {
+            gHostCtrl->makeUsable();
+            (void)gHostCtrl->changePowerStateTo(3);
+            (void)gHostCtrl->changePowerStateToPriv(3);
+            for (unsigned w = 0; w < 15 && gHostCtrl->getPowerState() < 3ul; ++w) IOSleep(10);
+            if (gHostCtrl->getPowerState() < 3ul) {
+                (void)gHostCtrl->powerStateWillChangeTo(kIOPMPowerOn, 3, gHostCtrl);
+                (void)gHostCtrl->setPowerState(3, gHostCtrl);
+                (void)gHostCtrl->powerStateDidChangeTo(kIOPMPowerOn, 3, gHostCtrl);
+            }
+        }
         pinUsbPortsOn();
         printf("TB710FU OTG: AppleUSBXHCI host controller STARTED on usb-host0!\n");
         return kRoleHost;

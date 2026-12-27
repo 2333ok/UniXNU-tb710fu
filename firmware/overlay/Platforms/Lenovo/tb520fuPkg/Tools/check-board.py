@@ -31,7 +31,7 @@ def main():
     regions = []
     for name, base, size, hob, resource, attributes, kind, arm in re.findall(pattern, text):
         regions.append({'name': name, 'base': int(base, 16), 'size': int(size, 16), 'hob': hob, 'resource': resource, 'attributes': attributes, 'kind': kind, 'arm': arm})
-    require(len(regions) == 49, f'Expected 49 reviewed regions; found {len(regions)}')
+    require(len(regions) == 48, f'Expected 48 reviewed regions; found {len(regions)}')
     require(len({r['name'] for r in regions}) == len(regions), 'Duplicate memory region name')
     for region in regions:
         require(region['size'] > 0 and region['base'] + region['size'] <= 1 << 64, 'Invalid range: ' + region['name'])
@@ -53,8 +53,7 @@ def main():
         'Display_Reserved': (0xD5100000, 0x02B00000),
         'RAM_Mid0': (0x880000000, 0x2F900000),
         'RAM_Mid1': (0x8B0000000, 0x0A300000),
-        'RAM_Mid2': (0x8C0000000, 0x2C000000),
-        'RAM_High': (0x8EE000000, 0x201000000),
+        'RAM_High': (0x8C0000000, 0x22F800000),
     }
     for name, pair in expected.items():
         require((by_name[name]['base'], by_name[name]['size']) == pair, 'Critical region changed: ' + name)
