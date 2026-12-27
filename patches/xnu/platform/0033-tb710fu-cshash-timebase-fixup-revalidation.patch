@@ -14,12 +14,8 @@ patches the 10-word mach_absolute_time routine in place.
 diff --git a/bsd/kern/ubc_subr.c b/bsd/kern/ubc_subr.c
 --- a/bsd/kern/ubc_subr.c
 +++ b/bsd/kern/ubc_subr.c
-@@ -102,7 +102,13 @@
- static int ubc_info_init_internal(struct vnode *vp, int withfsize, off_t filesize);
- static int ubc_umcallback(vnode_t, void *);
- static int ubc_msync_internal(vnode_t, off_t, off_t, off_t *, int, int *);
--static void ubc_cs_free(struct ubc_info *uip);
-+static void ubc_cs_free(struct ubc_info *uip);
+@@ -229,7 +229,13 @@
+ };
 +static void cs_timebase_fixup_hash(memory_object_offset_t offset, const void *data, size_t length,
 +    const struct cs_hash *md, union cs_hash_union *ctx);
 +static bool cs_timebase_fixup_present(memory_object_offset_t offset, const uint8_t *source,
@@ -27,8 +23,11 @@ diff --git a/bsd/kern/ubc_subr.c b/bsd/kern/ubc_subr.c
 +static void cs_timebase_fixup_restore_window(memory_object_offset_t offset, const uint8_t *source,
 +    size_t length, size_t start, size_t part, uint8_t *snapshot);
  
- static boolean_t ubc_cs_supports_multilevel_hash(struct cs_blob *blob);
- static kern_return_t ubc_cs_convert_to_multilevel_hash(struct cs_blob *blob);
+ 
+ /*
+  * Choose among different hash algorithms.
+  * Higher is better, 0 => don't use at all.
+  */
 @@ -6009,9 +6015,9 @@ cs_native4k_pass_run
  			}
  			struct cs_native4k_clock clock;
