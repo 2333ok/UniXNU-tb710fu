@@ -1,22 +1,22 @@
-Subject: [PATCH] DarwinBoot: stop painting the handoff band, keep the stage markers
+Subject: [PATCH] DarwinBoot: stop painting the handoff square, keep the stage markers
 
-Source: UniXNU/DarwinBoot@5243c68ec332a227fe3680cd5da6d5a0e127035c, Entry.S.
-The green bar and its orange/yellow/cyan/white repaints were the only way to
-see how far DarwinEnter had got. The kernel log now leaves on the TB710FU CDC
-endpoint, and the panel keeps that bar on screen after the kernel starts, so
-DarwinEnter now branches over the paint loop instead of filling the band: the
-framebuffer pointer in x4 is left alone, the cache-maintenance, MMU and TLB
-sequence is unchanged, and x0 (boot_args) / x1 (kernel entry) still reach the
-kernel branch untouched. The stage markers stay in the source because
-tools/ci_firmware.py audits all five of them; x12 is cleared so each repaint
-takes its existing cbz exit and paints nothing. No disk, persistent RAM,
-kernel, timer, security-policy or reset changes.
+Source: UniXNU/DarwinBoot@65b337aa6589121f6cea8305eef38aaa5d839146, Entry.S.
+The 24x24 green square was the only way to see how far DarwinEnter had got. The
+kernel log now leaves on the TB710FU CDC endpoint, and the panel keeps that
+square on screen after the kernel starts, so DarwinEnter now branches over the
+paint block instead of filling the square: the framebuffer pointer in x4 is left
+alone, the cache-maintenance, MMU and TLB sequence is unchanged, and x0
+(boot_args) / x1 (kernel entry) still reach the kernel branch untouched. The
+stage markers stay in the source because tools/ci_firmware.py audits all five
+of them; x12 is cleared so each repaint takes its existing cbz exit and paints
+nothing. No disk, persistent RAM, kernel, timer, security-policy or reset
+changes.
 
 diff --git a/DarwinBootPkg/Driver/Entry.S b/DarwinBootPkg/Driver/Entry.S
-index 2d34e4a..8ace910 100644
+index b026de5..1fcc80e 100644
 --- a/DarwinBootPkg/Driver/Entry.S
 +++ b/DarwinBootPkg/Driver/Entry.S
-@@ -24,15 +24,36 @@ ASM_FUNC(DarwinFlush)
+@@ -24,10 +24,30 @@ ASM_FUNC(DarwinFlush)
  2:
    ret
  
@@ -44,17 +44,19 @@ index 2d34e4a..8ace910 100644
    msr daifset, #15
 +  mov x12, xzr
 +  mov x13, x5
-   // Paint the top 1/16 of the framebuffer green (BGRA 0xFF00FF00)
+   mrs x6, ctr_el0
+   ubfx x6, x6, #16, #4
+   mov x7, #4
+@@ -36,7 +56,7 @@ ASM_FUNC(DarwinEnter)
+   // Paint and flush a 24x24 green square (BGRA 0xFF00FF00) in the bottom-right
+   // corner (slot 0 of 3: x=width-120, y=height-48; 12px gap, 24px edge margin)
    // before cache maintenance, MMU shutdown and the branch to the kernel.
 -  cbz x4, 2f
 +  b 2f
-   lsr x9, x5, #4
-   bic x9, x9, #7
-+  cbz x9, 2f
-   mov w10, #0xFF00
-   movk w10, #0xFF00, lsl #16
-   mov x11, x4
-@@ -56,16 +77,20 @@ ASM_FUNC(DarwinEnter)
+   ldr x9, [x0, #0x38]
+   cbz x9, 2f
+   ldr x10, [x0, #0x40]
+@@ -78,16 +98,20 @@ ASM_FUNC(DarwinEnter)
    cmp x4, x5
    b.lo 1b
    dsb sy

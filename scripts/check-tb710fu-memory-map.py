@@ -27,7 +27,7 @@ Usage (defaults find the clean tree next to this repository):
       --live-dts  ../unixnu-tb710fu-clean/.local/adt/live.dts \
       --twrp-dts  ../unixnu-tb710fu-clean/.local/twrp-fdt/twrp.dts \
       --board     board.toml \
-      --uefi-memmap firmware/overlay/Platforms/Lenovo/tb710fuPkg/Library/MemoryMapLib/MemoryMapLib.c
+      --uefi-memmap firmware/overlay/Platforms/Lenovo/tb520fuPkg/Library/MemoryMapLib/MemoryMapLib.c
 
 Add --adt path/to/kernel.macho.adt to also verify the built sidecar. Exit
 status is 0 only when every check is PASS.
@@ -340,7 +340,7 @@ def main() -> int:
     parser.add_argument('--twrp-dts', type=Path, default=clean / '.local/twrp-fdt/twrp.dts')
     parser.add_argument('--board', type=Path, default=here / 'board.toml')
     parser.add_argument('--uefi-memmap', type=Path,
-                        default=here / 'firmware/overlay/Platforms/Lenovo/tb710fuPkg/Library/MemoryMapLib/MemoryMapLib.c')
+                        default=here / 'firmware/overlay/Platforms/Lenovo/tb520fuPkg/Library/MemoryMapLib/MemoryMapLib.c')
     parser.add_argument('--adt', type=Path, help='optional built kernel.macho.adt')
     parser.add_argument('--allow-smaller', action='store_true', help='do not require the window to be the largest free run')
     args = parser.parse_args()

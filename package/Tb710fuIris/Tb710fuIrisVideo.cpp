@@ -539,8 +539,9 @@ bool waitInit(void *, unsigned ms)
 void signalInit(void *) { v.initSignalled = true; IOLockWakeup(v.lock, &v.initSignalled, false); }
 void scheduleWork(uint64_t *slot, unsigned ms)
 {
-    *slot = nowMs() + ms;
-    if (!*slot) *slot = 1;
+    uint64_t at = nowMs() + ms;
+    if (!at) at = 1;
+    __atomic_store_n(slot, at, __ATOMIC_RELEASE);
     __atomic_store_n(&v.workPending, 1u, __ATOMIC_RELEASE);
     thread_wakeup((event_t)&v.workPending);
 }

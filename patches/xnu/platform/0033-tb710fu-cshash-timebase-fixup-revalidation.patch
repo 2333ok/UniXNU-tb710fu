@@ -14,7 +14,7 @@ patches the 10-word mach_absolute_time routine in place.
 diff --git a/bsd/kern/ubc_subr.c b/bsd/kern/ubc_subr.c
 --- a/bsd/kern/ubc_subr.c
 +++ b/bsd/kern/ubc_subr.c
-@@ -102,7 +102,9 @@
+@@ -102,7 +102,13 @@
  static int ubc_info_init_internal(struct vnode *vp, int withfsize, off_t filesize);
  static int ubc_umcallback(vnode_t, void *);
  static int ubc_msync_internal(vnode_t, off_t, off_t, off_t *, int, int *);
@@ -22,10 +22,14 @@ diff --git a/bsd/kern/ubc_subr.c b/bsd/kern/ubc_subr.c
 +static void ubc_cs_free(struct ubc_info *uip);
 +static void cs_timebase_fixup_hash(memory_object_offset_t offset, const void *data, size_t length,
 +    const struct cs_hash *md, union cs_hash_union *ctx);
++static bool cs_timebase_fixup_present(memory_object_offset_t offset, const uint8_t *source,
++    size_t length);
++static void cs_timebase_fixup_restore_window(memory_object_offset_t offset, const uint8_t *source,
++    size_t length, size_t start, size_t part, uint8_t *snapshot);
  
  static boolean_t ubc_cs_supports_multilevel_hash(struct cs_blob *blob);
  static kern_return_t ubc_cs_convert_to_multilevel_hash(struct cs_blob *blob);
-@@ -6009,9 +6011,9 @@ cs_native4k_pass_run
+@@ -6009,9 +6015,9 @@ cs_native4k_pass_run
  			}
  			struct cs_native4k_clock clock;
  			cs_native4k_clock_start(&clock);
@@ -38,7 +42,7 @@ diff --git a/bsd/kern/ubc_subr.c b/bsd/kern/ubc_subr.c
  			if (bcmp(expected, digest, md->cs_size)) {
  				cs_native4k_clock_stop(&clock, (uint64_t)length);
  				os_atomic_inc(&cs_validate_page_bad_hash, relaxed);
-@@ -6022,9 +6024,9 @@
+@@ -6022,9 +6028,9 @@
  			for (size_t sub = 0; sub < length; sub += PAGE_SIZE) {
  				size_t bytes = MIN((size_t)PAGE_SIZE, length - sub);
  				vm_size_t index = (offset + sub) >> PAGE_SHIFT;
@@ -51,7 +55,7 @@ diff --git a/bsd/kern/ubc_subr.c b/bsd/kern/ubc_subr.c
  				memcpy((void *)(pass->storage + index * md->cs_size), digest, md->cs_size);
  			}
  			cs_native4k_clock_stop(&clock, 2 * (uint64_t)length);
-@@ -6590,16 +6592,17 @@ cs_native4k_lazy_block
+@@ -6590,16 +6596,17 @@ cs_native4k_lazy_block
  		if (expected != NULL) {
  			struct cs_native4k_clock clock;
  			cs_native4k_clock_start(&clock);
@@ -75,7 +79,7 @@ diff --git a/bsd/kern/ubc_subr.c b/bsd/kern/ubc_subr.c
  					memcpy(derived[sub >> PAGE_SHIFT], digest, md->cs_size);
  				}
  			}
-@@ -6949,19 +6952,20 @@ cs_validate_hash
+@@ -6949,19 +6956,20 @@ cs_validate_hash
  				unsigned char partial_digest[CS_HASH_MAX_SIZE];
  				size_t partial_size = MIN(size - i, (1U << blob->csb_hash_firstlevel_pageshift));
  
@@ -103,7 +107,7 @@ diff --git a/bsd/kern/ubc_subr.c b/bsd/kern/ubc_subr.c
  
  		asha1 = (const uint32_t *) actual_hash;
  		esha1 = (const uint32_t *) expected_hash;
-@@ -7158,15 +7162,159 @@ cs_text_fixup_signed_copy
+@@ -7158,15 +7166,158 @@ cs_text_fixup_signed_copy
  			}
  			memcpy(snapshot, data, length);
  		}
@@ -263,7 +267,6 @@ diff --git a/bsd/kern/ubc_subr.c b/bsd/kern/ubc_subr.c
 +	}
 +}
 +
-+/*
 +/*
 + * Applies the fixups that fall in this validated page of vp. kva is a writable kernel address of the page. Returns the
 + * number of fixups written, so the caller makes the instruction cache coherent.

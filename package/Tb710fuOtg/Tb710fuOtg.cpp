@@ -218,6 +218,32 @@ bool ensureSmmuCoherent(bool enable)
     MmioRegion smmu = {};
     IOLock *smmuLock = nullptr;
     bool ok = false;
+    // Allocate and prepare the Stage-1 table before taking the shared APPS SMMU
+    // lock: IOBufferMemoryDescriptor::withOptions() and prepare() may sleep, and
+    // the lock is shared with Audio/Iris/Camera/Wi-Fi. Never sleep while held.
+    if (enable && !gSmmuTable) {
+        IOBufferMemoryDescriptor *table = IOBufferMemoryDescriptor::withOptions(
+            static_cast<IOOptionBits>(kIODirectionInOut) | static_cast<IOOptionBits>(kIOMemoryPhysicallyContiguous),
+            4096, 4096);
+        uint64_t *words = nullptr;
+        if (table && table->prepare() == kIOReturnSuccess)
+            words = static_cast<uint64_t *>(table->getBytesNoCopy());
+        if (words) {
+            bzero(words, 4096);
+            // 1 GiB blocks for 2..64 GiB: AF=1 (bit 10), SH=3 ISH (bits 9:8), AP=1 RW (bit 6), AttrIdx=0 (WB-RA-WA), Block=1.
+            for (uint64_t i = 2; i < 64; ++i) {
+                words[i] = (i << 30) | (1ULL << 10) | (3ULL << 8) | (1ULL << 6) | 1ULL;
+            }
+            for (uintptr_t at = reinterpret_cast<uintptr_t>(words);
+                 at < reinterpret_cast<uintptr_t>(words) + 4096; at += 64) {
+                __asm__ volatile("dc cvac, %0" :: "r"(at) : "memory");
+            }
+            barrier();
+            gSmmuTable = table;
+        } else {
+            OSSafeReleaseNULL(table);
+        }
+    }
     if (!mapMmio(smmu, kSmmuBase, kSmmuBytes)) return false;
 
     // Shared APPS SMMU with Audio/Iris/Camera/Wi-Fi: serialize bank discovery and
@@ -306,26 +332,7 @@ bool ensureSmmuCoherent(bool enable)
         volatile uint32_t *cb = smmu.va + (pages + gSmmuBank) * 1024u;
         if (enable) {
             clearSmmuContextFault(cb, "entry");
-            if (!gSmmuTable) {
-                gSmmuTable = IOBufferMemoryDescriptor::withOptions(
-                    static_cast<IOOptionBits>(kIODirectionInOut) | static_cast<IOOptionBits>(kIOMemoryPhysicallyContiguous),
-                    4096, 4096);
-                if (!gSmmuTable || gSmmuTable->prepare() != kIOReturnSuccess) {
-                    OSSafeReleaseNULL(gSmmuTable);
-                    break;
-                }
-                uint64_t *table = static_cast<uint64_t *>(gSmmuTable->getBytesNoCopy());
-                bzero(table, 4096);
-                // 1 GiB blocks for 2..64 GiB: AF=1 (bit 10), SH=3 ISH (bits 9:8), AP=1 RW (bit 6), AttrIdx=0 (WB-RA-WA), Block=1.
-                for (uint64_t i = 2; i < 64; ++i) {
-                    table[i] = (i << 30) | (1ULL << 10) | (3ULL << 8) | (1ULL << 6) | 1ULL;
-                }
-                for (uintptr_t at = reinterpret_cast<uintptr_t>(table);
-                     at < reinterpret_cast<uintptr_t>(table) + 4096; at += 64) {
-                    __asm__ volatile("dc cvac, %0" :: "r"(at) : "memory");
-                }
-                barrier();
-            }
+            if (!gSmmuTable) break;
             const uint64_t tablePa = gSmmuTable->getPhysicalSegment(0, nullptr, 0);
             if (!gSmmuRestorePending) {
                 gSmmuSavedSctlr = cb[kCbSctlr / 4];
@@ -1227,6 +1234,23 @@ OSDefineMetaClassAndStructors(Tb710fuOtgStatus, IOService)
 namespace {
 
 // ---------------------------------------------------------------------------
+// Role Manager
+// ---------------------------------------------------------------------------
+static uint32_t gOtgMode = 0;
+static IOLock *gRoleLock = nullptr;
+static int gRoleWanted = kRoleDevice;
+static int gRoleApplied = kRoleDevice;
+// Only valid UCSI reports set this, under gRoleLock. A missing report or a
+// peripheral that has not enumerated yet is not a cable disconnect.
+static bool gCableDetached = false;
+static int gOtgStage = 0;
+static uint32_t gLastUcsiStatus = 0;
+static Tb710fuUsbHostNub *gHostNub = nullptr;
+static IOService *gHostCtrl = nullptr;
+static Tb710fuOtgStatus *gStatusSvc = nullptr;
+static MmioRegion gXhciRegs = {};
+
+// ---------------------------------------------------------------------------
 // Host ISO Services: secondary Interrupter 1/2 dispatch on AppleUSBXHCI's WorkLoop
 // (mirrors UniXNU/QcomDwc3). No GIC ISPENDR, no independent polling kernel thread,
 // and no unconditional isoch drain from spiIsr or primary interrupt end.
@@ -1237,6 +1261,7 @@ static uint64_t gXhciLastDbAbs = 0;
 static uint64_t gHostIsoLastActivity = 0;
 static bool gHostIsoServicesUp = false;
 static constexpr uint64_t kIdleWindowNs = 20ull * 1000 * 1000; // 20 ms
+void stopHostIsoServices();
 
 // Call an original AppleUSBXHCI vtable slot with PAC authentication.
 template <typename Fn>
@@ -1303,7 +1328,9 @@ static bool serviceSecondaryInterrupts()
         if (IoFn fn = xhciOriginalMethod<IoFn>(tb710fu_otg_abi::kSlotIoInterrupt)) {
             uint64_t prev = normalBefore;
             for (unsigned pass = 0; pass < 16u; ++pass) {
-                fn(gHostCtrl, nullptr, 0);
+                // Pass a real event source (never nullptr) so AppleUSBXHCI cannot
+                // dereference a null IOInterruptEventSource in its handler.
+                fn(gHostCtrl, gSecondaryIsoSource, 0);
                 const uint64_t now = readReg64LoHi(normal + 6);
                 if (!((prev ^ now) & ~15ull) && !(normal[0] & 1u)) break;
                 prev = now;
@@ -1325,7 +1352,9 @@ static void tb710fu_secondaryTimerAction(OSObject *, IOTimerEventSource *timer)
     const uint64_t dbAbs = __atomic_load_n(&gXhciLastDbAbs, __ATOMIC_ACQUIRE);
     const uint64_t latest = dbAbs > gHostIsoLastActivity ? dbAbs : gHostIsoLastActivity;
     const bool fast = latest != 0ull && now >= latest && (now - latest) < kIdleWindowNs;
-    timer->setTimeoutUS(fast ? 100u : 4000u);
+    // 1 ms idle poll: AppleUSBAudio runs 1 ms service intervals, so a 4 ms
+    // timeout after the fast window drains underruns the first isoch frame.
+    timer->setTimeoutUS(fast ? 100u : 1000u);
 }
 
 static bool startHostIsoServices(IOService *host)
@@ -1346,26 +1375,10 @@ static bool startHostIsoServices(IOService *host)
     gXhciLastDbAbs = 0;
     gHostIsoLastActivity = mach_absolute_time();
     gHostIsoServicesUp = true;
-    gSecondaryTimer->setTimeoutMS(4);
+    gSecondaryTimer->setTimeoutMS(1);
     return true;
 }
 
-// ---------------------------------------------------------------------------
-// Role Manager
-// ---------------------------------------------------------------------------
-static uint32_t gOtgMode = 0;
-static IOLock *gRoleLock = nullptr;
-static int gRoleWanted = kRoleDevice;
-static int gRoleApplied = kRoleDevice;
-// Only valid UCSI reports set this, under gRoleLock. A missing report or a
-// peripheral that has not enumerated yet is not a cable disconnect.
-static bool gCableDetached = false;
-static int gOtgStage = 0;
-static uint32_t gLastUcsiStatus = 0;
-static Tb710fuUsbHostNub *gHostNub = nullptr;
-static IOService *gHostCtrl = nullptr;
-static Tb710fuOtgStatus *gStatusSvc = nullptr;
-static MmioRegion gXhciRegs = {};
 
 static constexpr const char *kTbPmForcedKey = "tb710fu-usb-pm-forced";
 

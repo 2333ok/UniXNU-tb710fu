@@ -83,7 +83,23 @@ def prepare(deps, dest, panic_hold):
     git(unixnu, 'apply', patches / 'unixnu-swapin.patch')
     git(unixnu, 'apply', patches / 'unixnu-ubsan.patch')
     git(unixnu, 'apply', '--directory=scripts/linux', board / 'tools/linux/tb520fu/cc-kext.patch')
-    git(unixnu / 'drivers/DarwinBoot', 'apply', patches / 'DarwinBoot.patch')
+    darwinboot = unixnu / 'drivers/DarwinBoot'
+    bootloader = pins['darwin_boot']['commit']
+    if git(darwinboot, 'rev-parse', 'HEAD') != bootloader:
+        repository = pins['darwin_boot']['repository']
+        for remote in ('origin', f'https://github.com/{repository}.git'):
+            try:
+                git(darwinboot, 'fetch', '--depth', '1', remote, bootloader)
+                break
+            except subprocess.CalledProcessError:
+                continue
+        else:
+            raise SystemExit('Could not fetch DarwinBoot ' + bootloader)
+        git(darwinboot, 'checkout', '--detach', bootloader)
+    actual = git(darwinboot, 'rev-parse', 'HEAD')
+    if actual != bootloader:
+        raise SystemExit('DarwinBoot checkout differs from upstream.lock.json: ' + actual)
+    git(darwinboot, 'apply', patches / 'DarwinBoot.patch')
     checkout(inputs / 'Adreno740', work / 'Adreno740', 'fabdf173f4de125f4e5d09c961539658694e95f6')
     git(work / 'Adreno740', 'apply', patches / 'Adreno740.patch')
     git(work / 'Adreno740', 'apply', patches / 'Adreno740-smmu.patch')
