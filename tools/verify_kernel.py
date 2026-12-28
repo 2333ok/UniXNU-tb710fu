@@ -10,6 +10,9 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCK = json.loads((ROOT / 'upstream.lock.json').read_text())
+# 0022 mounts the board's CoreAudio HAL from Data's /private/var/ngpu/audio over /Library/Audio/Plug-Ins/HAL. On macOS only
+# native_owner_macos_gpu_addon runs; the iPadOS-only native_gpu_addon_prepare is dead-stripped, which drops these literals.
+AUDIO_HAL_MARKERS = (b'/private/var/ngpu/audio', b'/Library/Audio/Plug-Ins/HAL')
 
 
 def require(condition, message):
@@ -46,6 +49,9 @@ def verify_image(data, stage, report, lock=LOCK):
         position += size
     require(position == 32 + command_bytes, 'Inconsistent Mach-O command count')
     digest = hashlib.sha256(data).hexdigest()
+    missing_audio = [marker.decode() for marker in AUDIO_HAL_MARKERS if marker + b'\0' not in data]
+    require(not missing_audio, 'Kernel image lacks the TB710FU audio HAL mount strings (0022 must be reached on the macOS boot path): '
+            + ', '.join(missing_audio))
     if stage == 'native-only':
         require(report.get('mode') == 'native-only' and report.get('prelink_skipped') is True, 'Missing official native-only record')
         require(report.get('native_sha256') == digest and report.get('candidate_sha256') == digest, 'Native record hash mismatch')

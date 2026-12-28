@@ -1,8 +1,8 @@
 diff --git a/bsd/kern/kern_exec.c b/bsd/kern/kern_exec.c
-index 8d5a1c2..3f4b9e1 100644
+index 846ef93..0d7e4b5 100644
 --- a/bsd/kern/kern_exec.c
 +++ b/bsd/kern/kern_exec.c
-@@ -7664,6 +7664,12 @@ native_gpu_addon_prepare(proc_t p, user_addr_t scratch)
+@@ -8837,6 +8837,12 @@ native_gpu_addon_prepare(proc_t p, user_addr_t scratch)
  	    "7570.iPadOS_17_Flat_Background-1024w-1366h@2x~ipad.ca/assets/J120.HEIC",
  	    "/Library/Wallpaper/Collections/iPadOS_17~ipad.wallpaperCollection/Wallpapers/7570.iPadOS_17_Flat-1024w-1366h@2x~ipad.wallpaper/"
  	    "7570.iPadOS_17_Flat_Background-1024w-1366h@2x~ipad.ca/J120.png", &native_gpu_addon3_stage, &native_gpu_addon3_status);
@@ -15,3 +15,23 @@ index 8d5a1c2..3f4b9e1 100644
  	native_cryptex_os_view(p, scratch);
  	native_gestalt_cache_drop(p, scratch);
  	native_ls_store_drop(p, scratch);
+@@ -9552,6 +9558,19 @@ native_owner_macos_gpu_addon(proc_t p, user_addr_t scratch)
+ 		return;
+ 	}
+ 	native_gpu_addon_install(p, scratch);
++	/* Mount the board's CoreAudio HAL speaker plugin into /Library/Audio/Plug-Ins/HAL. The addon's audio/ files are written to
++	 * /private/var/ngpu/audio by the install above; native_gpu_addon_prepare, where iPadOS mounts them, never runs on macOS.
++	 * The mount point is made first if the Data seed has none. Never fatal; stage and status as native_gpu_addon_mount records them. */
++	static const char audio_source[] = "/private/var/ngpu/audio", audio_point[] = "/Library/Audio/Plug-Ins/HAL";
++	static volatile int native_gpu_addon4_stage = 0, native_gpu_addon4_status = -1;
++	int audio_parents = native_gpu_addon_parents(p, scratch, "/Library/Audio/Plug-Ins/HAL/.keep");
++	if (!audio_parents) {
++		native_gpu_addon_mount(p, scratch, 0xa00, audio_source, sizeof(audio_source), audio_point, sizeof(audio_point),
++		    "/Library/Audio/Plug-Ins/HAL", "/Library/Audio/Plug-Ins/HAL/Tb710fuAudio.driver/Contents/Info.plist",
++		    &native_gpu_addon4_stage, &native_gpu_addon4_status);
++	} else {
++		native_gpu_addon4_status = audio_parents;
++	}
+ 	/* The plugin is a file of the Data volume's /Library/GPUBundles (GPUBundles/ files of the addon), not a union view. */
+ 	vnode_t probe = NULLVP;
+ 	native_gpu_addon_stage = 1;
