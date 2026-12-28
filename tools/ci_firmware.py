@@ -624,6 +624,15 @@ def main():
                 raise SystemExit('Excluded vendor module present in the UFS/USB volume: ' + name['inf'])
     overlay = [{'path': str(path.relative_to(ROOT / 'firmware/overlay')), 'sha256': hashlib.sha256(path.read_bytes()).hexdigest()}
                for path in sorted((ROOT / 'firmware/overlay').rglob('*')) if path.is_file() and '__pycache__' not in path.parts]
+    # 0039-unixnu-ramdisk-shim-fat.patch is routed unconditionally into
+    # framework_patches: every variant must carry the BootShim 0xB9000000 FAT
+    # probe, or the temporary fastboot boot image cannot publish payload.fat.
+    ramdisk_src = source / 'package/UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.c'
+    if not ramdisk_src.is_file():
+        raise SystemExit('UniXNURamDiskDxe source missing after build')
+    ramdisk_text = ramdisk_src.read_text()
+    if ('TB520FU-EARLY01!' not in ramdisk_text) or ('0x7B2560CBU' not in ramdisk_text):
+        raise SystemExit('UniXNURamDiskDxe BootShim 0xB9000000 FAT patch (0039) missing from built source')
     # Also verify the patched DarwinBoot made it into the FD. Its FILE_GUID is
     # 1B64AF87-8415-4B57-9B16-680D70913B9F; the LZMA variant must show the new
     # DARWINBOOT strings, which we check against the built module's source.

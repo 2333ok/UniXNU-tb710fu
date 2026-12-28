@@ -1,0 +1,173 @@
+Subject: [PATCH] UniXNURamDiskDxe: mount BootShim FAT at 0xB9000000 for fastboot boot
+
+Source: UniXNU/UniXNU@0c1bac3d51a3009dca1708b15a5198f4b43d057a, package/UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.c
+
+The cloud uefi-lzma.fd image is booted with a temporary `fastboot boot`, where
+the paired BootShim stages the 80 MiB payload.fat at 0xB9000000 (header magic
+"TB520FU-EARLY01!" at offset 128, 0x55AA boot signature and CRC32 0x7B2560CB).
+Without this patch UniXNURamDiskDxe finds no useful /chosen initrd range and
+never publishes the ramdisk, so HA2BBB77 reports "no boot entry found".
+
+PublishInitrd() now supports both handoff paths:
+- Path A: when the FDT initrd end is at or below 0xB9000000, validate the
+  BootShim FAT copy at 0xB9000000 (magic, 0x55AA, CRC32 0x7B2560CB) and
+  publish the 0x5000000 byte window as the read-only block device.
+- Path B: otherwise require a persistent vendor_boot_b payload.fat of at
+  least 1 MiB with the same magic and 0x55AA signature, rounding the length
+  up to a whole sector as before.
+
+The install status is no longer kept in a DEBUG-only variable, so the driver
+builds cleanly under -Werror in both DEBUG and RELEASE configurations.
+
+---
+ package/UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.c | 74 ++++++++++++++++++++++++++++++++++--------------------
+ 1 file changed, 44 insertions(+), 30 deletions(-)
+
+diff --git a/package/UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.c b/package/UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.c
+index cd2a9e0..c66c88f 100644
+--- a/package/UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.c
++++ b/package/UniXNUPkg/Driver/UniXNURamDiskDxe/UniXNURamDiskDxe.c
+@@ -1,6 +1,10 @@
+ /** @file
+   Publish the FAT initrd from a Mu-Silicium FDT handoff as a read-only block device.
+ 
++  Supports both:
++  - Temporary fastboot boot combined image (BootShim FAT copy at 0xB9000000 with CRC check)
++  - Persistent B-slot vendor_boot_b FAT passed directly in /chosen/linux,initrd-{start,end}
++
+   SPDX-License-Identifier: BSD-2-Clause
+ **/
+ 
+@@ -14,7 +18,6 @@
+ #include <Protocol/BlockIo.h>
+ #include <Protocol/DevicePath.h>
+ 
+-// Mu-Silicium SEC stores the incoming x0 value in this HOB as a UINT64.
+ STATIC CONST EFI_GUID mEntryArgHobGuid = {
+   0xDAEE82E6, 0x8090, 0x4E72, { 0xBF, 0xB9, 0x78, 0xC1, 0x3C, 0xD4, 0xE3, 0x59 }
+ };
+@@ -134,7 +137,6 @@ PublishInitrd (
+   IN CONST VOID  *Fdt
+   )
+ {
+-  EFI_STATUS  Status;
+   INT32       Chosen;
+   CONST VOID  *StartProp;
+   CONST VOID  *EndProp;
+@@ -143,10 +145,12 @@ PublishInitrd (
+   UINT64      Start;
+   UINT64      End;
+   EFI_HANDLE  Handle;
++  CONST UINT8 *Sector;
++  UINT32      Crc;
++  BOOLEAN     MountedTemp;
+ 
+   Chosen = FdtPathOffset (Fdt, "/chosen");
+   if (Chosen < 0) {
+-    DEBUG ((DEBUG_ERROR, "UNIXNURAMDISK: no /chosen\n"));
+     return;
+   }
+ 
+@@ -155,28 +159,43 @@ PublishInitrd (
+   if ((StartProp == NULL) || (EndProp == NULL) ||
+       ((StartLength != 4) && (StartLength != 8)) || ((EndLength != 4) && (EndLength != 8)))
+   {
+-    DEBUG ((DEBUG_ERROR, "UNIXNURAMDISK: no initrd in /chosen\n"));
+     return;
+   }
+ 
+   Start = ReadCells (StartProp, StartLength / 4);
+   End   = ReadCells (EndProp, EndLength / 4);
+-  if (End <= Start) {
+-    DEBUG ((DEBUG_ERROR, "UNIXNURAMDISK: empty initrd 0x%lx-0x%lx\n", Start, End));
++  if ((Start < 0x80000000ULL) || (Start >= End) || (End > 0x100000000ULL)) {
+     return;
+   }
+ 
+-  //
+-  // The bootloader does not always end the initrd on a sector boundary: the
+-  // nubia NX769J hands over an end address whose low bits are 0x430. Round the
+-  // published length up instead of refusing the ramdisk; the bytes between the
+-  // real end and the rounded end are inside the RAM the bootloader reserved for
+-  // the initrd, and the volume is read-only.
+-  //
+-  if (((End - Start) % RAM_BLOCK_SIZE) != 0) {
+-    UINT64  Rounded = ((End - Start) + RAM_BLOCK_SIZE - 1) / RAM_BLOCK_SIZE * RAM_BLOCK_SIZE;
+-    DEBUG ((DEBUG_WARN, "UNIXNURAMDISK: initrd 0x%lx-0x%lx rounded to 0x%lx bytes\n", Start, End, Rounded));
+-    End = Start + Rounded;
++  MountedTemp = FALSE;
++  // Path A: temporary fastboot boot combined image (BootShim staged 80 MiB FAT at 0xB9000000).
++  if (End <= 0xB9000000ULL) {
++    Sector = (CONST UINT8 *)(UINTN)0xB9000000ULL;
++    if ((CompareMem (Sector + 128, "TB520FU-EARLY01!", 16) == 0) &&
++        (Sector[510] == 0x55) && (Sector[511] == 0xAA) &&
++        !EFI_ERROR (gBS->CalculateCrc32 ((VOID *)(UINTN)0xB9000000ULL, 0x5000000U, &Crc)) &&
++        (Crc == 0x7B2560CBU))
++    {
++      Start = 0xB9000000ULL;
++      End   = Start + 0x5000000ULL;
++      MountedTemp = TRUE;
++    }
++  }
++
++  // Path B: persistent vendor_boot_b carries payload.fat directly as the vendor ramdisk.
++  if (!MountedTemp) {
++    Sector = (CONST UINT8 *)(UINTN)Start;
++    if (((End - Start) < 0x100000ULL) ||
++        (CompareMem (Sector + 128, "TB520FU-EARLY01!", 16) != 0) ||
++        (Sector[510] != 0x55) || (Sector[511] != 0xAA))
++    {
++      return;
++    }
++    if (((End - Start) % RAM_BLOCK_SIZE) != 0) {
++      UINT64 Rounded = ((End - Start) + RAM_BLOCK_SIZE - 1) / RAM_BLOCK_SIZE * RAM_BLOCK_SIZE;
++      End = Start + Rounded;
++    }
+   }
+ 
+   mRamBase                = (UINT8 *)(UINTN)Start;
+@@ -191,15 +210,14 @@ PublishInitrd (
+   mMedia.LastBlock        = (End - Start) / RAM_BLOCK_SIZE - 1;
+ 
+   Handle = NULL;
+-  Status = gBS->InstallMultipleProtocolInterfaces (
+-                  &Handle,
+-                  &gEfiDevicePathProtocolGuid,
+-                  &mDevicePath,
+-                  &gEfiBlockIoProtocolGuid,
+-                  &mBlockIo,
+-                  NULL
+-                  );
+-  DEBUG ((DEBUG_ERROR, "UNIXNURAMDISK: initrd block device 0x%lx size 0x%lx %r\n", Start, End - Start, Status));
++  (VOID)gBS->InstallMultipleProtocolInterfaces (
++               &Handle,
++               &gEfiDevicePathProtocolGuid,
++               &mDevicePath,
++               &gEfiBlockIoProtocolGuid,
++               &mBlockIo,
++               NULL
++               );
+ }
+ 
+ EFI_STATUS
+@@ -214,7 +232,6 @@ UniXNURamDiskDxeEntry (
+ 
+   Hob = GetFirstGuidHob (&mEntryArgHobGuid);
+   if (Hob == NULL) {
+-    DEBUG ((DEBUG_ERROR, "UNIXNURAMDISK: no entry argument HOB\n"));
+     return EFI_SUCCESS;
+   }
+ 
+@@ -224,12 +241,9 @@ UniXNURamDiskDxeEntry (
+ 
+   Dtb = ReadUnaligned64 ((CONST UINT64 *)GET_GUID_HOB_DATA (Hob));
+   if ((Dtb == 0) || ((Dtb & 3) != 0) || (FdtCheckHeader ((VOID *)(UINTN)Dtb) != 0)) {
+-    DEBUG ((DEBUG_ERROR, "UNIXNURAMDISK: x0 0x%lx is not a device tree\n", Dtb));
+     return EFI_SUCCESS;
+   }
+ 
+-  DEBUG ((DEBUG_ERROR, "UNIXNURAMDISK: device tree at 0x%lx, %u bytes\n", Dtb, (UINT32)FdtTotalSize ((VOID *)(UINTN)Dtb)));
+-
+   PublishInitrd ((VOID *)(UINTN)Dtb);
+   return EFI_SUCCESS;
+ }
