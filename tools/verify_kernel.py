@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LOCK = json.loads((ROOT / 'upstream.lock.json').read_text())
 # 0022 mounts the board's CoreAudio HAL from Data's /private/var/ngpu/audio over /Library/Audio/Plug-Ins/HAL. On macOS only
 # native_owner_macos_gpu_addon runs; the iPadOS-only native_gpu_addon_prepare is dead-stripped, which drops these literals.
+# New builds opt in by passing require_audio_hal as true; pinned pre-0022 artifacts verified by legacy tools keep passing.
 AUDIO_HAL_MARKERS = (b'/private/var/ngpu/audio', b'/Library/Audio/Plug-Ins/HAL')
 
 
@@ -20,7 +21,13 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def verify_image(data, stage, report, lock=LOCK):
+def require_audio_hal_markers(data):
+    missing = [marker.decode() for marker in AUDIO_HAL_MARKERS if marker + b'\0' not in data]
+    require(not missing, 'Kernel image lacks the TB710FU audio HAL mount strings (0022 must be reached on the macOS boot path): '
+            + ', '.join(missing))
+
+
+def verify_image(data, stage, report, lock=LOCK, require_audio_hal=False):
     require(len(data) >= 32, 'Truncated Mach-O header')
     require(len(data) <= 256 * 1024 * 1024, 'Kernel exceeds the production loader file limit')
     magic, cpu, subtype, kind, count, command_bytes, flags, reserved = struct.unpack_from('<8I', data)
@@ -49,9 +56,8 @@ def verify_image(data, stage, report, lock=LOCK):
         position += size
     require(position == 32 + command_bytes, 'Inconsistent Mach-O command count')
     digest = hashlib.sha256(data).hexdigest()
-    missing_audio = [marker.decode() for marker in AUDIO_HAL_MARKERS if marker + b'\0' not in data]
-    require(not missing_audio, 'Kernel image lacks the TB710FU audio HAL mount strings (0022 must be reached on the macOS boot path): '
-            + ', '.join(missing_audio))
+    if require_audio_hal:
+        require_audio_hal_markers(data)
     if stage == 'native-only':
         require(report.get('mode') == 'native-only' and report.get('prelink_skipped') is True, 'Missing official native-only record')
         require(report.get('native_sha256') == digest and report.get('candidate_sha256') == digest, 'Native record hash mismatch')

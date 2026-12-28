@@ -235,7 +235,7 @@ def main():
     native = args.mode == 'native'
     from verify_kernel import verify_image
     official = json.loads(kernel.with_suffix('.json').read_text())
-    checked = verify_image(data, 'native-only' if native else 'prelinked', official)
+    checked = verify_image(data, 'native-only' if native else 'prelinked', official, require_audio_hal=True)
     record = {'stage': 'native-only' if native else 'prelinked', 'profile': PROFILE,
               'source_commit': actual, 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest(),
               'cpu_subtype': checked['cpu_subtype'], 'mach_o_filetype': checked['mach_o_filetype'],

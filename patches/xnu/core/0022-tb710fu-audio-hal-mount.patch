@@ -1,5 +1,5 @@
 diff --git a/bsd/kern/kern_exec.c b/bsd/kern/kern_exec.c
-index 846ef93..0d7e4b5 100644
+index 846ef93..9edc7bf 100644
 --- a/bsd/kern/kern_exec.c
 +++ b/bsd/kern/kern_exec.c
 @@ -8837,6 +8837,12 @@ native_gpu_addon_prepare(proc_t p, user_addr_t scratch)
@@ -15,7 +15,7 @@ index 846ef93..0d7e4b5 100644
  	native_cryptex_os_view(p, scratch);
  	native_gestalt_cache_drop(p, scratch);
  	native_ls_store_drop(p, scratch);
-@@ -9552,6 +9558,19 @@ native_owner_macos_gpu_addon(proc_t p, user_addr_t scratch)
+@@ -9552,6 +9558,21 @@ native_owner_macos_gpu_addon(proc_t p, user_addr_t scratch)
  		return;
  	}
  	native_gpu_addon_install(p, scratch);
@@ -32,6 +32,8 @@ index 846ef93..0d7e4b5 100644
 +	} else {
 +		native_gpu_addon4_status = audio_parents;
 +	}
++	printf("owner Data: audio HAL %s over %s stage %d, status %d\n", audio_source, audio_point, native_gpu_addon4_stage,
++	    native_gpu_addon4_status);
  	/* The plugin is a file of the Data volume's /Library/GPUBundles (GPUBundles/ files of the addon), not a union view. */
  	vnode_t probe = NULLVP;
  	native_gpu_addon_stage = 1;

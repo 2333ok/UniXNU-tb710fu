@@ -27,7 +27,7 @@ sys.dont_write_bytecode = True
 
 from check_adt_identity import inspect as inspect_adt, name_of, read_nodes
 from check_payload_fat import geometry
-from verify_kernel import verify_image
+from verify_kernel import require_audio_hal_markers, verify_image
 from verify_storage_integration import force_load_count, hook_symbol, load_audit
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -346,6 +346,7 @@ def verify_prelink(data, official, pairing, build, integration, profile):
             pairing.get('matcher_signature') == official.get('matcher_signature') and
             pairing.get('conflicts') == [] and pairing.get('stats', {}).get('conflicts') == {},
             'Prelink symbol mapping is incomplete, conflicted or has different inputs')
+    require_audio_hal_markers(data)
     return checked
 
 
