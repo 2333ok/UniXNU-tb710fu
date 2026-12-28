@@ -16,10 +16,6 @@ on:
 
         default: prelink
 
-  schedule:
-
-    - cron: '10,40 * * * *'
-
 permissions:
 
   contents: read

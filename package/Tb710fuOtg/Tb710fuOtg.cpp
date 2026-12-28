@@ -4,12 +4,12 @@
 // pm8550b-eusb2-repeater @ SPMI 0x7fd, GIC SPI 133 -> INTID 165, SMMU SID 0x40).
 // Runtime AppleUSBXHCI subclassing uses PAC-verified 427-slot vtable cloning (0/427 mismatches
 // against macOS 27.3 26C5035r) with slots 7 (getMetaClass), 292 (defaultPowerState=3),
-// 419 (regRead64), 420 (regWrite32), and 421 (regWrite64 hi-lo quirk) overridden, plus
-// work-loop dispatch of the original 391 (isochronousInterrupt) / 393 (ioInterrupt) slots.
+// 419 (regRead64), 420 (regWrite32), and 421 (regWrite64 hi-lo quirk) overridden.
+// All three registered interrupt sources dispatch AppleUSBXHCI's own callbacks: SPI 165
+// dispatches sources[0..2] by IMAN state, and the WorkLoop timer fallback drains sources[1..2].
 #include "Tb710fuOtgAbi.h"
 #include <IOKit/IOBufferMemoryDescriptor.h>
 #include <IOKit/IODeviceMemory.h>
-#include <IOKit/IOFilterInterruptEventSource.h>
 #include <IOKit/IOInterruptController.h>
 #include <IOKit/IOLib.h>
 #include <IOKit/IOLocks.h>
@@ -909,9 +909,6 @@ static bool buildXhciVtable(const OSMetaClass *appleXhciMeta)
     constexpr uint32_t kSlotRegRead64 = tb710fu_otg_abi::kSlotRegRead64;
     constexpr uint32_t kSlotRegWrite32 = tb710fu_otg_abi::kSlotRegWrite32;
     constexpr uint32_t kSlotRegWrite64 = tb710fu_otg_abi::kSlotRegWrite64;
-    constexpr uint32_t kSlotIsochronousInterrupt = tb710fu_otg_abi::kSlotIsochronousInterrupt;
-    constexpr uint32_t kSlotIoInterrupt = tb710fu_otg_abi::kSlotIoInterrupt;
-    constexpr uint32_t kSlotRingDoorbell = tb710fu_otg_abi::kSlotRingDoorbell;
     if (!appleXhciMeta) return false;
     if (appleXhciMeta->getClassSize() != kXhciInstanceSize) {
         printf("TB710FU OTG: AppleUSBXHCI size mismatch got=0x%x want=0x%x\n",
@@ -975,12 +972,10 @@ static bool buildXhciVtable(const OSMetaClass *appleXhciMeta)
     installOverride(kSlotRegWrite32, reinterpret_cast<void *>(&tb710fu_xhci_regWrite32));
     installOverride(kSlotRegWrite64, reinterpret_cast<void *>(&tb710fu_xhci_regWrite64));
 
-    // Self-check the secondary-interrupter hooks against the 26C5035r diversity table:
-    // the ABI source names slots 215/391/393/398; if the running kernelcache disagrees, keep CDC.
+    // Self-check the WorkLoop accessor against the 26C5035r diversity table:
+    // slot 215 is AppleUSBHostController::getWorkLoop() (diversity 0x638e).
     constexpr uint32_t kSlotGetWorkLoop = tb710fu_otg_abi::kSlotGetWorkLoop;
-    static const uint32_t kRequiredSlots[] = {
-        kSlotGetWorkLoop, kSlotIsochronousInterrupt, kSlotIoInterrupt, kSlotRingDoorbell
-    };
+    static const uint32_t kRequiredSlots[] = { kSlotGetWorkLoop };
     for (unsigned index = 0; index < sizeof(kRequiredSlots) / sizeof(kRequiredSlots[0]); ++index) {
         const uint32_t slot = kRequiredSlots[index];
         if (!gXhciVtable[slot]) {
@@ -1010,8 +1005,8 @@ static bool buildXhciVtable(const OSMetaClass *appleXhciMeta)
 static volatile uint32_t gOtgIrqCount = 0;
 static volatile uint32_t gSecondaryKicks = 0;
 static IOSimpleLock *gOtgIrqLock = nullptr;
-// AppleUSBXHCI may register logical interrupters 1/2, but only source 0 is wired
-// to physical level SPI 165; 1/2 are status-only compatible slots (no GIC writes).
+// AppleUSBXHCI registers three logical interrupters (sources 0..2) on this nub.
+// All three share physical level SPI 165; pending IMAN state drives the dispatch.
 constexpr unsigned kXhciIrCount = 3;
 constexpr uint32_t kImanPendingEnabled = 3u;
 
@@ -1027,16 +1022,26 @@ class Tb710fuUsbHostNub : public IOService {
     static Tb710fuUsbHostNub *gActive;
     static bool gSpiAttached;
     static bool gSpiMasked;
-    Source source0 = {};
+    Source sources[kXhciIrCount] = {};
     uint32_t enabledMask = 0;
     uint32_t registeredMask = 0;
     const volatile uint32_t *runtime = nullptr;
 
-    // Only physical source 0 controls the SPI mask; SPI 165 is level-sensitive,
-    // so software pending latches are invalid.
+    // SPI 165 is level-sensitive: mask it whenever any of the three interrupters
+    // is disabled while its IMAN still reports pending+enabled, to prevent a storm.
     static void updateSpiMask()
     {
-        const bool masked = !gActive || !(gActive->enabledMask & 1u);
+        bool blocked = false;
+        if (gActive && gActive->runtime) {
+            for (unsigned i = 0; i < kXhciIrCount; ++i) {
+                if (!(gActive->enabledMask & (1u << i)) &&
+                    (gActive->runtime[8u * (i + 1u)] & kImanPendingEnabled) == kImanPendingEnabled) {
+                    blocked = true;
+                    break;
+                }
+            }
+        }
+        const bool masked = !gActive || !gActive->enabledMask || blocked;
         if (gSpiAttached && masked != gSpiMasked && !armcpu_spi_mask(kUsbIrq, masked)) {
             gSpiMasked = masked;
         }
@@ -1045,34 +1050,49 @@ class Tb710fuUsbHostNub : public IOService {
     static void spiIsr(void *)
     {
         __atomic_fetch_add(&gOtgIrqCount, 1u, __ATOMIC_RELAXED);
-        const auto state = IOSimpleLockLockDisableInterrupt(gOtgIrqLock);
-        Tb710fuUsbHostNub *nub = gActive;
-        // IMAN0 of Interrupter 0 (runtime + 0x20): IP&IE == 3.
-        if (nub && nub->runtime && (nub->enabledMask & 1u) &&
-            (nub->runtime[8u] & kImanPendingEnabled) == kImanPendingEnabled &&
-            nub->source0.handler) {
-            Source &entry = nub->source0;
-            const IOInterruptAction handler = entry.handler;
-            OSObject *target = entry.target;
-            void *refCon = entry.refCon;
-            entry.running = true;
-            ++entry.delivered;
-            IOSimpleLockUnlockEnableInterrupt(gOtgIrqLock, state);
-            handler(target, refCon, nub, 0);
-            const auto st2 = IOSimpleLockLockDisableInterrupt(gOtgIrqLock);
-            entry.running = false;
-            IOSimpleLockUnlockEnableInterrupt(gOtgIrqLock, st2);
-            return;
+        bool dispatched = false;
+        for (unsigned i = 0; i < kXhciIrCount; ++i) {
+            Tb710fuUsbHostNub *nub = nullptr;
+            IOInterruptAction handler = nullptr;
+            OSObject *target = nullptr;
+            void *refCon = nullptr;
+            {
+                const auto state = IOSimpleLockLockDisableInterrupt(gOtgIrqLock);
+                nub = gActive;
+                // IMAN[i] at runtime + 0x20 * (i + 1): IP&IE == 3.
+                if (nub && nub->runtime && (nub->enabledMask & (1u << i)) &&
+                    !nub->sources[i].running && nub->sources[i].handler &&
+                    (nub->runtime[8u * (i + 1u)] & kImanPendingEnabled) == kImanPendingEnabled) {
+                    Source &entry = nub->sources[i];
+                    handler = entry.handler;
+                    target = entry.target;
+                    refCon = entry.refCon;
+                    entry.running = true;
+                    ++entry.delivered;
+                    dispatched = true;
+                }
+                IOSimpleLockUnlockEnableInterrupt(gOtgIrqLock, state);
+            }
+            if (handler) {
+                handler(target, refCon, nub, static_cast<int>(i));
+                const auto st2 = IOSimpleLockLockDisableInterrupt(gOtgIrqLock);
+                nub->sources[i].running = false;
+                IOSimpleLockUnlockEnableInterrupt(gOtgIrqLock, st2);
+            }
         }
-        IOSimpleLockUnlockEnableInterrupt(gOtgIrqLock, state);
-        updateSpiMask();
+        if (!dispatched) {
+            const auto state = IOSimpleLockLockDisableInterrupt(gOtgIrqLock);
+            updateSpiMask();
+            IOSimpleLockUnlockEnableInterrupt(gOtgIrqLock, state);
+        }
     }
 
-    void drainSource0()
+    void drain(unsigned source)
     {
+        if (source >= kXhciIrCount) return;
         for (;;) {
             const auto state = IOSimpleLockLockDisableInterrupt(gOtgIrqLock);
-            const bool running = source0.running;
+            const bool running = sources[source].running;
             IOSimpleLockUnlockEnableInterrupt(gOtgIrqLock, state);
             if (!running) return;
             IOSleep(1);
@@ -1081,11 +1101,11 @@ class Tb710fuUsbHostNub : public IOService {
 
     IOReturn setSourceEnabled(int source, bool enabled)
     {
-        if (static_cast<unsigned>(source) >= kXhciIrCount) return kIOReturnBadArgument;
-        if (source != 0) return kIOReturnSuccess; // logical 1/2 have no physical wire
+        const unsigned idx = static_cast<unsigned>(source);
+        if (idx >= kXhciIrCount) return kIOReturnBadArgument;
         const auto state = IOSimpleLockLockDisableInterrupt(gOtgIrqLock);
-        if (enabled && source0.handler) enabledMask |= 1u;
-        else enabledMask &= ~1u;
+        if (enabled && sources[idx].handler) enabledMask |= 1u << idx;
+        else enabledMask &= ~(1u << idx);
         updateSpiMask();
         IOSimpleLockUnlockEnableInterrupt(gOtgIrqLock, state);
         return kIOReturnSuccess;
@@ -1110,11 +1130,11 @@ public:
         }
         IOSimpleLockUnlockEnableInterrupt(gOtgIrqLock, state);
         if (old && !nub) {
-            old->drainSource0();
+            for (unsigned i = 0; i < kXhciIrCount; ++i) old->drain(i);
             const auto st2 = IOSimpleLockLockDisableInterrupt(gOtgIrqLock);
             old->enabledMask = 0;
             old->registeredMask = 0;
-            old->source0 = {};
+            for (unsigned i = 0; i < kXhciIrCount; ++i) old->sources[i] = {};
             old->runtime = nullptr;
             IOSimpleLockUnlockEnableInterrupt(gOtgIrqLock, st2);
         }
@@ -1123,56 +1143,47 @@ public:
     IOReturn getInterruptType(int source, int *interruptType) override
     {
         if (static_cast<unsigned>(source) >= kXhciIrCount || !interruptType) return kIOReturnBadArgument;
-        if (source == 0) {
-            *interruptType = kIOInterruptTypeLevel;
-            return kIOReturnSuccess;
-        }
-        // Logical compat slots for families that register 3 interrupters, with no physical line.
         *interruptType = kIOInterruptTypeLevel;
         return kIOReturnSuccess;
     }
 
     IOReturn registerInterrupt(int source, OSObject *t, IOInterruptAction h, void *r) override
     {
-        if (static_cast<unsigned>(source) >= kXhciIrCount || !h || !runtime) return kIOReturnBadArgument;
-        if (source != 0) {
-            printf("TB710FU OTG: logical interrupt %d registered (no physical SPI)\n", source);
-            const auto st = IOSimpleLockLockDisableInterrupt(gOtgIrqLock);
-            registeredMask |= 1u << source;
-            IOSimpleLockUnlockEnableInterrupt(gOtgIrqLock, st);
-            return kIOReturnSuccess;
-        }
+        const unsigned idx = static_cast<unsigned>(source);
+        if (idx >= kXhciIrCount || !h || !runtime) return kIOReturnBadArgument;
         if (!gSpiAttached) {
             if (!armcpu_spi_attach || !armcpu_spi_mask) return kIOReturnUnsupported;
             uint32_t flags = 0;
             uint64_t token = 0;
             const int rc = armcpu_spi_attach(kUsbIrq, false, &Tb710fuUsbHostNub::spiIsr, nullptr, &flags, &token);
             if (rc != 0) return kIOReturnError;
-            const auto state = IOSimpleLockLockDisableInterrupt(gOtgIrqLock);
+            const auto st = IOSimpleLockLockDisableInterrupt(gOtgIrqLock);
             gSpiAttached = true;
-            gSpiMasked = true; // armcpu_spi_attach leaves the line masked until source 0 is enabled
+            gSpiMasked = true; // armcpu_spi_attach leaves the line masked until a source is enabled
             updateSpiMask();
-            IOSimpleLockUnlockEnableInterrupt(gOtgIrqLock, state);
+            IOSimpleLockUnlockEnableInterrupt(gOtgIrqLock, st);
         }
         const auto state = IOSimpleLockLockDisableInterrupt(gOtgIrqLock);
-        source0.target = t;
-        source0.refCon = r;
-        source0.handler = h;
-        registeredMask |= 1u;
+        sources[idx].target = t;
+        sources[idx].refCon = r;
+        sources[idx].handler = h;
+        registeredMask |= 1u << idx;
+        updateSpiMask();
         IOSimpleLockUnlockEnableInterrupt(gOtgIrqLock, state);
         return kIOReturnSuccess;
     }
 
     IOReturn unregisterInterrupt(int source) override
     {
-        if (static_cast<unsigned>(source) >= kXhciIrCount) return kIOReturnBadArgument;
+        const unsigned idx = static_cast<unsigned>(source);
+        if (idx >= kXhciIrCount) return kIOReturnBadArgument;
         const auto state = IOSimpleLockLockDisableInterrupt(gOtgIrqLock);
-        enabledMask &= ~(1u << source);
-        registeredMask &= ~(1u << source);
-        if (source == 0) source0.handler = nullptr;
+        enabledMask &= ~(1u << idx);
+        registeredMask &= ~(1u << idx);
+        sources[idx].handler = nullptr;
         updateSpiMask();
         IOSimpleLockUnlockEnableInterrupt(gOtgIrqLock, state);
-        if (source == 0) drainSource0();
+        drain(idx);
         printf("TB710FU OTG: interrupt %d unregistered\n", source);
         return kIOReturnSuccess;
     }
@@ -1187,12 +1198,46 @@ public:
         return setSourceEnabled(source, false);
     }
 
+    static bool dispatchSecondary()
+    {
+        bool any = false;
+        for (unsigned i = 1; i < kXhciIrCount; ++i) {
+            Tb710fuUsbHostNub *nub = nullptr;
+            IOInterruptAction handler = nullptr;
+            OSObject *target = nullptr;
+            void *refCon = nullptr;
+            {
+                const auto state = IOSimpleLockLockDisableInterrupt(gOtgIrqLock);
+                nub = gActive;
+                if (nub && nub->runtime && (nub->enabledMask & (1u << i)) &&
+                    !nub->sources[i].running && nub->sources[i].handler &&
+                    (nub->runtime[8u * (i + 1u)] & kImanPendingEnabled) == kImanPendingEnabled) {
+                    Source &entry = nub->sources[i];
+                    handler = entry.handler;
+                    target = entry.target;
+                    refCon = entry.refCon;
+                    entry.running = true;
+                    ++entry.delivered;
+                    any = true;
+                    __atomic_fetch_add(&gSecondaryKicks, 1u, __ATOMIC_RELAXED);
+                }
+                IOSimpleLockUnlockEnableInterrupt(gOtgIrqLock, state);
+            }
+            if (!handler) continue;
+            handler(target, refCon, nub, static_cast<int>(i));
+            const auto st2 = IOSimpleLockLockDisableInterrupt(gOtgIrqLock);
+            nub->sources[i].running = false;
+            updateSpiMask();
+            IOSimpleLockUnlockEnableInterrupt(gOtgIrqLock, st2);
+        }
+        return any;
+    }
+
     void snapshotInterrupts(uint32_t (&delivered)[kXhciIrCount], uint32_t &enabled)
     {
         const auto state = IOSimpleLockLockDisableInterrupt(gOtgIrqLock);
-        enabled = registeredMask;
-        delivered[0] = source0.delivered;
-        delivered[1] = delivered[2] = 0;
+        enabled = enabledMask;
+        for (unsigned i = 0; i < kXhciIrCount; ++i) delivered[i] = sources[i].delivered;
         IOSimpleLockUnlockEnableInterrupt(gOtgIrqLock, state);
     }
 };
@@ -1262,12 +1307,12 @@ static Tb710fuOtgStatus *gStatusSvc = nullptr;
 static MmioRegion gXhciRegs = {};
 
 // ---------------------------------------------------------------------------
-// Host ISO Services: secondary Interrupter 1/2 dispatch on AppleUSBXHCI's WorkLoop
-// (mirrors UniXNU/QcomDwc3). No GIC ISPENDR, no independent polling kernel thread,
-// and no unconditional isoch drain from spiIsr or primary interrupt end.
+// Host ISO Services: Interrupter 1/2 dispatch on AppleUSBXHCI's WorkLoop
+// (mirrors UniXNU/QcomDwc3). The timer calls AppleUSBXHCI's own registered
+// sources[1..2] handlers; the physical SPI ISR handles all sources by IMAN state.
+// No GIC ISPENDR and no independent polling kernel thread.
 // ---------------------------------------------------------------------------
 static IOTimerEventSource *gSecondaryTimer = nullptr;
-static IOFilterInterruptEventSource *gSecondaryIsoSource = nullptr;
 static uint64_t gHostIsoLastActivity = 0;
 static bool gHostIsoServicesUp = false;
 static volatile bool gHostRoleActive = false;
@@ -1275,89 +1320,11 @@ static uint64_t gIdleWindowAbs = 0; // 20 ms converted to mach_absolute_time tic
 static void stopHostIsoServices();
 static bool terminateAndWaitForDetach(IOService *service, const char *label);
 
-// Call an original AppleUSBXHCI vtable slot. The entry is signed with its slot
-// modifier (address + per-slot diversity), so authenticate with that modifier and
-// resign for modifier 0 before an indirect call; a bare auth_function pointer
-// would trap with brk #0xc470 on arm64e (blraaz).
-template <typename Fn>
-static Fn xhciOriginalMethod(uint32_t slot)
-{
-    if (!gXhciVtableReady || slot >= tb710fu_otg_abi::kXhciSlotCount || !gXhciVtable[slot])
-        return nullptr;
-    void *fn = ptrauth_auth_and_resign(
-        gXhciVtable[slot],
-        ptrauth_key_function_pointer,
-        ptrauth_blend_discriminator(&gXhciVtable[slot], tb710fu_otg_abi::kXhciSlotDiversity[slot]),
-        ptrauth_key_function_pointer, 0);
-    return reinterpret_cast<Fn>(fn);
-}
-
-static uint64_t readReg64LoHi(const volatile uint32_t *reg)
-{
-    return static_cast<uint64_t>(reg[0]) | (static_cast<uint64_t>(reg[1]) << 32);
-}
-
 static bool hostIsoRunnable()
 {
     return __atomic_load_n(&gHostIsoServicesUp, __ATOMIC_ACQUIRE) &&
            __atomic_load_n(&gHostRoleActive, __ATOMIC_ACQUIRE) && gHostCtrl &&
            !gHostCtrl->isInactive() && gHostCtrl->getPowerState() == 3ul;
-}
-
-// Called on the xHCI WorkLoop by gSecondaryIsoSource (index 2 / ISO interrupter).
-static bool tb710fu_secondaryIsoFilter(OSObject *, IOFilterInterruptEventSource *)
-{
-    return hostIsoRunnable();
-}
-
-static void tb710fu_secondaryIsoAction(OSObject *, IOInterruptEventSource *source, int count)
-{
-    if (!hostIsoRunnable()) return;
-    using IsoFn = void (*)(void *, IOInterruptEventSource *, int);
-    if (IsoFn fn = xhciOriginalMethod<IsoFn>(tb710fu_otg_abi::kSlotIsochronousInterrupt))
-        fn(gHostCtrl, source, count);
-}
-
-// Main WorkLoop drain for Interrupter 1 (normal/bulk) and Interrupter 2 (isoch).
-// Thresholds follow qcom_QcomDwc3.cpp: only dispatch when ERSTSZ is configured and
-// IMAN.IP is set; never drain on every timer tick.
-static bool serviceSecondaryInterrupts()
-{
-    if (!hostIsoRunnable() || !gXhciRegs.va) return false;
-    const volatile uint32_t *regs = gXhciRegs.va;
-    const uint32_t runtimeOffset = regs[0x18 / 4] & ~0x1fu;
-    const uint32_t intrCount = (regs[1] >> 8) & 0x7ffu;
-    if (runtimeOffset < 0x20u || runtimeOffset > 0x4000u - 0x80u || intrCount < 2u) return false;
-
-    const volatile uint32_t *normal = regs + (runtimeOffset + 0x40u) / 4u; // IR1
-    const volatile uint32_t *iso = regs + (runtimeOffset + 0x60u) / 4u;    // IR2
-    const bool normalReady = (normal[2] & 0xffffu) != 0;
-    const bool isoReady = intrCount > 2u && (iso[2] & 0xffffu) != 0;
-    const uint64_t normalBefore = normalReady ? readReg64LoHi(normal + 6) : 0;
-    const uint64_t isoBefore = isoReady ? readReg64LoHi(iso + 6) : 0;
-
-    if (isoReady && (iso[0] & 1u)) {
-        __atomic_fetch_add(&gSecondaryKicks, 1u, __ATOMIC_RELAXED);
-        tb710fu_secondaryIsoAction(gHostCtrl, gSecondaryIsoSource, 0);
-    }
-    if (normalReady) {
-        using IoFn = void (*)(void *, IOInterruptEventSource *, int);
-        if (IoFn fn = xhciOriginalMethod<IoFn>(tb710fu_otg_abi::kSlotIoInterrupt)) {
-            uint64_t prev = normalBefore;
-            for (unsigned pass = 0; pass < 16u; ++pass) {
-                // macOS 27.3 (26C5035r): ioInterrupt's IR1 handler ignores the source
-                // argument (UniXNU/QcomDwc3 passes nullptr); do not hand it the
-                // interrupter-2 event source.
-                fn(gHostCtrl, nullptr, 0);
-                const uint64_t now = readReg64LoHi(normal + 6);
-                if (!((prev ^ now) & ~15ull) && !(normal[0] & 1u)) break;
-                prev = now;
-            }
-        }
-    }
-    const uint64_t normalAfter = normalReady ? readReg64LoHi(normal + 6) : 0;
-    const uint64_t isoAfter = isoReady ? readReg64LoHi(iso + 6) : 0;
-    return ((normalBefore ^ normalAfter) & ~15ull) || ((isoBefore ^ isoAfter) & ~15ull);
 }
 
 static void tb710fu_secondaryTimerAction(OSObject *, IOTimerEventSource *timer)
@@ -1367,7 +1334,7 @@ static void tb710fu_secondaryTimerAction(OSObject *, IOTimerEventSource *timer)
     if (!__atomic_load_n(&gHostIsoServicesUp, __ATOMIC_ACQUIRE) || !gHostCtrl ||
         gHostCtrl->isInactive() || !timer) return;
     bool progress = false;
-    if (hostIsoRunnable()) progress = serviceSecondaryInterrupts();
+    if (hostIsoRunnable()) progress = Tb710fuUsbHostNub::dispatchSecondary();
     const uint64_t now = mach_absolute_time();
     if (progress) gHostIsoLastActivity = now;
     const uint64_t dbAbs = __atomic_load_n(&gXhciLastDbAbs, __ATOMIC_ACQUIRE);
@@ -1386,15 +1353,12 @@ static bool startHostIsoServices(IOService *host)
     stopHostIsoServices();
     if (!host) return false;
     IOWorkLoop *loop = host->getWorkLoop();
-    gSecondaryIsoSource = IOFilterInterruptEventSource::filterInterruptEventSource(
-        host, &tb710fu_secondaryIsoAction, &tb710fu_secondaryIsoFilter, nullptr, 2);
     gSecondaryTimer = IOTimerEventSource::timerEventSource(host, &tb710fu_secondaryTimerAction);
-    const bool ok = loop && gSecondaryIsoSource && gSecondaryTimer &&
-                    loop->addEventSource(gSecondaryIsoSource) == kIOReturnSuccess &&
+    const bool ok = loop && gSecondaryTimer &&
                     loop->addEventSource(gSecondaryTimer) == kIOReturnSuccess;
     if (!ok) {
-        printf("TB710FU OTG: host ISO services failed loop=%p iso=%p timer=%p\n",
-               loop, gSecondaryIsoSource, gSecondaryTimer);
+        printf("TB710FU OTG: host ISO services failed loop=%p timer=%p\n",
+               loop, gSecondaryTimer);
         stopHostIsoServices();
         return false;
     }
@@ -1590,12 +1554,6 @@ static void stopHostIsoServices()
         if (IOWorkLoop *loop = gSecondaryTimer->getWorkLoop())
             loop->removeEventSource(gSecondaryTimer);
         OSSafeReleaseNULL(gSecondaryTimer);
-    }
-    if (gSecondaryIsoSource) {
-        gSecondaryIsoSource->disable();
-        if (IOWorkLoop *loop = gSecondaryIsoSource->getWorkLoop())
-            loop->removeEventSource(gSecondaryIsoSource);
-        OSSafeReleaseNULL(gSecondaryIsoSource);
     }
 }
 
@@ -1893,7 +1851,7 @@ static int leaveHostMode()
     if (!stillWanted) return 20;
     if (!disconnected) return -31;
     // Stop WorkLoop ISO services before termination, then detach the physical
-    // SPI route and wait for source 0's handler to exit before terminating xHCI.
+    // SPI route and wait for all source handlers to exit before terminating xHCI.
     stopHostIsoServices();
     Tb710fuUsbHostNub::route(nullptr);
     printf("TB710FU OTG: IRQ route drained\n");

@@ -70,10 +70,6 @@ on:
 
         default: false
 
-  schedule:
-
-    - cron: '25,55 * * * *'
-
 permissions:
 
   contents: read
