@@ -729,6 +729,7 @@ static Tb710fuXhciMetaClass *gXhciMeta = nullptr;
 static void *gXhciVtable[tb710fu_otg_abi::kXhciSlotCount] __attribute__((aligned(16)));
 static bool gXhciVtableReady = false;
 static uint32_t gXhciDboff = 0;
+static uint64_t gXhciLastDbAbs = 0;
 static uint32_t gDb1Count = 0;
 static uint32_t gSsResetRequests = 0;
 static uint32_t gSsResetBefore = 0;
@@ -764,6 +765,11 @@ static uint64_t tb710fu_xhci_regRead64(void *, uint64_t base, uint32_t offset)
 // entering U3 suspend (PLS=3) during enumeration.
 static void tb710fu_xhci_regWrite32(void *, uint64_t base, uint32_t offset, uint32_t value)
 {
+    // Timestamp every doorbell ring (doorbell array is 0x400 bytes wide) so the
+    // ISO timer can switch to a 100 us fast-poll window around recent transfers.
+    if (gXhciDboff != 0u && offset >= gXhciDboff && offset < gXhciDboff + 0x400u) {
+        __atomic_store_n(&gXhciLastDbAbs, mach_absolute_time(), __ATOMIC_RELEASE);
+    }
     const uint32_t pageOff = static_cast<uint32_t>((base + offset) & 0xfffu);
     if (gXhciDboff != 0u && pageOff == ((gXhciDboff + 4u) & 0xfffu)) {
         __atomic_fetch_add(&gDb1Count, 1u, __ATOMIC_RELAXED);
@@ -970,9 +976,10 @@ static bool buildXhciVtable(const OSMetaClass *appleXhciMeta)
     installOverride(kSlotRegWrite64, reinterpret_cast<void *>(&tb710fu_xhci_regWrite64));
 
     // Self-check the secondary-interrupter hooks against the 26C5035r diversity table:
-    // the ABI source names slots 391/393/398; if the running kernelcache disagrees, keep CDC.
+    // the ABI source names slots 215/391/393/398; if the running kernelcache disagrees, keep CDC.
+    constexpr uint32_t kSlotGetWorkLoop = tb710fu_otg_abi::kSlotGetWorkLoop;
     static const uint32_t kRequiredSlots[] = {
-        kSlotIsochronousInterrupt, kSlotIoInterrupt, kSlotRingDoorbell
+        kSlotGetWorkLoop, kSlotIsochronousInterrupt, kSlotIoInterrupt, kSlotRingDoorbell
     };
     for (unsigned index = 0; index < sizeof(kRequiredSlots) / sizeof(kRequiredSlots[0]); ++index) {
         const uint32_t slot = kRequiredSlots[index];
@@ -1261,23 +1268,27 @@ static MmioRegion gXhciRegs = {};
 // ---------------------------------------------------------------------------
 static IOTimerEventSource *gSecondaryTimer = nullptr;
 static IOFilterInterruptEventSource *gSecondaryIsoSource = nullptr;
-static uint64_t gXhciLastDbAbs = 0;
 static uint64_t gHostIsoLastActivity = 0;
 static bool gHostIsoServicesUp = false;
-static constexpr uint64_t kIdleWindowNs = 20ull * 1000 * 1000; // 20 ms
+static volatile bool gHostRoleActive = false;
+static uint64_t gIdleWindowAbs = 0; // 20 ms converted to mach_absolute_time ticks
 static void stopHostIsoServices();
 static bool terminateAndWaitForDetach(IOService *service, const char *label);
 
-// Call an original AppleUSBXHCI vtable slot with PAC authentication.
+// Call an original AppleUSBXHCI vtable slot. The entry is signed with its slot
+// modifier (address + per-slot diversity), so authenticate with that modifier and
+// resign for modifier 0 before an indirect call; a bare auth_function pointer
+// would trap with brk #0xc470 on arm64e (blraaz).
 template <typename Fn>
 static Fn xhciOriginalMethod(uint32_t slot)
 {
     if (!gXhciVtableReady || slot >= tb710fu_otg_abi::kXhciSlotCount || !gXhciVtable[slot])
         return nullptr;
-    void *fn = ptrauth_auth_function(
+    void *fn = ptrauth_auth_and_resign(
         gXhciVtable[slot],
         ptrauth_key_function_pointer,
-        ptrauth_blend_discriminator(&gXhciVtable[slot], tb710fu_otg_abi::kXhciSlotDiversity[slot]));
+        ptrauth_blend_discriminator(&gXhciVtable[slot], tb710fu_otg_abi::kXhciSlotDiversity[slot]),
+        ptrauth_key_function_pointer, 0);
     return reinterpret_cast<Fn>(fn);
 }
 
@@ -1288,7 +1299,8 @@ static uint64_t readReg64LoHi(const volatile uint32_t *reg)
 
 static bool hostIsoRunnable()
 {
-    return gHostIsoServicesUp && gRoleApplied == kRoleHost && gHostCtrl &&
+    return __atomic_load_n(&gHostIsoServicesUp, __ATOMIC_ACQUIRE) &&
+           __atomic_load_n(&gHostRoleActive, __ATOMIC_ACQUIRE) && gHostCtrl &&
            !gHostCtrl->isInactive() && gHostCtrl->getPowerState() == 3ul;
 }
 
@@ -1333,9 +1345,10 @@ static bool serviceSecondaryInterrupts()
         if (IoFn fn = xhciOriginalMethod<IoFn>(tb710fu_otg_abi::kSlotIoInterrupt)) {
             uint64_t prev = normalBefore;
             for (unsigned pass = 0; pass < 16u; ++pass) {
-                // Pass a real event source (never nullptr) so AppleUSBXHCI cannot
-                // dereference a null IOInterruptEventSource in its handler.
-                fn(gHostCtrl, gSecondaryIsoSource, 0);
+                // macOS 27.3 (26C5035r): ioInterrupt's IR1 handler ignores the source
+                // argument (UniXNU/QcomDwc3 passes nullptr); do not hand it the
+                // interrupter-2 event source.
+                fn(gHostCtrl, nullptr, 0);
                 const uint64_t now = readReg64LoHi(normal + 6);
                 if (!((prev ^ now) & ~15ull) && !(normal[0] & 1u)) break;
                 prev = now;
@@ -1349,17 +1362,23 @@ static bool serviceSecondaryInterrupts()
 
 static void tb710fu_secondaryTimerAction(OSObject *, IOTimerEventSource *timer)
 {
-    if (!hostIsoRunnable() || !gSecondaryTimer) return;
-    bool progress = serviceSecondaryInterrupts();
-    if (!hostIsoRunnable()) return;
+    // Only a live service/controller aborts; a controller that is not at power
+    // state 3 yet (or transiently) must still re-arm the timer below.
+    if (!__atomic_load_n(&gHostIsoServicesUp, __ATOMIC_ACQUIRE) || !gHostCtrl ||
+        gHostCtrl->isInactive() || !timer) return;
+    bool progress = false;
+    if (hostIsoRunnable()) progress = serviceSecondaryInterrupts();
     const uint64_t now = mach_absolute_time();
     if (progress) gHostIsoLastActivity = now;
     const uint64_t dbAbs = __atomic_load_n(&gXhciLastDbAbs, __ATOMIC_ACQUIRE);
     const uint64_t latest = dbAbs > gHostIsoLastActivity ? dbAbs : gHostIsoLastActivity;
-    const bool fast = latest != 0ull && now >= latest && (now - latest) < kIdleWindowNs;
-    // 1 ms idle poll: AppleUSBAudio runs 1 ms service intervals, so a 4 ms
+    const bool fast = latest != 0ull && now >= latest &&
+                      (now - latest) < __atomic_load_n(&gIdleWindowAbs, __ATOMIC_ACQUIRE);
+    // 1 ms idle poll: AppleUSBAudio runs 1 ms service intervals, so a longer
     // timeout after the fast window drains underruns the first isoch frame.
-    timer->setTimeoutUS(fast ? 100u : 1000u);
+    if (__atomic_load_n(&gHostIsoServicesUp, __ATOMIC_ACQUIRE) && gHostCtrl &&
+        !gHostCtrl->isInactive())
+        timer->setTimeoutUS(fast ? 100u : 1000u);
 }
 
 static bool startHostIsoServices(IOService *host)
@@ -1374,12 +1393,16 @@ static bool startHostIsoServices(IOService *host)
                     loop->addEventSource(gSecondaryIsoSource) == kIOReturnSuccess &&
                     loop->addEventSource(gSecondaryTimer) == kIOReturnSuccess;
     if (!ok) {
+        printf("TB710FU OTG: host ISO services failed loop=%p iso=%p timer=%p\n",
+               loop, gSecondaryIsoSource, gSecondaryTimer);
         stopHostIsoServices();
         return false;
     }
-    gXhciLastDbAbs = 0;
+    __atomic_store_n(&gXhciLastDbAbs, 0ull, __ATOMIC_RELEASE);
     gHostIsoLastActivity = mach_absolute_time();
-    gHostIsoServicesUp = true;
+    nanoseconds_to_absolutetime(20ull * 1000 * 1000, &gIdleWindowAbs);
+    __atomic_store_n(&gHostRoleActive, true, __ATOMIC_RELEASE);
+    __atomic_store_n(&gHostIsoServicesUp, true, __ATOMIC_RELEASE);
     gSecondaryTimer->setTimeoutMS(1);
     return true;
 }
@@ -1559,7 +1582,8 @@ static bool haltXhci(volatile uint32_t *op);
 
 static void stopHostIsoServices()
 {
-    gHostIsoServicesUp = false;
+    __atomic_store_n(&gHostRoleActive, false, __ATOMIC_RELEASE);
+    __atomic_store_n(&gHostIsoServicesUp, false, __ATOMIC_RELEASE);
     if (gSecondaryTimer) {
         gSecondaryTimer->disable();
         gSecondaryTimer->cancelTimeout();
@@ -1680,6 +1704,7 @@ static OtgRole enterHostMode()
                 gHostCtrl = host;
             }
         }
+        if (started) __atomic_store_n(&gHostRoleActive, true, __ATOMIC_RELEASE);
         if (started && !startHostIsoServices(host)) {
             printf("TB710FU OTG: host ISO WorkLoop services failed, rolling back\n");
             (void)terminateAndWaitForDetach(host, "xhci-iso-fail");
