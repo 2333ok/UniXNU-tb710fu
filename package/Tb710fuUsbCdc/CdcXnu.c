@@ -16,12 +16,16 @@
 #include <IOKit/IOLib.h>
 
 #include "CdcHardware.h"
+#include "CdcBoardPower.h"
 #include "CdcQcomRpmh.h"
 
 extern void native_tb710fu_gop_display_start(void) __attribute__((weak_import));
 extern void tb710fu_a750_start(void) __attribute__((weak_import));
 extern IOLock *tb710fu_rpmh_tcs2_lock(void) __attribute__((weak_import));
 extern uint32_t tb710fu_rpmh_irq_update(uintptr_t, uint32_t, uint32_t) __attribute__((weak_import));
+// Optional eUSB2 rail provider in the host kext; unresolved at boot means the
+// cold-boot eUSB2 recovery simply skips the rails and keeps read-only diagnostics.
+extern int tb710fu_eusb2_rails_enable(void) __attribute__((weak_import));
 
 static uint32_t gAttempted;
 static uint32_t gSmmuSettled;
@@ -221,6 +225,7 @@ int tb710fu_cdc_smmu_info(uint32_t *slot, uint32_t *bank)
     return 0;
 }
 
+// Deprecated shim: retained for existing weak-import callers.
 int tb710fu_cdc_yield_to_host(void)
 {
     return 1;
@@ -284,5 +289,80 @@ int tb710fu_cdc_usb3_supply(int enable)
     }
 
     IOLockUnlock(lock);
+    return ok;
+}
+
+// Cold-boot eUSB2 (0x088e3000) power-rail recovery.
+// Uses CdcBoardPower.h's four board rails; ldoi1/ldob15/ldob5 are optional
+// (weak_import provider), and ldoi3 is always shared with the USB3 PHY and never
+// disabled. Returns 0 when any requested rail is unavailable or cannot be enabled.
+int tb710fu_eusb2_rails_enable(void)
+{
+    const vm_offset_t cmd_db = ml_io_map(TB710FU_USB_CMD_DB_BASE, TB710FU_USB_CMD_DB_BYTES);
+    const vm_offset_t rsc = ml_io_map(TB710FU_USB_RSC_DRV2_BASE, TB710FU_USB_RSC_BYTES);
+    if (!cmd_db || !rsc) {
+        if (cmd_db) ml_io_unmap(cmd_db, TB710FU_USB_CMD_DB_BYTES);
+        if (rsc) ml_io_unmap(rsc, TB710FU_USB_RSC_BYTES);
+        return 0;
+    }
+
+    uint8_t *db = (uint8_t *)IOMallocData(TB710FU_USB_CMD_DB_BYTES);
+    if (!db) {
+        ml_io_unmap(cmd_db, TB710FU_USB_CMD_DB_BYTES);
+        ml_io_unmap(rsc, TB710FU_USB_RSC_BYTES);
+        return 0;
+    }
+    volatile uint32_t *db_words = (volatile uint32_t *)cmd_db;
+    for (unsigned offset = 0; offset < TB710FU_USB_CMD_DB_BYTES; offset += 4u) {
+        const uint32_t word = db_words[offset / 4u];
+        db[offset] = (uint8_t)word;
+        db[offset + 1u] = (uint8_t)(word >> 8);
+        db[offset + 2u] = (uint8_t)(word >> 16);
+        db[offset + 3u] = (uint8_t)(word >> 24);
+    }
+    __asm__ volatile("dmb oshld" ::: "memory");
+
+    const struct tb710fu_cdc_rsc_layout layout =
+        tb710fu_cdc_rsc_layout(usb3_mmio_read(rsc, 0));
+    int ok = layout.tcs_stride != 0;
+    if (ok) {
+        const unsigned irq_offset = 0xd00u + layout.irq_enable;
+        const uint32_t mask = 1u << 2;
+        const uint32_t previous = usb3_mmio_read(rsc, irq_offset);
+        ok = previous != UINT32_MAX;
+        if (ok) {
+            if (tb710fu_rpmh_irq_update) {
+                ok = tb710fu_rpmh_irq_update(rsc + irq_offset, mask, mask) != UINT32_MAX;
+            } else {
+                usb3_mmio_write(rsc, irq_offset, previous | mask);
+            }
+        }
+        for (unsigned i = 0; ok && i < TB710FU_CDC_PHY_RAIL_COUNT; ++i) {
+            const struct tb710fu_cdc_board_rail *rail = &tb710fu_cdc_phy_rails[i];
+            struct tb710fu_cdc_rpmh_resource res = {0u, {0u}, 0u};
+            if (tb710fu_cdc_cmd_db_find(db, TB710FU_USB_CMD_DB_BYTES, rail->resource, &res) !=
+                    TB710FU_CDC_RPMH_OK || !res.address) {
+                printf("TB710FU CDC: eUSB2 rail %s missing from cmd-db\n", rail->resource);
+                ok = 0;
+                break;
+            }
+            const uint32_t addresses[] = {
+                res.address + 8u, res.address, res.address + 4u
+            };
+            const uint32_t values[] = { 7u, rail->millivolts, 1u };
+            ok = usb3_rpmh_issue_locked(&layout, addresses, values, 3u);
+            if (!ok) printf("TB710FU CDC: eUSB2 rail %s rpmh failed\n", rail->resource);
+        }
+        if (tb710fu_rpmh_irq_update) {
+            (void)tb710fu_rpmh_irq_update(rsc + irq_offset, mask, previous & mask);
+        } else {
+            usb3_mmio_write(rsc, irq_offset,
+                            (usb3_mmio_read(rsc, irq_offset) & ~mask) | (previous & mask));
+        }
+    }
+
+    IOFreeData(db, TB710FU_USB_CMD_DB_BYTES);
+    ml_io_unmap(cmd_db, TB710FU_USB_CMD_DB_BYTES);
+    ml_io_unmap(rsc, TB710FU_USB_RSC_BYTES);
     return ok;
 }

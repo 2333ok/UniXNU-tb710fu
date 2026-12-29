@@ -46,6 +46,7 @@ int tb710fu_cdc_yield_to_host(void) __attribute__((weak_import));
 void tb710fu_cdc_reclaim_from_host(void) __attribute__((weak_import));
 int tb710fu_cdc_hw_ready(void) __attribute__((weak_import));
 int tb710fu_cdc_usb3_supply(int enable) __attribute__((weak_import));
+int tb710fu_eusb2_rails_enable(void) __attribute__((weak_import));
 int tb710fu_cdc_smmu_info(uint32_t *slot, uint32_t *bank) __attribute__((weak_import));
 IOLock *tb710fu_apps_smmu_lock(void) __attribute__((weak_import));
 int lapis_qup1_i2c_write8(unsigned busIdx, uint8_t addr7, uint8_t reg, uint8_t val) __attribute__((weak_import));
@@ -467,6 +468,37 @@ static bool selectPipeClock(volatile uint32_t *qs, bool superspeed)
 #include "Tb710fuUsb3Phy.h"
 #include "Tb710fuDp.h"
 
+// SM8650 GCC USB30_PRIM read-only adoption predicates shared with CDC
+// (package/Tb710fuUsbCdc/CdcHardware.h). 5 branch clocks: master, sleep,
+// mock_utmi, cfg, aggre; GDSC USB30_PRIM power-on status is bit16.
+struct ColdBootClockState {
+    uint32_t reset, power_status, master, sleep, mock_utmi, config, aggregate;
+};
+static inline bool coldBootBranchActive(uint32_t value, bool hardwareGated)
+{
+    return (value & 1u) && (!(value & (1u << 31)) || (hardwareGated && (value & 2u)));
+}
+static inline bool coldBootClocksActive(const ColdBootClockState *s)
+{
+    return !(s->reset & 1u) && (s->power_status & Usb3Phy::kGdscPowerOn) &&
+           coldBootBranchActive(s->master, false) &&
+           coldBootBranchActive(s->sleep, false) &&
+           coldBootBranchActive(s->mock_utmi, false) &&
+           coldBootBranchActive(s->config, true) &&
+           coldBootBranchActive(s->aggregate, true);
+}
+struct ColdBootPhyState {
+    uint32_t reset, reference, control0, control5, common0, control2;
+};
+static inline bool coldBootPhyAdoptable(const ColdBootPhyState *s)
+{
+    return !(s->reset & 1u) && (s->reference & 1u) &&
+           (s->common0 & 9u) == 9u && !(s->common0 & 4u) &&
+           !(s->control5 & 2u) && (s->control0 & 1u) &&
+           !(s->control0 & (3u << 3)) &&
+           (!(s->control2 & 8u) || (s->control2 & 4u));
+}
+
 // DWC_usb31 1.90a has a separate link register bank at 0xd000.
 // Offsets here are relative to the global window at 0xc000.
 constexpr unsigned kLinkLfpsRxTim = 0x1010 / 4; // DWC31_LINK_LU3LFPSRXTIM(0)
@@ -562,6 +594,68 @@ bool switchDwc3Role(bool host)
         barrier();
     }
     const int usb3Mode = host ? __atomic_load_n(&gUsb3Requested, __ATOMIC_ACQUIRE) : 0;
+    // Cold-boot CNR recovery: read-only diagnostic state predicate, strictly
+    // outside the usb3Mode>0 && !dpOnly4Lane branch and never when tb710fu-cdc
+    // is active (avoids contending for the same GCC window).
+    constexpr uint32_t kUsbStsCnr = 1u << 11;
+    constexpr unsigned kColdBootCnrWaitMs = 200u;
+    const uint32_t cnrSts = host ? gbl.va[0x118 / 4] : 0u; // USBSTS at DWC3 global +0x118
+    const bool cnrStuck = host && (cnrSts & kUsbStsCnr) == kUsbStsCnr &&
+                          (gbl.va[0x110 / 4] & 1u) == 0u; // USBCMD.RS
+    const bool cdcActive = tb710fu_cdc_hw_ready && tb710fu_cdc_hw_ready();
+    if (cnrStuck && cdcActive) {
+        // Never contend for the same GCC window with an active tb710fu-cdc.
+        Usb3Phy::gColdBootCnrDiag = Usb3Phy::ColdBootCnrDiag::kCdcActive;
+        printf("TB710FU OTG: cold-boot CNR skipped (tb710fu-cdc active) sts=%08x\n", cnrSts);
+    } else if (cnrStuck) {
+        for (unsigned waited = 0; waited < kColdBootCnrWaitMs &&
+                                   (gbl.va[0x118 / 4] & kUsbStsCnr); ++waited) {
+            IOSleep(1);
+        }
+        const uint32_t stsAfterWait = gbl.va[0x118 / 4];
+        MmioRegion cnrGcc = {};
+        ColdBootClockState clk = {};
+        ColdBootPhyState phy = {};
+        if ((stsAfterWait & kUsbStsCnr) &&
+            mapMmio(cnrGcc, Usb3Phy::kGccUsb, 0x1000)) {
+            // GCC USB30_PRIM window: 0x4/0x8 GDSC, 0x18/0x24/0x28/0x88/0x8c branches.
+            clk.power_status = Usb3Phy::read(cnrGcc, Usb3Phy::kGdscStatus);
+            clk.master = Usb3Phy::read(cnrGcc, 0x18);
+            clk.sleep = Usb3Phy::read(cnrGcc, 0x24);
+            clk.mock_utmi = Usb3Phy::read(cnrGcc, 0x28);
+            clk.config = Usb3Phy::read(cnrGcc, 0x88);
+            clk.aggregate = Usb3Phy::read(cnrGcc, 0x8c);
+            // GDSC reset bit (0x4 bit0) mirrors USB30_PRIM_CORE_SW_RESET.
+            clk.reset = Usb3Phy::read(cnrGcc, Usb3Phy::kGdscCfg) & 1u;
+            // eUSB2 PHY adoption state is mapped through GCC USB30_PRIM_CFG
+            // (0x38/0x3c/0x40/0x44/0x48/0x4c on SM8650).
+            phy.reset = Usb3Phy::read(cnrGcc, 0x38);
+            phy.reference = Usb3Phy::read(cnrGcc, 0x3c);
+            phy.control0 = Usb3Phy::read(cnrGcc, 0x40);
+            phy.control5 = Usb3Phy::read(cnrGcc, 0x44);
+            phy.common0 = Usb3Phy::read(cnrGcc, 0x48);
+            phy.control2 = Usb3Phy::read(cnrGcc, 0x4c);
+            Usb3Phy::unmapMmio(cnrGcc);
+        }
+        const bool coldBootUnadopted = (stsAfterWait & kUsbStsCnr) != 0u &&
+                                       (!coldBootClocksActive(&clk) ||
+                                        !coldBootPhyAdoptable(&phy));
+        if (coldBootUnadopted) {
+            Usb3Phy::gColdBootCnrDiag = Usb3Phy::ColdBootCnrDiag::kNotNeeded;
+            Usb3Phy::gColdBootCnrStep = 0;
+            printf("TB710FU OTG: cold-boot CNR detected sts=%08x cmd=%08x clk=%u phy=%u\n",
+                   stsAfterWait, gbl.va[0x110 / 4],
+                   coldBootClocksActive(&clk) ? 1u : 0u,
+                   coldBootPhyAdoptable(&phy) ? 1u : 0u);
+            if (!Usb3Phy::recoverGccUsb30Prim()) {
+                Usb3Phy::gColdBootCnrDiag = Usb3Phy::ColdBootCnrDiag::kGccWriteFailed;
+            } else if (!Usb3Phy::recoverEusb2Phy()) {
+                Usb3Phy::gColdBootCnrDiag = Usb3Phy::ColdBootCnrDiag::kEusb2WriteFailed;
+            }
+            printf("TB710FU OTG: cold-boot CNR recovery diag=%u step=%08x\n",
+                   static_cast<uint32_t>(Usb3Phy::gColdBootCnrDiag), Usb3Phy::gColdBootCnrStep);
+        }
+    }
     if (host && usb3Mode > 0 && !DpPhy::gPhy.dpOnly4Lane) {
         // Clear UX_EXIT_PX (bit 27) and SUSPHY (bit 17) before PHY init per Linux dwc3_ss_phy_setup.
         gbl.va[0x2c0 / 4] = gbl.va[0x2c0 / 4] & ~((1u << 27) | (1u << 17));
@@ -1264,6 +1358,14 @@ public:
         setProperty("Tb710fuOtgUcsiStatus", static_cast<uint64_t>(ucsiStatus), 32);
         setProperty("Tb710fuOtgXhciUsbcmd", static_cast<uint64_t>(usbcmd), 32);
         setProperty("Tb710fuOtgXhciUsbsts", static_cast<uint64_t>(usbsts), 32);
+        setProperty("Tb710fuOtgXhciUsbcmdBefore", static_cast<uint64_t>(gXhciUsbcmdBefore), 32);
+        setProperty("Tb710fuOtgXhciUsbstsBefore", static_cast<uint64_t>(gXhciUsbstsBefore), 32);
+        setProperty("Tb710fuOtgXhciUsbcmdAfter", static_cast<uint64_t>(gXhciUsbcmdAfter), 32);
+        setProperty("Tb710fuOtgXhciUsbstsAfter", static_cast<uint64_t>(gXhciUsbstsAfter), 32);
+        setProperty("Tb710fuOtgXhciCnrForceStart", static_cast<uint64_t>(gXhciCnrForceStart), 32);
+        setProperty("Tb710fuOtgColdBootCnrDiag", static_cast<uint64_t>(
+            static_cast<uint32_t>(Usb3Phy::gColdBootCnrDiag)), 32);
+        setProperty("Tb710fuOtgColdBootCnrStep", static_cast<uint64_t>(Usb3Phy::gColdBootCnrStep), 32);
         setProperty("Tb710fuOtgXhciPortsc1", static_cast<uint64_t>(portsc1), 32);
         setProperty("Tb710fuOtgXhciPortsc2", static_cast<uint64_t>(portsc2), 32);
         setProperty("Tb710fuOtgDevices", static_cast<uint64_t>(devCount), 32);
@@ -1305,6 +1407,11 @@ static Tb710fuUsbHostNub *gHostNub = nullptr;
 static IOService *gHostCtrl = nullptr;
 static Tb710fuOtgStatus *gStatusSvc = nullptr;
 static MmioRegion gXhciRegs = {};
+static uint32_t gXhciUsbcmdBefore = 0;
+static uint32_t gXhciUsbstsBefore = 0;
+static uint32_t gXhciUsbcmdAfter = 0;
+static uint32_t gXhciUsbstsAfter = 0;
+static uint32_t gXhciCnrForceStart = 0;
 
 // ---------------------------------------------------------------------------
 // Host ISO Services: Interrupter 1/2 dispatch on AppleUSBXHCI's WorkLoop
@@ -1723,6 +1830,26 @@ static OtgRole enterHostMode()
                 gbl.va[0x630 / 4] = (gbl.va[0x630 / 4] & ~kGfladj30MhzMask) | kGfladj30MhzVal;
                 gbl.va[0x110 / 4] = gbl.va[0x110 / 4] | 1u | kGctlU2RstEcn;
             }
+            // R3: AppleUSBXHCI's HCRST clears GCTL.DISABLE_CLK_GATING(bit0) and
+            // sets GUCTL1.FORCE_20_CLK_FOR_30_CLK(bit26). Replay both in host
+            // mode and confirm the read-back before any USBCMD write.
+            constexpr uint32_t kHcrst = 1u << 21; // USBCMD.HCRST
+            const bool hcrstSeen = (gXhciRegs.va) &&
+                                   (gXhciRegs.va[capLen / 4u] & kHcrst) != 0u;
+            bool gctlOk = (*gctl & 1u) != 0u;
+            bool guctl1Ok = (gbl.va[0x11c / 4] & (1u << 26)) == 0u;
+            if (!gctlOk) *gctl = *gctl | 1u;
+            if (!guctl1Ok) gbl.va[0x11c / 4] = gbl.va[0x11c / 4] & ~(1u << 26);
+            barrier();
+            gctlOk = (*gctl & 1u) != 0u;
+            guctl1Ok = (gbl.va[0x11c / 4] & (1u << 26)) == 0u;
+            if (!gctlOk || !guctl1Ok) {
+                printf("TB710FU OTG: R3 host clock gate replay failed gctl=%08x guctl1=%08x\n",
+                       *gctl, gbl.va[0x11c / 4]);
+            }
+            printf("TB710FU OTG: R3 host clock gate hcrst=%u gctl=%08x guctl1=%08x ok=%u/%u\n",
+                   hcrstSeen ? 1u : 0u, *gctl, gbl.va[0x11c / 4],
+                   gctlOk ? 1u : 0u, guctl1Ok ? 1u : 0u);
             barrier();
             if (Usb3Phy::state.sparseControl)
                 printf("TB710FU OTG: sparse post-xhci guctl=%08x guctl1=%08x gfladj=%08x\n",
@@ -1772,6 +1899,33 @@ static OtgRole enterHostMode()
                 (void)gHostCtrl->powerStateWillChangeTo(kIOPMPowerOn, 3, gHostCtrl);
                 (void)gHostCtrl->setPowerState(3, gHostCtrl);
                 (void)gHostCtrl->powerStateDidChangeTo(kIOPMPowerOn, 3, gHostCtrl);
+            }
+        }
+        // R1: CNR timeout is diagnostic-only. Never write USBCMD while CNR=1,
+        // and never kill the started host or block the role.
+        if (gHostCtrl && gXhciRegs.va) {
+            volatile uint32_t *op = gXhciRegs.va + capLen / 4u;
+            gXhciUsbcmdBefore = op[0];
+            gXhciUsbstsBefore = op[1];
+            gXhciUsbcmdAfter = gXhciUsbcmdBefore;
+            gXhciUsbstsAfter = gXhciUsbstsBefore;
+            gXhciCnrForceStart = 0;
+            if (gXhciUsbstsBefore & (1u << 11)) {
+                printf("TB710FU OTG: xhci CNR timeout (diagnostic only) cmd=%08x sts=%08x diag=%u\n",
+                       gXhciUsbcmdBefore, gXhciUsbstsBefore,
+                       static_cast<uint32_t>(Usb3Phy::gColdBootCnrDiag));
+            } else if (!(gXhciUsbcmdBefore & 1u) && op[0x18 / 4] != 0u &&
+                       op[0x30 / 4] != 0u) {
+                // CNR==0 and AppleUSBXHCI left RS clear: start the controller
+                // without ever writing USBCMD while CNR==1.
+                gXhciCnrForceStart = 1;
+                gXhciUsbcmdAfter = gXhciUsbcmdBefore | 1u | (1u << 2);
+                op[0] = gXhciUsbcmdAfter;
+                barrier();
+                gXhciUsbstsAfter = op[1];
+                printf("TB710FU OTG: xhci CNR-clear force-start cmd=%08x->%08x sts=%08x->%08x\n",
+                       gXhciUsbcmdBefore, gXhciUsbcmdAfter,
+                       gXhciUsbstsBefore, gXhciUsbstsAfter);
             }
         }
         pinUsbPortsOn();

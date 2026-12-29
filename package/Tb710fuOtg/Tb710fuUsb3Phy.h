@@ -4,6 +4,32 @@ namespace Usb3Phy {
 
 constexpr uint64_t kGccUsb = 0x00139000;
 constexpr uint64_t kGccPhy = 0x00150000;
+constexpr uint64_t kEusb2Base = 0x088e3000;
+// SM8650 GCC USB30_PRIM GDSC and its five branch clocks. Cold boot can leave
+// USBSTS.CNR=1 with USBCMD.RS=0 while GCC USB30_PRIM is not fully on; the
+// recovery reads these registers first and only re-enables the missing ones.
+constexpr unsigned kGdscCfg = 0x4, kGdscStatus = 0x8;
+constexpr uint32_t kGdscPowerOn = 1u << 16;
+constexpr unsigned kUsb30BranchClocks[] = {0x18, 0x24, 0x28, 0x88, 0x8c};
+struct MaskedWrite {
+    uint16_t offset;
+    uint32_t mask, value;
+};
+// Linux phy-snps-eusb2.c QCOM sequence for the 38.4 MHz board ref clock.
+static constexpr MaskedWrite kEusb2Init[] = {
+    {0x94, 0x02, 0x02}, {0x50, 0x02, 0x02}, {0x54, 0x09, 0x09},
+    {0x130, 0x04, 0x04}, {0x98, 0x40, 0x00}, {0xb8, 0x01, 0x01},
+    {0x54, 0x70, 0x40}, {0x5c, 0xff, 0xc8}, {0x60, 0x0f, 0x00},
+    {0x58, 0xfe, 0x00}, {0x68, 0xfc, 0x20}, {0x68, 0x03, 0x01},
+    {0x6c, 0x1f, 0x10}, {0x70, 0x07, 0x00}, {0x6c, 0xc0, 0x40},
+    {0x64, 0x10, 0x10}, {0x7c, 0x07, 0x00}, {0x7c, 0x60, 0x40},
+    {0x7c, 0x18, 0x08}, {0x78, 0x38, 0x18}, {0x78, 0xc0, 0x00},
+    {0x64, 0x0c, 0x0c}, {0x3c, 0x01, 0x01}, {0x54, 0x02, 0x02},
+    {0x54, 0x04, 0x00}, {0x50, 0x02, 0x00}, {0x64, 0x08, 0x00},
+    {0x94, 0x02, 0x00},
+};
+constexpr uint8_t kRepeaterEnable = 0x46u, kRepeaterStatus = 0x08u;
+constexpr uint32_t kRepeaterReady = 1u << 7;
 constexpr uint64_t kTcsrClkref = 0x01ff1000;
 constexpr uint64_t kQmpBase = 0x088e8000;
 // SM8650 (Pineapple / TB520FU lapis) /soc/ssusb@a600000 gpios -> gpio29 (usb3phy_portselect_gpio).
@@ -89,6 +115,97 @@ static void write(const MmioRegion &region, unsigned offset, uint32_t value)
 static void change(const MmioRegion &region, unsigned offset, uint32_t mask, uint32_t value)
 {
     write(region, offset, (read(region, offset) & ~mask) | (value & mask));
+}
+
+// Cold-boot-only conditional recovery for GCC USB30_PRIM and the eUSB2 PHY.
+// Must run outside the usb3Mode>0 && !dpOnly4Lane branch: on cold boot the
+// controller can sit at USBSTS.CNR=1 (0x801) with USBCMD.RS=0 while
+// tb710fu-cdc never adopted the clocks/PHY, so the host xHCI start cannot
+// clear CNR. Every write is gated on a readback proving a missing resource,
+// and readback failures downgrade to diagnostics without changing Role/Stage.
+enum class ColdBootCnrDiag : uint32_t {
+    kNotNeeded = 0,
+    kCdcActive = 1,
+    kGccWriteFailed = 2,
+    kEusb2WriteFailed = 3,
+    kRailsUnavailable = 4,
+    kRepeaterNotReady = 5,
+};
+
+static ColdBootCnrDiag gColdBootCnrDiag = ColdBootCnrDiag::kNotNeeded;
+static uint32_t gColdBootCnrStep = 0;
+
+static bool coldBootCnrWriteBack(const MmioRegion &region, unsigned offset,
+                                 uint32_t mask, uint32_t value)
+{
+    write(region, offset, (read(region, offset) & ~mask) | (value & mask));
+    return (read(region, offset) & mask) == (value & mask);
+}
+
+static bool recoverGccUsb30Prim()
+{
+    MmioRegion gcc = {};
+    if (!mapMmio(gcc, kGccUsb, 0x1000)) return false;
+    const uint32_t cfg = read(gcc, kGdscCfg);
+    const uint32_t status = read(gcc, kGdscStatus);
+    if (cfg == UINT32_MAX || status == UINT32_MAX) {
+        unmapMmio(gcc);
+        return false;
+    }
+    bool ok = true;
+    if (!((cfg | status) & kGdscPowerOn)) {
+        gColdBootCnrStep |= 1u;
+        ok = coldBootCnrWriteBack(gcc, kGdscCfg, 1u, 1u) &&
+             coldBootCnrWriteBack(gcc, kGdscCfg, kGdscPowerOn, kGdscPowerOn);
+        for (unsigned i = 0; ok && i < 100 && !(read(gcc, kGdscStatus) & kGdscPowerOn); ++i)
+            IODelay(10);
+        if (ok && !(read(gcc, kGdscStatus) & kGdscPowerOn)) ok = false;
+    }
+    for (unsigned offset : kUsb30BranchClocks) {
+        const uint32_t before = read(gcc, offset);
+        if (before == UINT32_MAX) { ok = false; break; }
+        if ((before & 1u) && !(before & (1u << 31))) continue;
+        gColdBootCnrStep |= 1u << (offset / 4u);
+        if (!coldBootCnrWriteBack(gcc, offset, 1u, 1u)) { ok = false; break; }
+    }
+    // Deliberately never pulse GCC +0x0 (BCR): a blind block reset can kill a
+    // live controller even when the GDSC and branches look off.
+    unmapMmio(gcc);
+    return ok;
+}
+
+static bool recoverEusb2Phy()
+{
+    if (tb710fu_eusb2_rails_enable && !tb710fu_eusb2_rails_enable()) {
+        gColdBootCnrDiag = ColdBootCnrDiag::kRailsUnavailable;
+        return false;
+    }
+    MmioRegion eusb2 = {};
+    if (!mapMmio(eusb2, kEusb2Base, 0x1000)) return false;
+    const uint32_t before = read(eusb2, 0x94);
+    if (before == UINT32_MAX) {
+        unmapMmio(eusb2);
+        return false;
+    }
+    bool ok = true;
+    for (const auto &entry : kEusb2Init) {
+        if (!coldBootCnrWriteBack(eusb2, entry.offset, entry.mask, entry.value)) {
+            ok = false;
+            break;
+        }
+    }
+    unmapMmio(eusb2);
+    if (!ok) return false;
+    // PM8550B repeater: 0x46 enable, 0x08 bit7 ready. A not-ready repeater is
+    // a diagnostic finding, not a reason to kill the host role.
+    (void)repeaterSetHostMode(true);
+    uint8_t ready = 0;
+    if (lapis_qup1_i2c_read8) {
+        const int rc = lapis_qup1_i2c_read8(0u, 0x7fu, kRepeaterStatus, &ready);
+        if (rc != 0 || !(ready & kRepeaterReady))
+            gColdBootCnrDiag = ColdBootCnrDiag::kRepeaterNotReady;
+    }
+    return true;
 }
 
 static bool waitBits(const MmioRegion &region, unsigned offset, uint32_t mask,
