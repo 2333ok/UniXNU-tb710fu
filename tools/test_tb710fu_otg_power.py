@@ -7,10 +7,17 @@ source-only changes verified outside this file):
 
   * Tb710fuUsbHostNub registers 4 IOPM power states; state 3 is On (kIOPMPowerOn
     capability, kIOPMPowerOn input requirement) and the nub requests state 3.
-  * enterHostMode confirms gHostCtrl->getPowerState()==3 before Stage 20, sets the
-    power state explicitly and checks the setPowerState() return value.
-  * Candidate B fallback writes USBCMD.RS|INTE only when RS is clear after power-on,
-    waits for USBSTS.CNR (bit 11) to clear and fails with stage -41 if still stopped.
+  * raiseHostControllerPower() uses the regular IOPM path (changePowerStateTo* then
+    acknowledgePowerChange), never calls setPowerState() by hand, records and prints
+    the IOReturn `rc`, and only hard-fails at state 0 without hardware evidence
+    (USBCMD readable, USBSTS sane, DCBAA programmed); states 1/2 keep legacy flow.
+  * Both failure exits (-40 power, -41 run) tear the started host down first:
+    stop ISO services, route(nullptr), terminateAndWaitForDetach, hostNubIdle,
+    haltXhci, release gHostCtrl, then hostStartFailed.
+  * Candidate B fallback writes USBCMD.RS [| INTE] only when RS is clear after
+    power-on, after confirming CRCR and DCBAA are programmed, enables INTE only
+    when interrupter 0 is configured, waits for USBSTS.CNR (bit 11) to clear and
+    fails with stage -41 if still stopped.
   * Fast boot (powerState==3, USBCMD.RS already set) never enters the fallback write.
   * platformPowerTree() default=1, regWrite32()'s !platformPowerTree() branches and
     the 427-slot vtable overrides keep their semantics.
@@ -125,7 +132,7 @@ class NubPowerStateTableTests(unittest.TestCase):
             parsed.append(fields)
         # State 0 is the off state and must carry no capabilities.
         self.assertEqual(parsed[0][1:], ['0'] * 11)
-        # Every powered state is device-usable and requires the parent to be On.
+        # Every powered state requires the parent to be On (inputPowerRequirement).
         for index in (1, 2):
             self.assertEqual(parsed[index][1], 'kIOPMDeviceUsable', index)
         for index in (1, 2, 3):
@@ -149,82 +156,157 @@ class NubPowerStateTableTests(unittest.TestCase):
 class HostPowerConfirmationTests(unittest.TestCase):
     def setUp(self):
         self.source = otg_source()
-        self.raise_body = function_body(self.source, 'static bool raiseHostControllerPower()')
+        self.raise_body = function_body(self.source, 'static int raiseHostControllerPower()')
         self.enter_body = function_body(self.source, 'static OtgRole enterHostMode()')
 
-    def test_raise_host_controller_power_checks_set_power_state_result(self):
+    def test_raise_uses_regular_iopm_path_and_never_manual_set_power_state(self):
         body = self.raise_body
         self.assertIn('gHostCtrl->makeUsable();', body)
         self.assertIn('(void)gHostCtrl->changePowerStateTo(3);', body)
         self.assertIn('(void)gHostCtrl->changePowerStateToPriv(3);', body)
-        self.assertIn('for (unsigned w = 0; w < 50u && gHostCtrl->getPowerState() < 3ul; ++w) IOSleep(10);', body)
-        self.assertIn('rc = gHostCtrl->setPowerState(3, gHostCtrl);', body)
-        self.assertIn('(void)gHostCtrl->powerStateWillChangeTo(kIOPMPowerOn, 3, gHostCtrl);', body)
-        self.assertIn('(void)gHostCtrl->powerStateDidChangeTo(kIOPMPowerOn, 3, gHostCtrl);', body)
-        self.assertNotIn('(void)gHostCtrl->setPowerState(', body, 'setPowerState() return value must be checked')
+        self.assertIn('rc = gHostCtrl->acknowledgePowerChange(gHostCtrl);', body)
+        self.assertNotIn('setPowerState(', body,
+                         'manual setPowerState() does not update IOPM myPowerState')
+        self.assertNotIn('powerStateWillChangeTo(', body)
+        self.assertNotIn('powerStateDidChangeTo(', body)
+        self.assertNotIn('gHostCtrl->setPowerState', self.source)
+        # The IOReturn of the forced hand-off is recorded and printed.
         self.assertIn('gXhciPowerSetRc = static_cast<int>(rc);', body)
-        self.assertIn('gXhciCurrentPowerState = static_cast<uint32_t>(gHostCtrl->getPowerState());', body)
-        self.assertIn('return gXhciCurrentPowerState == 3u;', body)
-        self.assertIn('IOSleep(20);', body)
+        self.assertIn('rc=%d', body)
+        self.assertIn('gXhciPowerSetRc', body[body.index('printf('):])
 
-    def test_stage_20_requires_get_power_state_three(self):
+    def test_raise_confirms_with_hardware_evidence_and_keeps_states_1_2(self):
+        body = self.raise_body
+        self.assertIn('usbcmd = op[0];', body)
+        self.assertIn('usbsts = op[1];', body)
+        self.assertIn('crcr = op[0x18 / 4];', body)
+        self.assertIn('dcbaa = op[0x30 / 4];', body)
+        self.assertIn('const bool usbcmdReadable = usbcmd != 0xffffffffu;', body)
+        self.assertIn('const bool usbstsSane = usbsts != 0xffffffffu && usbsts != 0x801u;', body)
+        self.assertIn('const bool dcbaaProgrammed = dcbaa != 0u && dcbaa != 0xffffffffu;', body)
+        self.assertIn('const bool hwOk = usbcmdReadable && usbstsSane && dcbaaProgrammed;', body)
+        self.assertIn('gXhciPowerHwOk = hwOk ? 1u : 0u;', body)
+        # Tri-state result: 1 at state 3 or state 0 with hw evidence, -1 at state 0
+        # without evidence, 0 (legacy continuation) for states 1/2.
+        self.assertIn('if (gXhciCurrentPowerState >= 3u) return 1;', body)
+        self.assertIn('if (gXhciCurrentPowerState == 0u) return hwOk ? 1 : -1;', body)
+        tail = body[body.index('if (gXhciCurrentPowerState == 0u) return hwOk ? 1 : -1;'):]
+        self.assertIn('return 0;', tail)
+        self.assertNotIn('return -1;', tail)
+        self.assertIn('gXhciCurrentPowerState = static_cast<uint32_t>(gHostCtrl->getPowerState());', body)
+
+    def test_enter_host_mode_fails_only_when_power_result_is_negative(self):
         body = self.enter_body
-        self.assertIn('powerOk = raiseHostControllerPower();', body)
-        self.assertIn('if (!powerOk) {', body)
-        self.assertIn('return hostStartFailed(-40, true, true);', body)
-        self.assertIn('if (started && powerOk) {', body)
-        raise_at = body.index('powerOk = raiseHostControllerPower();')
-        fail_at = body.index('return hostStartFailed(-40, true, true);')
+        self.assertIn('const int power = raiseHostControllerPower();', body)
+        self.assertIn('if (power < 0) {', body)
+        self.assertIn('return failStartedHost(-40, "xhci-pm-fail");', body)
+        self.assertNotIn('if (!power', body)
+        self.assertNotIn('powerOk', body)
+        power_at = body.index('const int power = raiseHostControllerPower();')
+        fail_at = body.index('return failStartedHost(-40, "xhci-pm-fail");')
         stage_at = body.index('gOtgStage = 20;')
-        self.assertLess(raise_at, fail_at)
+        self.assertLess(power_at, fail_at)
         self.assertLess(fail_at, stage_at, 'power confirmation must complete before Stage 20')
-        # Old ignored-return forced power-up inside Stage 20 must be gone.
-        self.assertNotIn('(void)gHostCtrl->setPowerState(3, gHostCtrl);', self.source)
 
     def test_diagnostics_properties_are_published(self):
         for prop in ('Tb710fuOtgXhciCurrentPowerState', 'Tb710fuOtgXhciPowerSetRc',
                      'Tb710fuOtgXhciPowerCapFlags', 'Tb710fuOtgUsbcmdAttempted',
-                     'Tb710fuOtgXhciForceStart', 'Tb710fuOtgXhciUsbcmdBefore',
-                     'Tb710fuOtgXhciUsbstsBefore', 'Tb710fuOtgXhciUsbcmdAfter',
-                     'Tb710fuOtgXhciUsbstsAfter'):
+                     'Tb710fuOtgXhciForceStart', 'Tb710fuOtgXhciForceInte',
+                     'Tb710fuOtgXhciUsbcmdBefore', 'Tb710fuOtgXhciUsbstsBefore',
+                     'Tb710fuOtgXhciUsbcmdAfter', 'Tb710fuOtgXhciUsbstsAfter',
+                     'Tb710fuOtgXhciPowerCrcr', 'Tb710fuOtgXhciPowerDcbaa',
+                     'Tb710fuOtgXhciPowerHwOk'):
             self.assertIn('setProperty("%s"' % prop, self.source, prop)
         for existing in ('Tb710fuOtgXhciUsbcmd"', 'Tb710fuOtgXhciUsbsts"'):
             self.assertIn('setProperty("%s' % existing, self.source)
 
 
+class FailureCleanupTests(unittest.TestCase):
+    def setUp(self):
+        self.source = otg_source()
+        self.enter = function_body(self.source, 'static OtgRole enterHostMode()')
+        self.teardown = function_body(self.source, 'static bool teardownFailedHost(const char *label)')
+        self.fail = function_body(self.source, 'static OtgRole failStartedHost(int failure, const char *label)')
+
+    def test_teardown_stops_iso_terminates_halts_and_releases_host(self):
+        body = self.teardown
+        order = ['stopHostIsoServices();', 'Tb710fuUsbHostNub::route(nullptr);',
+                 'terminateAndWaitForDetach(gHostCtrl, label)', 'hostNubIdle()',
+                 'haltXhci(op)', 'OSSafeReleaseNULL(gHostCtrl);']
+        positions = [body.index(item) for item in order]
+        self.assertEqual(positions, sorted(positions), 'teardown steps out of order')
+        self.assertIn('if (!halted) return false;', body)
+        self.assertIn('return hostNubIdle();', body)
+
+    def test_fail_started_host_tears_down_then_restores(self):
+        body = self.fail
+        self.assertIn('if (!teardownFailedHost(label)) {', body)
+        self.assertIn('gOtgStage = -33;', body)
+        self.assertIn('return kRoleBlocked;', body)
+        self.assertLess(body.index('teardownFailedHost(label)'), body.index('hostStartFailed(failure'))
+
+    def test_power_fail_minus_40_uses_teardown_path(self):
+        self.assertIn('return failStartedHost(-40, "xhci-pm-fail");', self.enter)
+        self.assertNotIn('hostStartFailed(-40', self.source)
+
+    def test_run_fail_minus_41_uses_teardown_path(self):
+        self.assertEqual(self.enter.count('return failStartedHost(-41, "xhci-run-fail");'), 2)
+        self.assertNotIn('hostStartFailed(-41', self.source)
+
+
 class ForceStartFallbackTests(unittest.TestCase):
     def setUp(self):
         enter = function_body(otg_source(), 'static OtgRole enterHostMode()')
-        self.region = enter[enter.index('Slot B candidate B'):enter.index('pinUsbPortsOn();')]
+        start = enter.index('Slot B candidate B')
+        self.region = enter[start:enter.index('pinUsbPortsOn();')]
+        self.outer = block_after(self.region, 'if (!(gXhciUsbcmdBefore & 1u))')
 
-    def test_fallback_waits_for_cnr_and_writes_rs_inte_only_when_stopped(self):
+    def test_fallback_waits_for_cnr_and_writes_rs_only_when_stopped(self):
         region = self.region
-        self.assertIn('gHostCtrl->getPowerState() == 3ul', region)
         self.assertIn('if (!(gXhciUsbcmdBefore & 1u)) {', region)
         self.assertIn('for (unsigned i = 0; i < 200u && (op[1] & (1u << 11)); ++i) IOSleep(1);', region)
         self.assertIn('if (!(op[0] & 1u)) {', region)
-        self.assertIn('gXhciUsbcmdAttempted = op[0] | (1u << 0) | (1u << 2);', region)
         self.assertIn('op[0] = gXhciUsbcmdAttempted;', region)
         self.assertIn('barrier();', region)
+        self.assertIn('gXhciUsbcmdAttempted = op[0] | (1u << 0) |', region)
         self.assertIn('for (unsigned i = 0; i < 200u && ((op[1] & (1u << 11)) || !(op[0] & 1u)); ++i) IOSleep(1);',
                       region)
         self.assertIn('gXhciUsbcmdAfter = op[0];', region)
         self.assertIn('gXhciUsbstsAfter = op[1];', region)
         self.assertIn('if (!(op[0] & 1u) || (op[1] & (1u << 11))) {', region)
-        self.assertIn('return hostStartFailed(-41, true, true);', region)
+
+    def test_rs_write_requires_crcr_and_dcbaa(self):
+        outer = self.outer
+        self.assertIn('const uint32_t crcr = op[0x18 / 4];', outer)
+        self.assertIn('const uint32_t dcbaa = op[0x30 / 4];', outer)
+        gate = 'if (crcr == 0u || dcbaa == 0u || crcr == 0xffffffffu || dcbaa == 0xffffffffu) {'
+        self.assertIn(gate, outer)
+        self.assertLess(outer.index(gate), outer.index('op[0] = gXhciUsbcmdAttempted;'),
+                        'CRCR/DCBAA must be checked before the RS write')
+        skip_body = block_after(outer, 'if (crcr == 0u || dcbaa == 0u || crcr == 0xffffffffu || dcbaa == 0xffffffffu)')
+        self.assertNotIn('op[0] =', skip_body)
+        self.assertIn('xhci force-start skipped crcr=%08x dcbaa=%08x cmd=%08x sts=%08x', skip_body)
+        self.assertIn('return failStartedHost(-41, "xhci-run-fail");', skip_body)
+        self.assertIn('gXhciPowerCrcr = crcr;', outer)
+        self.assertIn('gXhciPowerDcbaa = dcbaa;', outer)
+
+    def test_inte_only_when_interrupter_is_configured(self):
+        outer = self.outer
+        self.assertIn('bool interrupterReady = false;', outer)
+        self.assertIn('const volatile uint32_t *rt = gXhciRegs.va + rtOff / 4u;', outer)
+        self.assertIn('(rt[0x28 / 4] & 0xffffu) != 0u', outer)
+        self.assertIn('rt[0x38 / 4] != 0u || rt[0x3c / 4] != 0u', outer)
+        self.assertIn('gXhciForceInte = interrupterReady ? 1u : 0u;', outer)
+        self.assertIn('(interrupterReady ? (1u << 2) : 0u);', outer)
+        self.assertLess(outer.index('interrupterReady = (rt[0x28 / 4]'), outer.index('op[0] = gXhciUsbcmdAttempted;'))
 
     def test_fastboot_healthy_path_does_not_write_usbcmd(self):
         region = self.region
-        # The fallback write lives only inside the RS==0 branch.
-        outer = block_after(region, 'if (!(gXhciUsbcmdBefore & 1u))')
-        self.assertIn('op[0] = gXhciUsbcmdAttempted;', outer)
         self.assertEqual(region.count('op[0] ='), 1, 'only the gated op[0] write is allowed')
         self.assertEqual(region.count('op[0] = gXhciUsbcmdAttempted;'), 1)
         self.assertNotIn('op[1] =', region, 'USBSTS is read-only for this fallback')
         self.assertEqual(region.count('barrier();'), 1, 'only the gated RS write is followed by a barrier')
-        # The only failure return is inside the RS==0 branch as well.
-        self.assertEqual(outer.count('return hostStartFailed(-41, true, true);'), 1)
-        self.assertEqual(region.count('hostStartFailed(-41'), 1)
+        self.assertEqual(self.outer.count('return failStartedHost(-41, "xhci-run-fail");'), 2)
         # RS already set: else branch only copies the read-back diagnostics.
         tail = region[region.index('} else {'):]
         else_open = tail.index('{')
@@ -234,10 +316,13 @@ class ForceStartFallbackTests(unittest.TestCase):
         self.assertIn('gXhciUsbcmdAfter = gXhciUsbcmdBefore;', else_body)
         self.assertIn('gXhciUsbstsAfter = gXhciUsbstsBefore;', else_body)
 
-    def test_fallback_never_runs_before_power_state_three(self):
+    def test_fallback_runs_only_after_power_confirmation(self):
         enter = function_body(otg_source(), 'static OtgRole enterHostMode()')
-        self.assertIn('if (started && powerOk) {', enter)
-        self.assertLess(enter.index('if (started && powerOk) {'), enter.index('Slot B candidate B'))
+        self.assertIn('if (power < 0) {', enter)
+        self.assertLess(enter.index('const int power = raiseHostControllerPower();'),
+                        enter.index('Slot B candidate B'))
+        self.assertIn('(gXhciCurrentPowerState == 3u || (gXhciCurrentPowerState == 0u && gXhciPowerHwOk != 0u))',
+                      self.region)
 
 
 class PlatformPowerTreeRedlineTests(unittest.TestCase):
