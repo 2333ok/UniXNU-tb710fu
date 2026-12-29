@@ -208,6 +208,14 @@ int tb710fu_cdc_hw_ready(void)
     return __atomic_load_n(&gSmmuSettled, __ATOMIC_ACQUIRE) != 0;
 }
 
+// True only while tb710fu-cdc actually owns the USB/DWC3 hardware and has not
+// yielded to the host. The current stub never adopts DWC3/GCC, so cold-boot
+// USBSTS.CNR recovery must not treat gSmmuSettled as an ownership conflict.
+int tb710fu_cdc_owns_usb(void)
+{
+    return 0;
+}
+
 int tb710fu_cdc_smmu_settled(void)
 {
     return __atomic_load_n(&gSmmuSettled, __ATOMIC_ACQUIRE) != 0;

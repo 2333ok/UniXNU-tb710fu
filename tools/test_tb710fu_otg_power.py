@@ -5,7 +5,7 @@ release boot-args. They pin the patch contract and its redlines:
 
   * Cold-boot recovery is gated on xHCI operational USBSTS.CNR=1 after >=200 ms,
     USBCMD.RS=0, (!coldBootClocksActive || !coldBootPhyAdoptable) and
-    !tb710fu_cdc_hw_ready(), and lives strictly outside the
+    !tb710fu_cdc_owns_usb(), and lives strictly outside the
     usb3Mode>0 && !dpOnly4Lane branch (never reads DWC3 GSTS/GCTL as USBSTS/USBCMD).
   * tb710fu_eusb2_rails_enable() acquires the shared USB3 RPMh TCS2 lock,
     initializes the RSC global and returns 0 when uninitialized.
@@ -168,11 +168,14 @@ class ColdBootCnrGateTests(unittest.TestCase):
         self.assertIn('const uint32_t stsAfterWait = preOp[1];', gate)
         self.assertIn('const uint32_t cmdAfterWait = preOp[0];', gate)
         self.assertIn('(stsAfterWait & kUsbStsCnr) && !(cmdAfterWait & 1u)', gate)
-        self.assertIn('tb710fu_cdc_hw_ready', gate)
+        self.assertIn('const bool cdcActive = tb710fu_cdc_owns_usb && tb710fu_cdc_owns_usb();',
+                      self.enter)
+        self.assertNotIn('cdcActive = tb710fu_cdc_hw_ready', self.enter)
         self.assertIn('coldBootClocksActive(&clk)', gate)
         self.assertIn('coldBootPhyAdoptable(&phy)', gate)
-        self.assertIn('!coldBootClocksActive(&clk) ||', gate)
-        self.assertIn('!coldBootPhyAdoptable(&phy)', gate)
+        self.assertIn('const bool clocksBefore = coldBootClocksActive(&clk);', gate)
+        self.assertIn('const bool phyBefore = coldBootPhyAdoptable(&phy);', gate)
+        self.assertIn('(!clocksBefore || !phyBefore)', gate)
         self.assertNotIn('gbl.va[0x118 / 4]', gate)
         self.assertNotIn('gbl.va[0x110 / 4]', gate)
         self.assertIn('kCdcActive', gate)
@@ -201,7 +204,7 @@ class ColdBootCnrGateTests(unittest.TestCase):
         self.assertIn('diagnostic only', gcc_branch)
         self.assertNotIn('recoverGccUsb30Prim', gcc_branch)
         self.assertNotIn('recoverEusb2Phy', gcc_branch)
-        else_marker = '} else {\n                        const bool coldBootUnadopted'
+        else_marker = '} else {\n                        const bool clocksBefore = coldBootClocksActive(&clk);'
         self.assertIn(else_marker, self.gate)
         recovery = self.gate[self.gate.index(else_marker):]
         self.assertIn('recoverGccUsb30Prim()', recovery)
@@ -218,6 +221,13 @@ class ColdBootCnrGateTests(unittest.TestCase):
         self.assertNotIn('mapMmio', cdc_branch)
         self.assertNotIn('recoverGccUsb30Prim', cdc_branch)
         self.assertNotIn('recoverEusb2Phy', cdc_branch)
+        # gSmmuSettled/tb710fu_cdc_hw_ready() must never block cold-boot CNR
+        # recovery: only tb710fu_cdc_owns_usb() reports real USB ownership.
+        self.assertIn('int tb710fu_cdc_owns_usb(void) __attribute__((weak));', self.source)
+        owns = unique_body(CDC_XNU.read_text(encoding='utf-8'), 'int tb710fu_cdc_owns_usb(void)')
+        self.assertEqual(owns.strip(), 'return 0;')
+        ready = unique_body(CDC_XNU.read_text(encoding='utf-8'), 'int tb710fu_cdc_hw_ready(void)')
+        self.assertIn('gSmmuSettled', ready)
 
     def test_read_only_predicates_match_cdc_hardware(self):
         src = self.source
@@ -247,13 +257,18 @@ class CompileDiagnosticsScopeTests(unittest.TestCase):
     def test_xhci_diag_globals_declared_before_publish_state(self):
         publish = unique_body(self.source, 'void publishState(int mode, int role, int stage, uint32_t ucsiStatus,')
         decls = ('gXhciUsbcmdBefore', 'gXhciUsbstsBefore', 'gXhciUsbcmdAfter',
-                 'gXhciUsbstsAfter', 'gXhciCnrForceStart')
-        for name in decls:
+                 'gXhciUsbstsAfter', 'gXhciCnrForceStart',
+                 'gColdBootClocksBefore', 'gColdBootPhyBefore', 'gColdBootEusb2Step')
+        props = ('Tb710fuOtgXhciUsbcmdBefore', 'Tb710fuOtgXhciUsbstsBefore',
+                 'Tb710fuOtgXhciUsbcmdAfter', 'Tb710fuOtgXhciUsbstsAfter',
+                 'Tb710fuOtgXhciCnrForceStart', 'Tb710fuOtgColdBootClocksBefore',
+                 'Tb710fuOtgColdBootPhyBefore', 'Tb710fuOtgColdBootEusb2Step')
+        for name, prop in zip(decls, props):
             decl = 'static uint32_t %s = 0;' % name
             self.assertEqual(self.source.count(decl), 1, decl)
             self.assertLess(self.source.index(decl), self.source.index('class Tb710fuOtgStatus'),
                             '%s must be declared before Tb710fuOtgStatus::publishState' % name)
-            self.assertIn('setProperty("Tb710fuOtgXhci%s"' % name[len('gXhci'):], publish)
+            self.assertIn('setProperty("%s"' % prop, publish)
         # No duplicate declarations inside the later role-manager anonymous namespace.
         role_ns = self.source[self.source.index('// Role Manager'):]
         for name in decls:
@@ -272,6 +287,21 @@ class CompileDiagnosticsScopeTests(unittest.TestCase):
         self.assertEqual(self.dp.count('(p << 3)'), 0,
                          'signed uint8_t promotion in (p << 3) triggers -Wsign-conversion')
         self.assertEqual(self.dp.count('(static_cast<uint32_t>(p) << 3)'), 2)
+
+    def test_cold_boot_diagnostic_assignment_pins_clocks_phy_and_eusb2_steps(self):
+        gate = unique_body(self.source, 'static OtgRole enterHostMode()')
+        self.assertIn('const bool clocksBefore = coldBootClocksActive(&clk);', gate)
+        self.assertIn('const bool phyBefore = coldBootPhyAdoptable(&phy);', gate)
+        self.assertIn('gColdBootClocksBefore = clocksBefore ? 1u : 0u;', gate)
+        self.assertIn('gColdBootPhyBefore = phyBefore ? 1u : 0u;', gate)
+        self.assertIn('(!clocksBefore || !phyBefore)', gate)
+        self.assertIn('gColdBootEusb2Step = 0;', gate)
+        self.assertIn('ColdBootCnrDiag::kRailsUnavailable', gate)
+        self.assertIn('ColdBootCnrDiag::kEusb2WriteFailed', gate)
+        self.assertIn('ColdBootCnrDiag::kRepeaterNotReady', gate)
+        self.assertIn('? 1u : 0u) |', gate)
+        self.assertIn('? 2u : 0u) |', gate)
+        self.assertIn('? 4u : 0u);', gate)
 
 
 class GccAndEusb2RecoveryTests(unittest.TestCase):
@@ -389,7 +419,8 @@ class RedlineTests(unittest.TestCase):
         self.assertNotIn('op[1] =', tail, 'USBSTS is read-only')
         for prop in ('Tb710fuOtgXhciUsbstsBefore', 'Tb710fuOtgXhciUsbstsAfter',
                      'Tb710fuOtgXhciCnrForceStart', 'Tb710fuOtgColdBootCnrDiag',
-                     'Tb710fuOtgColdBootCnrStep'):
+                     'Tb710fuOtgColdBootCnrStep', 'Tb710fuOtgColdBootClocksBefore',
+                     'Tb710fuOtgColdBootPhyBefore', 'Tb710fuOtgColdBootEusb2Step'):
             self.assertIn('setProperty("%s"' % prop, self.source, prop)
 
     def test_r2_publish_state_preserves_role_and_stage(self):
@@ -398,6 +429,9 @@ class RedlineTests(unittest.TestCase):
         self.assertIn('setProperty("Tb710fuOtgStage", static_cast<uint64_t>(stage), 32);', publish)
         self.assertIn('setProperty("Tb710fuOtgColdBootCnrDiag"', publish)
         self.assertIn('setProperty("Tb710fuOtgColdBootCnrStep"', publish)
+        self.assertIn('setProperty("Tb710fuOtgColdBootClocksBefore"', publish)
+        self.assertIn('setProperty("Tb710fuOtgColdBootPhyBefore"', publish)
+        self.assertIn('setProperty("Tb710fuOtgColdBootEusb2Step"', publish)
 
     def test_r3_hcrst_replay_and_readback(self):
         self.assertIn('constexpr uint32_t kHcrst = 1u << 21; // USBCMD.HCRST', self.enter)

@@ -45,6 +45,7 @@ int armcpu_spi_mask(uint32_t intid, bool mask) __attribute__((weak_import));
 int tb710fu_cdc_yield_to_host(void) __attribute__((weak_import));
 void tb710fu_cdc_reclaim_from_host(void) __attribute__((weak_import));
 int tb710fu_cdc_hw_ready(void) __attribute__((weak_import));
+int tb710fu_cdc_owns_usb(void) __attribute__((weak));
 int tb710fu_cdc_usb3_supply(int enable) __attribute__((weak_import));
 int tb710fu_eusb2_rails_enable(void) __attribute__((weak_import));
 int tb710fu_cdc_smmu_info(uint32_t *slot, uint32_t *bank) __attribute__((weak_import));
@@ -1289,6 +1290,9 @@ static uint32_t gXhciUsbstsBefore = 0;
 static uint32_t gXhciUsbcmdAfter = 0;
 static uint32_t gXhciUsbstsAfter = 0;
 static uint32_t gXhciCnrForceStart = 0;
+static uint32_t gColdBootClocksBefore = 0;
+static uint32_t gColdBootPhyBefore = 0;
+static uint32_t gColdBootEusb2Step = 0;
 
 // ---------------------------------------------------------------------------
 // IORegistry Status Service (visible via `ioreg -r -c Tb710fuOtgStatus`)
@@ -1316,6 +1320,9 @@ public:
         setProperty("Tb710fuOtgColdBootCnrDiag", static_cast<uint64_t>(
             static_cast<uint32_t>(Usb3Phy::gColdBootCnrDiag)), 32);
         setProperty("Tb710fuOtgColdBootCnrStep", static_cast<uint64_t>(Usb3Phy::gColdBootCnrStep), 32);
+        setProperty("Tb710fuOtgColdBootClocksBefore", static_cast<uint64_t>(gColdBootClocksBefore), 32);
+        setProperty("Tb710fuOtgColdBootPhyBefore", static_cast<uint64_t>(gColdBootPhyBefore), 32);
+        setProperty("Tb710fuOtgColdBootEusb2Step", static_cast<uint64_t>(gColdBootEusb2Step), 32);
         setProperty("Tb710fuOtgXhciPortsc1", static_cast<uint64_t>(portsc1), 32);
         setProperty("Tb710fuOtgXhciPortsc2", static_cast<uint64_t>(portsc2), 32);
         setProperty("Tb710fuOtgDevices", static_cast<uint64_t>(devCount), 32);
@@ -1693,12 +1700,14 @@ static OtgRole enterHostMode()
 
     // Cold-boot CNR recovery: CNR and RS are read from xHCI operational
     // registers (preOp[1] USBSTS, preOp[0] USBCMD), strictly outside the
-    // usb3Mode>0 && !dpOnly4Lane branch and never when tb710fu-cdc is
-    // active. It must run before AppleUSBXHCI::start() so CNR is already
-    // clear before the driver programs DCBAA/CRCR/USBCMD.
+    // usb3Mode>0 && !dpOnly4Lane branch and never when tb710fu-cdc still
+    // owns the USB/DWC3 hardware. gSmmuSettled/tb710fu_cdc_hw_ready() is set
+    // unconditionally by tb710fu_cdc_start() and must not gate recovery.
+    // It must run before AppleUSBXHCI::start() so CNR is already clear before
+    // the driver programs DCBAA/CRCR/USBCMD.
     constexpr uint32_t kUsbStsCnr = 1u << 11;
     constexpr unsigned kColdBootCnrWaitMs = 200u;
-    const bool cdcActive = tb710fu_cdc_hw_ready && tb710fu_cdc_hw_ready();
+    const bool cdcActive = tb710fu_cdc_owns_usb && tb710fu_cdc_owns_usb();
     if (!gXhciRegs.va) {
         Usb3Phy::gColdBootCnrDiag = Usb3Phy::ColdBootCnrDiag::kNoXhciMapping;
         printf("TB710FU OTG: cold-boot CNR skipped (no xHCI mapping, diagnostic only)\n");
@@ -1757,24 +1766,39 @@ static OtgRole enterHostMode()
                         printf("TB710FU OTG: cold-boot CNR GCC map failed (diagnostic only) sts=%08x cmd=%08x\n",
                                stsAfterWait, cmdAfterWait);
                     } else {
+                        const bool clocksBefore = coldBootClocksActive(&clk);
+                        const bool phyBefore = coldBootPhyAdoptable(&phy);
+                        gColdBootClocksBefore = clocksBefore ? 1u : 0u;
+                        gColdBootPhyBefore = phyBefore ? 1u : 0u;
                         const bool coldBootUnadopted = (stsAfterWait & kUsbStsCnr) != 0u &&
                                                        !(cmdAfterWait & 1u) &&
-                                                       (!coldBootClocksActive(&clk) ||
-                                                        !coldBootPhyAdoptable(&phy));
+                                                       (!clocksBefore || !phyBefore);
                         if (coldBootUnadopted) {
                             Usb3Phy::gColdBootCnrDiag = Usb3Phy::ColdBootCnrDiag::kNotNeeded;
                             Usb3Phy::gColdBootCnrStep = 0;
+                            gColdBootEusb2Step = 0;
                             printf("TB710FU OTG: cold-boot CNR detected sts=%08x cmd=%08x clk=%u phy=%u\n",
                                    stsAfterWait, cmdAfterWait,
-                                   coldBootClocksActive(&clk) ? 1u : 0u,
-                                   coldBootPhyAdoptable(&phy) ? 1u : 0u);
+                                   clocksBefore ? 1u : 0u,
+                                   phyBefore ? 1u : 0u);
                             if (!Usb3Phy::recoverGccUsb30Prim()) {
                                 Usb3Phy::gColdBootCnrDiag = Usb3Phy::ColdBootCnrDiag::kGccWriteFailed;
                             } else if (!Usb3Phy::recoverEusb2Phy()) {
                                 Usb3Phy::gColdBootCnrDiag = Usb3Phy::ColdBootCnrDiag::kEusb2WriteFailed;
                             }
-                            printf("TB710FU OTG: cold-boot CNR recovery diag=%u step=%08x\n",
-                                   static_cast<uint32_t>(Usb3Phy::gColdBootCnrDiag), Usb3Phy::gColdBootCnrStep);
+                            // eUSB2 self-healing progress compacted into 3 bits:
+                            // bit0 rails enabled, bit1 28 masked init writes,
+                            // bit2 PM8550B repeater ready.
+                            gColdBootEusb2Step =
+                                ((Usb3Phy::gColdBootCnrDiag != Usb3Phy::ColdBootCnrDiag::kRailsUnavailable) ? 1u : 0u) |
+                                ((Usb3Phy::gColdBootCnrDiag != Usb3Phy::ColdBootCnrDiag::kEusb2WriteFailed &&
+                                  Usb3Phy::gColdBootCnrDiag != Usb3Phy::ColdBootCnrDiag::kRailsUnavailable) ? 2u : 0u) |
+                                ((Usb3Phy::gColdBootCnrDiag != Usb3Phy::ColdBootCnrDiag::kRepeaterNotReady &&
+                                  Usb3Phy::gColdBootCnrDiag != Usb3Phy::ColdBootCnrDiag::kEusb2WriteFailed &&
+                                  Usb3Phy::gColdBootCnrDiag != Usb3Phy::ColdBootCnrDiag::kRailsUnavailable) ? 4u : 0u);
+                            printf("TB710FU OTG: cold-boot CNR recovery diag=%u step=%08x eusb2=%u\n",
+                                   static_cast<uint32_t>(Usb3Phy::gColdBootCnrDiag), Usb3Phy::gColdBootCnrStep,
+                                   gColdBootEusb2Step);
                         }
                     }
                     // Wait once more for CNR to clear before AppleUSBXHCI::start().
