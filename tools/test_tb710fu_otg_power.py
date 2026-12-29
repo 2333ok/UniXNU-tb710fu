@@ -3,9 +3,12 @@
 Static checks over the OTG driver, the shared eUSB2 rail provider and the
 release boot-args. They pin the patch contract and its redlines:
 
-  * Cold-boot recovery is gated on USBSTS.CNR=1 after >=200 ms, USBCMD.RS=0,
-    (!coldBootClocksActive || !coldBootPhyAdoptable) and !tb710fu_cdc_hw_ready(),
-    and lives strictly outside the usb3Mode>0 && !dpOnly4Lane branch.
+  * Cold-boot recovery is gated on xHCI operational USBSTS.CNR=1 after >=200 ms,
+    USBCMD.RS=0, (!coldBootClocksActive || !coldBootPhyAdoptable) and
+    !tb710fu_cdc_hw_ready(), and lives strictly outside the
+    usb3Mode>0 && !dpOnly4Lane branch (never reads DWC3 GSTS/GCTL as USBSTS/USBCMD).
+  * tb710fu_eusb2_rails_enable() acquires the shared USB3 RPMh TCS2 lock,
+    initializes the RSC global and returns 0 when uninitialized.
   * GCC USB30_PRIM recovery reads GDSC (0x4/0x8 bit16) and the five branch
     clocks (+0x18/0x24/0x28/0x88/0x8c) before writing, and never pulses BCR +0x0.
   * eUSB2 PHY (0x088e3000) uses the exact 28 masked init entries from
@@ -99,11 +102,23 @@ def unique_body(text, marker):
 
 
 def block_after(text, marker):
-    """Body of the first {...} block following marker."""
+    """Body of the first {...} block following marker (marker excludes '{')."""
     start = text.index(marker)
     brace = text.index('{', start + len(marker))
     end = match_brace(text, brace)
     return text[brace + 1:end]
+
+
+def body_with_brace(text, marker):
+    """Body of the {...} block whose opening '{' is the last char of marker."""
+    start = text.find(marker)
+    if start < 0:
+        raise AssertionError('missing marker: ' + marker)
+    if text.find(marker, start + 1) >= 0:
+        raise AssertionError('marker is not unique: ' + marker)
+    brace = start + len(marker) - 1
+    assert text[brace] == '{'
+    return text[brace + 1:match_brace(text, brace)]
 
 
 def parse_masked_entries(text, marker):
@@ -117,29 +132,49 @@ class ColdBootCnrGateTests(unittest.TestCase):
         self.source = OTG_SOURCE.read_text(encoding='utf-8')
         self.phy = OTG_PHY.read_text(encoding='utf-8')
         self.switch = unique_body(self.source, 'bool switchDwc3Role(bool host)')
-        self.start = self.switch.index('const int usb3Mode = host ?')
+        self.enter = unique_body(self.source, 'static OtgRole enterHostMode()')
+        self.start = self.enter.index('// Cold-boot CNR recovery: CNR and RS are read from xHCI operational')
+        self.stage20 = self.enter.index('gOtgStage = 20;')
+        self.gate = self.enter[self.start:self.stage20]
         self.branch = self.switch.index('if (host && usb3Mode > 0 && !DpPhy::gPhy.dpOnly4Lane)')
-        self.gate = self.switch[self.start:self.branch]
 
-    def test_cnr_predicate_is_read_only_and_outside_usb3_branch(self):
+    def test_cnr_predicate_reads_xhci_op_registers_and_outside_usb3_branch(self):
+        self.assertNotIn('0x118 / 4', self.switch[:self.branch + 120],
+                         'DWC3 GSTS must never be treated as xHCI USBSTS')
+        self.assertNotIn('0x110 / 4', self.switch[:self.branch + 120],
+                         'DWC3 GCTL must never be treated as xHCI USBCMD.RS')
         gate = self.gate
         self.assertIn('constexpr uint32_t kUsbStsCnr = 1u << 11;', gate)
         self.assertIn('constexpr unsigned kColdBootCnrWaitMs = 200u;', gate)
-        self.assertIn('(cnrSts & kUsbStsCnr) == kUsbStsCnr', gate)
-        self.assertIn('(gbl.va[0x110 / 4] & 1u) == 0u', gate)
+        self.assertIn('const uint32_t capLen = gXhciRegs.va[0] & 0xffu;', gate)
+        self.assertIn('volatile uint32_t *op = gXhciRegs.va + capLen / 4u;', gate)
+        self.assertIn('const uint32_t cmdBefore = op[0];', gate)
+        self.assertIn('const uint32_t stsBefore = op[1];', gate)
+        self.assertIn('(stsBefore & kUsbStsCnr) && !(cmdBefore & 1u)', gate)
+        self.assertIn('(op[1] & kUsbStsCnr); ++waited', gate)
+        self.assertIn('const uint32_t stsAfterWait = op[1];', gate)
+        self.assertIn('const uint32_t cmdAfterWait = op[0];', gate)
+        self.assertIn('(stsAfterWait & kUsbStsCnr) && !(cmdAfterWait & 1u)', gate)
         self.assertIn('tb710fu_cdc_hw_ready', gate)
         self.assertIn('coldBootClocksActive(&clk)', gate)
         self.assertIn('coldBootPhyAdoptable(&phy)', gate)
         self.assertIn('!coldBootClocksActive(&clk) ||', gate)
         self.assertIn('!coldBootPhyAdoptable(&phy)', gate)
-        self.assertLess(gate.index('cold-boot CNR'), gate.index('if (host && usb3Mode > 0') if
-                        'if (host && usb3Mode > 0' in gate else len(gate))
+        self.assertNotIn('gbl.va[0x118 / 4]', gate)
+        self.assertNotIn('gbl.va[0x110 / 4]', gate)
         self.assertIn('kCdcActive', gate)
-        self.assertNotIn('Usb3Phy::recoverGccUsb30Prim()', gate[:gate.index('} else if (cnrStuck)')])
+        self.assertNotIn('recoverGccUsb30Prim', gate[gate.index('if (cdcActive) {'):gate.index('} else {')])
+
+    def test_no_xhci_mapping_stays_diagnostic_only(self):
+        no_map = self.gate[self.gate.rindex('} else {'):]
+        self.assertIn('cold-boot CNR skipped (no xHCI mapping, diagnostic only)', no_map)
+        self.assertNotIn('recoverGccUsb30Prim', no_map)
+        self.assertNotIn('recoverEusb2Phy', no_map)
+        self.assertNotIn('mapMmio', no_map)
+        self.assertNotIn('op[0] =', no_map)
 
     def test_cdc_active_never_contends_for_gcc_window(self):
-        gate = self.gate
-        cdc_branch = block_after(gate, 'if (cnrStuck && cdcActive)')
+        cdc_branch = body_with_brace(self.gate, 'if (cdcActive) {')
         self.assertIn('ColdBootCnrDiag::kCdcActive', cdc_branch)
         self.assertNotIn('mapMmio', cdc_branch)
         self.assertNotIn('recoverGccUsb30Prim', cdc_branch)
@@ -205,7 +240,7 @@ class GccAndEusb2RecoveryTests(unittest.TestCase):
         self.assertIn('kRepeaterStatus', eusb2)
         self.assertIn('kRepeaterReady', eusb2)
         self.assertIn('ColdBootCnrDiag::kRepeaterNotReady', eusb2)
-        self.assertIn('kRepeaterEnable = 0x46u', self.phy)
+        self.assertNotIn('kRepeaterEnable', self.phy)
         self.assertIn('kRepeaterStatus = 0x08u', self.phy)
         self.assertIn('kRepeaterReady = 1u << 7', self.phy)
         board = CDC_BOARD.read_text(encoding='utf-8')
@@ -224,6 +259,33 @@ class GccAndEusb2RecoveryTests(unittest.TestCase):
         self.assertIn('rail->resource', xnu)
         self.assertIn('rail->millivolts', xnu)
         self.assertIn('TB710FU_CDC_RPMH_OK', xnu)
+        rails = body_with_brace(xnu, 'int tb710fu_eusb2_rails_enable(void)\n{')
+        self.assertIn('IOLock *lock = usb3_acquire_tcs_lock();', rails)
+        self.assertIn('if (!lock) return 0;', rails)
+        self.assertIn('int ok = usb3_rpmh_init_locked();', rails)
+        self.assertIn('if (!ok || !gUsb3Rsc) {', rails)
+        self.assertIn('const vm_offset_t rsc = gUsb3Rsc;', rails)
+        self.assertIn('usb3_rpmh_issue_locked(&layout, addresses, values, 3u)', rails)
+        self.assertIn('IOLockUnlock(lock);', rails)
+        self.assertNotIn('ml_io_unmap(rsc, TB710FU_USB_RSC_BYTES)', rails)
+        self.assertLess(rails.index('usb3_rpmh_init_locked()'),
+                        rails.index('usb3_rpmh_issue_locked('))
+        self.assertLess(rails.index('usb3_acquire_tcs_lock()'),
+                        rails.index('usb3_rpmh_issue_locked('))
+
+
+class GctlScopeTests(unittest.TestCase):
+    def setUp(self):
+        self.enter = unique_body(OTG_SOURCE.read_text(encoding='utf-8'), 'static OtgRole enterHostMode()')
+
+    def test_gctl_declared_in_enter_host_mode_scope_before_r3_replay(self):
+        self.assertIn('volatile uint32_t *gctl = gbl.va + (0x110 / 4);', self.enter)
+        decl = self.enter.index('volatile uint32_t *gctl = gbl.va + (0x110 / 4);')
+        replay = self.enter.index('if (!gctlOk) *gctl = *gctl | 1u;')
+        map_at = self.enter.index('if (mapMmio(gbl, kDwc3GlobalBase, 0x2000)')
+        self.assertLess(map_at, decl)
+        self.assertLess(decl, replay)
+        self.assertEqual(self.enter.count('volatile uint32_t *gctl'), 1)
 
 
 class RedlineTests(unittest.TestCase):

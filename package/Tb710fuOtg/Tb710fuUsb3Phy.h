@@ -28,7 +28,7 @@ static constexpr MaskedWrite kEusb2Init[] = {
     {0x54, 0x04, 0x00}, {0x50, 0x02, 0x00}, {0x64, 0x08, 0x00},
     {0x94, 0x02, 0x00},
 };
-constexpr uint8_t kRepeaterEnable = 0x46u, kRepeaterStatus = 0x08u;
+constexpr uint8_t kRepeaterStatus = 0x08u;
 constexpr uint32_t kRepeaterReady = 1u << 7;
 constexpr uint64_t kTcsrClkref = 0x01ff1000;
 constexpr uint64_t kQmpBase = 0x088e8000;
@@ -196,8 +196,8 @@ static bool recoverEusb2Phy()
     }
     unmapMmio(eusb2);
     if (!ok) return false;
-    // PM8550B repeater: 0x46 enable, 0x08 bit7 ready. A not-ready repeater is
-    // a diagnostic finding, not a reason to kill the host role.
+    // PM8550B repeater: 0x46 enable (repeaterSetHostMode), 0x08 bit7 ready.
+    // A not-ready repeater is a diagnostic finding, not a reason to kill the host role.
     (void)repeaterSetHostMode(true);
     uint8_t ready = 0;
     if (lapis_qup1_i2c_read8) {

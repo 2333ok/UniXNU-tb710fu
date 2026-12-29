@@ -298,18 +298,25 @@ int tb710fu_cdc_usb3_supply(int enable)
 // disabled. Returns 0 when any requested rail is unavailable or cannot be enabled.
 int tb710fu_eusb2_rails_enable(void)
 {
+    IOLock *lock = usb3_acquire_tcs_lock();
+    if (!lock) return 0;
+
+    int ok = usb3_rpmh_init_locked();
+    if (!ok || !gUsb3Rsc) {
+        IOLockUnlock(lock);
+        return 0;
+    }
+    const vm_offset_t rsc = gUsb3Rsc;
     const vm_offset_t cmd_db = ml_io_map(TB710FU_USB_CMD_DB_BASE, TB710FU_USB_CMD_DB_BYTES);
-    const vm_offset_t rsc = ml_io_map(TB710FU_USB_RSC_DRV2_BASE, TB710FU_USB_RSC_BYTES);
-    if (!cmd_db || !rsc) {
-        if (cmd_db) ml_io_unmap(cmd_db, TB710FU_USB_CMD_DB_BYTES);
-        if (rsc) ml_io_unmap(rsc, TB710FU_USB_RSC_BYTES);
+    if (!cmd_db) {
+        IOLockUnlock(lock);
         return 0;
     }
 
     uint8_t *db = (uint8_t *)IOMallocData(TB710FU_USB_CMD_DB_BYTES);
     if (!db) {
         ml_io_unmap(cmd_db, TB710FU_USB_CMD_DB_BYTES);
-        ml_io_unmap(rsc, TB710FU_USB_RSC_BYTES);
+        IOLockUnlock(lock);
         return 0;
     }
     volatile uint32_t *db_words = (volatile uint32_t *)cmd_db;
@@ -324,7 +331,7 @@ int tb710fu_eusb2_rails_enable(void)
 
     const struct tb710fu_cdc_rsc_layout layout =
         tb710fu_cdc_rsc_layout(usb3_mmio_read(rsc, 0));
-    int ok = layout.tcs_stride != 0;
+    ok = layout.tcs_stride != 0;
     if (ok) {
         const unsigned irq_offset = 0xd00u + layout.irq_enable;
         const uint32_t mask = 1u << 2;
@@ -363,6 +370,6 @@ int tb710fu_eusb2_rails_enable(void)
 
     IOFreeData(db, TB710FU_USB_CMD_DB_BYTES);
     ml_io_unmap(cmd_db, TB710FU_USB_CMD_DB_BYTES);
-    ml_io_unmap(rsc, TB710FU_USB_RSC_BYTES);
+    IOLockUnlock(lock);
     return ok;
 }
