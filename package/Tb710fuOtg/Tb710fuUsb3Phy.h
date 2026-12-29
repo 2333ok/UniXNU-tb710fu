@@ -130,6 +130,8 @@ enum class ColdBootCnrDiag : uint32_t {
     kEusb2WriteFailed = 3,
     kRailsUnavailable = 4,
     kRepeaterNotReady = 5,
+    kNoXhciMapping = 6,
+    kGccMapFailed = 7,
 };
 
 static ColdBootCnrDiag gColdBootCnrDiag = ColdBootCnrDiag::kNotNeeded;

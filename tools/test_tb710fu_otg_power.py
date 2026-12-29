@@ -134,9 +134,22 @@ class ColdBootCnrGateTests(unittest.TestCase):
         self.switch = unique_body(self.source, 'bool switchDwc3Role(bool host)')
         self.enter = unique_body(self.source, 'static OtgRole enterHostMode()')
         self.start = self.enter.index('// Cold-boot CNR recovery: CNR and RS are read from xHCI operational')
-        self.stage20 = self.enter.index('gOtgStage = 20;')
-        self.gate = self.enter[self.start:self.stage20]
+        self.host_start = self.enter.index('started = host->start(gHostNub);')
+        self.after_start = self.enter.index('gOtgStage = 20;')
+        self.gate = self.enter[self.start:self.after_start]
         self.branch = self.switch.index('if (host && usb3Mode > 0 && !DpPhy::gPhy.dpOnly4Lane)')
+
+    def test_cold_boot_recovery_runs_before_apple_xhci_start(self):
+        self.assertLess(self.start, self.host_start,
+                        'cold-boot CNR recovery must precede AppleUSBXHCI::start()')
+        recovery = self.enter[self.start:self.host_start]
+        self.assertIn('recoverGccUsb30Prim()', recovery)
+        self.assertIn('recoverEusb2Phy()', recovery)
+        self.assertIn('cold-boot CNR pre-start sts=', recovery)
+        post = self.enter[self.host_start:self.after_start]
+        self.assertNotIn('recoverGccUsb30Prim', post)
+        self.assertNotIn('recoverEusb2Phy', post)
+        self.assertNotIn('const uint32_t capLen = gXhciRegs.va[0] & 0xffu;', self.enter)
 
     def test_cnr_predicate_reads_xhci_op_registers_and_outside_usb3_branch(self):
         self.assertNotIn('0x118 / 4', self.switch[:self.branch + 120],
@@ -146,14 +159,13 @@ class ColdBootCnrGateTests(unittest.TestCase):
         gate = self.gate
         self.assertIn('constexpr uint32_t kUsbStsCnr = 1u << 11;', gate)
         self.assertIn('constexpr unsigned kColdBootCnrWaitMs = 200u;', gate)
-        self.assertIn('const uint32_t capLen = gXhciRegs.va[0] & 0xffu;', gate)
-        self.assertIn('volatile uint32_t *op = gXhciRegs.va + capLen / 4u;', gate)
-        self.assertIn('const uint32_t cmdBefore = op[0];', gate)
-        self.assertIn('const uint32_t stsBefore = op[1];', gate)
+        self.assertIn('const volatile uint32_t *preOp = gXhciRegs.va + capLen / 4u;', gate)
+        self.assertIn('const uint32_t cmdBefore = preOp[0];', gate)
+        self.assertIn('const uint32_t stsBefore = preOp[1];', gate)
         self.assertIn('(stsBefore & kUsbStsCnr) && !(cmdBefore & 1u)', gate)
-        self.assertIn('(op[1] & kUsbStsCnr); ++waited', gate)
-        self.assertIn('const uint32_t stsAfterWait = op[1];', gate)
-        self.assertIn('const uint32_t cmdAfterWait = op[0];', gate)
+        self.assertIn('(preOp[1] & kUsbStsCnr); ++waited', gate)
+        self.assertIn('const uint32_t stsAfterWait = preOp[1];', gate)
+        self.assertIn('const uint32_t cmdAfterWait = preOp[0];', gate)
         self.assertIn('(stsAfterWait & kUsbStsCnr) && !(cmdAfterWait & 1u)', gate)
         self.assertIn('tb710fu_cdc_hw_ready', gate)
         self.assertIn('coldBootClocksActive(&clk)', gate)
@@ -164,14 +176,40 @@ class ColdBootCnrGateTests(unittest.TestCase):
         self.assertNotIn('gbl.va[0x110 / 4]', gate)
         self.assertIn('kCdcActive', gate)
         self.assertNotIn('recoverGccUsb30Prim', gate[gate.index('if (cdcActive) {'):gate.index('} else {')])
+        self.assertLess(gate.index('recoverGccUsb30Prim()'),
+                        gate.index('// Wait once more for CNR to clear before AppleUSBXHCI::start().'))
+        self.assertLess(gate.index('// Wait once more for CNR to clear before AppleUSBXHCI::start().'),
+                        gate.index('started = host->start(gHostNub);'))
 
     def test_no_xhci_mapping_stays_diagnostic_only(self):
-        no_map = self.gate[self.gate.rindex('} else {'):]
+        no_map = body_with_brace(self.gate, 'if (!gXhciRegs.va) {')
+        self.assertIn('ColdBootCnrDiag::kNoXhciMapping', no_map)
         self.assertIn('cold-boot CNR skipped (no xHCI mapping, diagnostic only)', no_map)
+        self.assertIn('kNoXhciMapping = 6', self.phy)
+        self.assertIn('kGccMapFailed = 7', self.phy)
         self.assertNotIn('recoverGccUsb30Prim', no_map)
         self.assertNotIn('recoverEusb2Phy', no_map)
         self.assertNotIn('mapMmio', no_map)
         self.assertNotIn('op[0] =', no_map)
+        self.assertEqual(self.enter.count('ColdBootCnrDiag::kCdcActive'), 1)
+
+    def test_gcc_map_failure_never_enters_write_paths(self):
+        self.assertIn('const bool gccMapped = mapMmio(cnrGcc, Usb3Phy::kGccUsb, 0x1000);', self.gate)
+        gcc_branch = body_with_brace(self.gate, 'if (!gccMapped) {')
+        self.assertIn('ColdBootCnrDiag::kGccMapFailed', gcc_branch)
+        self.assertIn('diagnostic only', gcc_branch)
+        self.assertNotIn('recoverGccUsb30Prim', gcc_branch)
+        self.assertNotIn('recoverEusb2Phy', gcc_branch)
+        else_marker = '} else {\n                        const bool coldBootUnadopted'
+        self.assertIn(else_marker, self.gate)
+        recovery = self.gate[self.gate.index(else_marker):]
+        self.assertIn('recoverGccUsb30Prim()', recovery)
+        self.assertIn('recoverEusb2Phy()', recovery)
+        self.assertNotIn('if (!gccMapped)', recovery)
+        self.assertGreater(self.gate.index('if (!gccMapped) {'),
+                           self.gate.index('mapMmio(cnrGcc, Usb3Phy::kGccUsb, 0x1000)'))
+        self.assertLess(self.gate.index('if (!gccMapped) {'),
+                        self.gate.index('recoverGccUsb30Prim()'))
 
     def test_cdc_active_never_contends_for_gcc_window(self):
         cdc_branch = body_with_brace(self.gate, 'if (cdcActive) {')
