@@ -156,6 +156,8 @@ jobs:
 
           python3 tests/tb520fu_battery.py
 
+          python3 tools/test_tb710fu_otg_power.py
+
           clang++ -std=c++17 -O2 -Wall -Wextra -Werror tests/tb520fu_pogo_pad.cpp -o "${RUNNER_TEMP}/tb520fu-pogo-pad"
 
           "${RUNNER_TEMP}/tb520fu-pogo-pad"

@@ -1249,6 +1249,25 @@ bool Tb710fuUsbHostNub::gSpiMasked = false;
 // ---------------------------------------------------------------------------
 // IORegistry Status Service (visible via `ioreg -r -c Tb710fuOtgStatus`)
 // ---------------------------------------------------------------------------
+namespace {
+// Slot B cold-boot xHCI diagnostics, published through Tb710fuOtgStatus (ioreg).
+// gXhciCurrentPowerState / gXhciPowerSetRc / gXhciPowerCapFlags record the IOPM
+// power-up of AppleUSBXHCI; gXhciForceStart / gXhciUsbcmdAttempted record whether
+// the USBCMD.RS fallback had to write the command register, and the *After values
+// are the read-back of USBCMD/USBSTS after that step.
+static uint32_t gXhciPowerStateBefore = 0;
+static uint32_t gXhciCurrentPowerState = 0;
+static int gXhciPowerSetRc = 0;
+static uint32_t gXhciPowerCapFlags = 0;
+static uint32_t gXhciPowerForced = 0;
+static uint32_t gXhciForceStart = 0;
+static uint32_t gXhciUsbcmdBefore = 0;
+static uint32_t gXhciUsbstsBefore = 0;
+static uint32_t gXhciUsbcmdAttempted = 0;
+static uint32_t gXhciUsbcmdAfter = 0;
+static uint32_t gXhciUsbstsAfter = 0;
+}
+
 class Tb710fuOtgStatus : public IOService {
     OSDeclareDefaultStructors(Tb710fuOtgStatus)
 public:
@@ -1277,6 +1296,17 @@ public:
         setProperty("Tb710fuOtgIrqCount", static_cast<uint64_t>(__atomic_load_n(&gOtgIrqCount, __ATOMIC_RELAXED)), 32);
         setProperty("Tb710fuOtgSecondaryKicks", static_cast<uint64_t>(__atomic_load_n(&gSecondaryKicks, __ATOMIC_RELAXED)), 32);
         setProperty("Tb710fuOtgDb1Count", static_cast<uint64_t>(__atomic_load_n(&gDb1Count, __ATOMIC_RELAXED)), 32);
+        setProperty("Tb710fuOtgXhciPowerStateBefore", static_cast<uint64_t>(gXhciPowerStateBefore), 32);
+        setProperty("Tb710fuOtgXhciCurrentPowerState", static_cast<uint64_t>(gXhciCurrentPowerState), 32);
+        setProperty("Tb710fuOtgXhciPowerSetRc", static_cast<uint64_t>(static_cast<uint32_t>(gXhciPowerSetRc)), 32);
+        setProperty("Tb710fuOtgXhciPowerCapFlags", static_cast<uint64_t>(gXhciPowerCapFlags), 32);
+        setProperty("Tb710fuOtgXhciPowerForced", static_cast<uint64_t>(gXhciPowerForced), 32);
+        setProperty("Tb710fuOtgXhciForceStart", static_cast<uint64_t>(gXhciForceStart), 32);
+        setProperty("Tb710fuOtgXhciUsbcmdBefore", static_cast<uint64_t>(gXhciUsbcmdBefore), 32);
+        setProperty("Tb710fuOtgXhciUsbstsBefore", static_cast<uint64_t>(gXhciUsbstsBefore), 32);
+        setProperty("Tb710fuOtgUsbcmdAttempted", static_cast<uint64_t>(gXhciUsbcmdAttempted), 32);
+        setProperty("Tb710fuOtgXhciUsbcmdAfter", static_cast<uint64_t>(gXhciUsbcmdAfter), 32);
+        setProperty("Tb710fuOtgXhciUsbstsAfter", static_cast<uint64_t>(gXhciUsbstsAfter), 32);
         uint32_t irqStats[kXhciIrCount + 1u] = { irqDelivered[0], irqDelivered[1], irqDelivered[2], irqEnabledMask };
         (void)irqStats;
         if (OSData *d = OSData::withBytes(irqStats, sizeof(irqStats))) {
@@ -1376,18 +1406,24 @@ static constexpr const char *kTbPmForcedKey = "tb710fu-usb-pm-forced";
 
 static void attachNubPower(Tb710fuUsbHostNub *nub)
 {
-    static IOPMPowerState kStates[2] = {
+    // Slot B cold-boot fix: the old 2-state table (MaxPowerState=1) left the child
+    // AppleUSBXHCI (MaxPowerState=3) stuck at CurrentPowerState=0 after a cold boot.
+    // Register 4 states so state 3 is a legal On state whose capabilities include
+    // kIOPMPowerOn and whose input requirement is kIOPMPowerOn (parent powered on).
+    static IOPMPowerState kStates[4] = {
         {1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
-        {1, kIOPMDeviceUsable, kIOPMPowerOn, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+        {1, kIOPMDeviceUsable, kIOPMPowerOn, kIOPMPowerOn, 0, 0, 0, 0, 0, 0, 0, 0},
+        {1, kIOPMDeviceUsable, kIOPMPowerOn, kIOPMPowerOn, 0, 0, 0, 0, 0, 0, 0, 0},
+        {1, kIOPMDeviceUsable | kIOPMPowerOn, kIOPMPowerOn, kIOPMPowerOn, 0, 0, 0, 0, 0, 0, 0, 0},
     };
     IOService *platform = IOService::getPlatform();
     if (!nub || !platform) return;
     nub->PMinit();
     platform->joinPMtree(nub);
-    if (nub->registerPowerDriver(nub, kStates, 2) == kIOReturnSuccess) {
+    if (nub->registerPowerDriver(nub, kStates, 4) == kIOReturnSuccess) {
         nub->makeUsable();
-        (void)nub->changePowerStateTo(1);
-        (void)nub->changePowerStateToPriv(1);
+        (void)nub->changePowerStateTo(3);
+        (void)nub->changePowerStateToPriv(3);
     }
 }
 
@@ -1578,6 +1614,48 @@ static OtgRole hostStartFailed(int failure, bool restoreRepeater, bool restoreCo
     return restored == 5 ? kRoleDevice : kRoleBlocked;
 }
 
+// Slot B: raise the xHCI controller to IOPM power state 3 (On) and confirm it took
+// effect before the host is marked started. On a fast boot the controller is already
+// at state 3, so this only re-asserts the request and never calls setPowerState().
+static bool raiseHostControllerPower()
+{
+    gXhciPowerStateBefore = 0;
+    gXhciCurrentPowerState = 0;
+    gXhciPowerSetRc = static_cast<int>(kIOReturnSuccess);
+    gXhciPowerCapFlags = 0;
+    gXhciPowerForced = 0;
+    gXhciForceStart = 0;
+    gXhciUsbcmdBefore = 0;
+    gXhciUsbstsBefore = 0;
+    gXhciUsbcmdAttempted = 0;
+    gXhciUsbcmdAfter = 0;
+    gXhciUsbstsAfter = 0;
+    if (!gHostCtrl) return false;
+
+    gXhciPowerStateBefore = static_cast<uint32_t>(gHostCtrl->getPowerState());
+    gHostCtrl->makeUsable();
+    (void)gHostCtrl->changePowerStateTo(3);
+    (void)gHostCtrl->changePowerStateToPriv(3);
+    for (unsigned w = 0; w < 50u && gHostCtrl->getPowerState() < 3ul; ++w) IOSleep(10);
+    IOReturn rc = kIOReturnSuccess;
+    if (gHostCtrl->getPowerState() < 3ul) {
+        gXhciPowerForced = 1;
+        (void)gHostCtrl->powerStateWillChangeTo(kIOPMPowerOn, 3, gHostCtrl);
+        rc = gHostCtrl->setPowerState(3, gHostCtrl);
+        (void)gHostCtrl->powerStateDidChangeTo(kIOPMPowerOn, 3, gHostCtrl);
+        IOSleep(20);
+    }
+    gXhciCurrentPowerState = static_cast<uint32_t>(gHostCtrl->getPowerState());
+    gXhciPowerSetRc = static_cast<int>(rc);
+    gXhciPowerCapFlags = static_cast<uint32_t>(gHostCtrl->maxCapabilityForDomainState(kIOPMPowerOn));
+    if (gXhciPowerStateBefore < 3u || gXhciCurrentPowerState != 3u || gXhciPowerForced) {
+        printf("TB710FU OTG: xhci power before=%u after=%u forced=%u rc=%d cap=%u\n",
+               gXhciPowerStateBefore, gXhciCurrentPowerState, gXhciPowerForced,
+               gXhciPowerSetRc, gXhciPowerCapFlags);
+    }
+    return gXhciCurrentPowerState == 3u;
+}
+
 static OtgRole enterHostMode()
 {
     gOtgStage = 10;
@@ -1683,7 +1761,16 @@ static OtgRole enterHostMode()
         }
     }
 
+    // Slot B: Stage 20 requires the controller to have started AND reached power state 3.
+    bool powerOk = false;
     if (started) {
+        powerOk = raiseHostControllerPower();
+        if (!powerOk) {
+            return hostStartFailed(-40, true, true);
+        }
+    }
+
+    if (started && powerOk) {
         __atomic_store_n(&gSecondaryKicks, 0u, __ATOMIC_RELAXED);
         gOtgStage = 20;
         // Re-verify DWC3 global/PHY registers after AppleUSBXHCI's USBCMD.HCRST:
@@ -1763,15 +1850,34 @@ static OtgRole enterHostMode()
         }
         unmapMmio(scratch);
         unmapMmio(gbl);
-        if (gHostCtrl) {
-            gHostCtrl->makeUsable();
-            (void)gHostCtrl->changePowerStateTo(3);
-            (void)gHostCtrl->changePowerStateToPriv(3);
-            for (unsigned w = 0; w < 15 && gHostCtrl->getPowerState() < 3ul; ++w) IOSleep(10);
-            if (gHostCtrl->getPowerState() < 3ul) {
-                (void)gHostCtrl->powerStateWillChangeTo(kIOPMPowerOn, 3, gHostCtrl);
-                (void)gHostCtrl->setPowerState(3, gHostCtrl);
-                (void)gHostCtrl->powerStateDidChangeTo(kIOPMPowerOn, 3, gHostCtrl);
+        // Slot B candidate B: only after power state 3 is confirmed, make sure the
+        // controller is actually running. A healthy fast boot already has USBCMD.RS
+        // set (0x40D) and skips the whole block without touching any register.
+        if (gHostCtrl && gHostCtrl->getPowerState() == 3ul && gXhciRegs.va) {
+            volatile uint32_t *op = gXhciRegs.va + capLen / 4u;
+            gXhciUsbcmdBefore = op[0];
+            gXhciUsbstsBefore = op[1];
+            if (!(gXhciUsbcmdBefore & 1u)) {
+                gXhciForceStart = 1;
+                for (unsigned i = 0; i < 200u && (op[1] & (1u << 11)); ++i) IOSleep(1);
+                if (!(op[0] & 1u)) {
+                    gXhciUsbcmdAttempted = op[0] | (1u << 0) | (1u << 2); // RS | INTE, keep other bits
+                    op[0] = gXhciUsbcmdAttempted;
+                    barrier();
+                }
+                for (unsigned i = 0; i < 200u && ((op[1] & (1u << 11)) || !(op[0] & 1u)); ++i) IOSleep(1);
+                gXhciUsbcmdAfter = op[0];
+                gXhciUsbstsAfter = op[1];
+                printf("TB710FU OTG: xhci force-start cmd=%08x->%08x sts=%08x->%08x\n",
+                       gXhciUsbcmdBefore, gXhciUsbcmdAfter, gXhciUsbstsBefore, gXhciUsbstsAfter);
+                if (!(op[0] & 1u) || (op[1] & (1u << 11))) {
+                    printf("TB710FU OTG: xhci not running after power-on cmd=%08x sts=%08x\n",
+                           op[0], op[1]);
+                    return hostStartFailed(-41, true, true);
+                }
+            } else {
+                gXhciUsbcmdAfter = gXhciUsbcmdBefore;
+                gXhciUsbstsAfter = gXhciUsbstsBefore;
             }
         }
         pinUsbPortsOn();
