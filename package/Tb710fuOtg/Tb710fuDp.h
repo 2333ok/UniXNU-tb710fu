@@ -375,7 +375,7 @@ static bool trainLink(uint32_t linkRateMbps, uint32_t lanes, bool reverse, bool 
         DpPhy::setSwingPre(linkRateMbps, v, p);
         uint8_t train[5];
         train[0] = 0x21u; /* SCRAMBLING_DISABLE | TPS1 */
-        const uint8_t laneByte = (uint8_t)(v | (v == 3u ? 0x04u : 0u) | (p << 3) | (p == 3u ? 0x20u : 0u));
+        const uint8_t laneByte = (uint8_t)(v | (v == 3u ? 0x04u : 0u) | (static_cast<uint32_t>(p) << 3) | (p == 3u ? 0x20u : 0u));
         for (uint32_t i = 0; i < lanes; ++i) train[1u + i] = laneByte;
         if (auxDpcdWrite(0x00102u, train, 1u + lanes) < 0) {
             gDp.lastErr = -103;
@@ -406,7 +406,7 @@ static bool trainLink(uint32_t linkRateMbps, uint32_t lanes, bool reverse, bool 
         DpPhy::setSwingPre(linkRateMbps, v, p);
         uint8_t train[5];
         train[0] = eqPatDpcd;
-        const uint8_t laneByte = (uint8_t)(v | (v == 3u ? 0x04u : 0u) | (p << 3) | (p == 3u ? 0x20u : 0u));
+        const uint8_t laneByte = (uint8_t)(v | (v == 3u ? 0x04u : 0u) | (static_cast<uint32_t>(p) << 3) | (p == 3u ? 0x20u : 0u));
         for (uint32_t i = 0; i < lanes; ++i) train[1u + i] = laneByte;
         if (auxDpcdWrite(0x00102u, train, 1u + lanes) < 0) {
             gDp.lastErr = -106;

@@ -1282,6 +1282,14 @@ Tb710fuUsbHostNub *Tb710fuUsbHostNub::gActive = nullptr;
 bool Tb710fuUsbHostNub::gSpiAttached = false;
 bool Tb710fuUsbHostNub::gSpiMasked = false;
 
+// Cold-boot CNR / xHCI force-start diagnostics published by Tb710fuOtgStatus.
+// Declared before the status service so publishState() can read them.
+static uint32_t gXhciUsbcmdBefore = 0;
+static uint32_t gXhciUsbstsBefore = 0;
+static uint32_t gXhciUsbcmdAfter = 0;
+static uint32_t gXhciUsbstsAfter = 0;
+static uint32_t gXhciCnrForceStart = 0;
+
 // ---------------------------------------------------------------------------
 // IORegistry Status Service (visible via `ioreg -r -c Tb710fuOtgStatus`)
 // ---------------------------------------------------------------------------
@@ -1349,11 +1357,6 @@ static Tb710fuUsbHostNub *gHostNub = nullptr;
 static IOService *gHostCtrl = nullptr;
 static Tb710fuOtgStatus *gStatusSvc = nullptr;
 static MmioRegion gXhciRegs = {};
-static uint32_t gXhciUsbcmdBefore = 0;
-static uint32_t gXhciUsbstsBefore = 0;
-static uint32_t gXhciUsbcmdAfter = 0;
-static uint32_t gXhciUsbstsAfter = 0;
-static uint32_t gXhciCnrForceStart = 0;
 
 // ---------------------------------------------------------------------------
 // Host ISO Services: Interrupter 1/2 dispatch on AppleUSBXHCI's WorkLoop
@@ -1745,7 +1748,7 @@ static OtgRole enterHostMode()
                         phy.control5 = Usb3Phy::read(cnrGcc, 0x44);
                         phy.common0 = Usb3Phy::read(cnrGcc, 0x48);
                         phy.control2 = Usb3Phy::read(cnrGcc, 0x4c);
-                        Usb3Phy::unmapMmio(cnrGcc);
+                        unmapMmio(cnrGcc);
                     }
                     if (!gccMapped) {
                         // R2: GCC map failure downgrades to read-only diagnostics;

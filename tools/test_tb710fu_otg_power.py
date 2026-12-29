@@ -35,6 +35,7 @@ import tb710fu_bootargs
 
 OTG_SOURCE = ROOT / 'package/Tb710fuOtg/Tb710fuOtg.cpp'
 OTG_ABI = ROOT / 'package/Tb710fuOtg/Tb710fuOtgAbi.h'
+OTG_DP = ROOT / 'package/Tb710fuOtg/Tb710fuDp.h'
 OTG_PHY = ROOT / 'package/Tb710fuOtg/Tb710fuUsb3Phy.h'
 CDC_BOARD = ROOT / 'package/Tb710fuUsbCdc/CdcBoardPower.h'
 CDC_XNU = ROOT / 'package/Tb710fuUsbCdc/CdcXnu.c'
@@ -234,6 +235,43 @@ class ColdBootCnrGateTests(unittest.TestCase):
         cdc = (ROOT / 'package/Tb710fuUsbCdc/CdcHardware.h').read_text(encoding='utf-8')
         self.assertIn('return !(s->reset & 1u) && (s->power_status & (1u << 16)) &&', cdc)
         self.assertIn('return tb710fu_cdc_phy_clocked(s->reset, s->reference) &&', cdc)
+
+
+class CompileDiagnosticsScopeTests(unittest.TestCase):
+    """Guard the CI #261 Tb710fuOtg.cpp compile errors and -Wsign-conversion warnings."""
+
+    def setUp(self):
+        self.source = OTG_SOURCE.read_text(encoding='utf-8')
+        self.dp = OTG_DP.read_text(encoding='utf-8')
+
+    def test_xhci_diag_globals_declared_before_publish_state(self):
+        publish = unique_body(self.source, 'void publishState(int mode, int role, int stage, uint32_t ucsiStatus,')
+        decls = ('gXhciUsbcmdBefore', 'gXhciUsbstsBefore', 'gXhciUsbcmdAfter',
+                 'gXhciUsbstsAfter', 'gXhciCnrForceStart')
+        for name in decls:
+            decl = 'static uint32_t %s = 0;' % name
+            self.assertEqual(self.source.count(decl), 1, decl)
+            self.assertLess(self.source.index(decl), self.source.index('class Tb710fuOtgStatus'),
+                            '%s must be declared before Tb710fuOtgStatus::publishState' % name)
+            self.assertIn('setProperty("Tb710fuOtgXhci%s"' % name[len('gXhci'):], publish)
+        # No duplicate declarations inside the later role-manager anonymous namespace.
+        role_ns = self.source[self.source.index('// Role Manager'):]
+        for name in decls:
+            self.assertNotIn('static uint32_t %s = 0;' % name, role_ns)
+
+    def test_cnr_gcc_unmap_uses_anonymous_namespace_unmapMmio(self):
+        self.assertNotIn('Usb3Phy::unmapMmio', self.source)
+        gate = unique_body(self.source, 'static OtgRole enterHostMode()')
+        gcc_mapped = gate[gate.index('if (gccMapped) {'):gate.index('if (!gccMapped) {')]
+        self.assertIn('MmioRegion cnrGcc = {};', gate)
+        self.assertIn('const bool gccMapped = mapMmio(cnrGcc, Usb3Phy::kGccUsb, 0x1000);', gate)
+        self.assertIn('unmapMmio(cnrGcc);', gcc_mapped)
+        self.assertEqual(gcc_mapped.count('unmapMmio(cnrGcc);'), 1)
+
+    def test_dp_training_lane_byte_uses_unsigned_shift(self):
+        self.assertEqual(self.dp.count('(p << 3)'), 0,
+                         'signed uint8_t promotion in (p << 3) triggers -Wsign-conversion')
+        self.assertEqual(self.dp.count('(static_cast<uint32_t>(p) << 3)'), 2)
 
 
 class GccAndEusb2RecoveryTests(unittest.TestCase):
